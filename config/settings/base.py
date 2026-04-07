@@ -86,8 +86,15 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
-    "boutika_api.users",
-    # Your stuff: custom apps go here
+    "apps.core",
+    "apps.users",
+    "apps.tenants",
+    "apps.products",
+    "apps.inventory",
+    "apps.sales",
+    "apps.payments",
+    "apps.reports",
+    "apps.customers",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
