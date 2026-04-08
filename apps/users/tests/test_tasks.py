@@ -1,8 +1,8 @@
 import pytest
 from celery.result import EagerResult
 
-from boutika_api.users.tasks import get_users_count
-from boutika_api.users.tests.factories import UserFactory
+from apps.users.tasks import get_users_count
+from apps.users.tests.factories import UserFactory
 
 pytestmark = pytest.mark.django_db
 

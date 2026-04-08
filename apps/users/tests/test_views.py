@@ -14,16 +14,16 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from boutika_api.users.forms import UserAdminChangeForm
-from boutika_api.users.tests.factories import UserFactory
-from boutika_api.users.views import UserRedirectView
-from boutika_api.users.views import UserUpdateView
-from boutika_api.users.views import user_detail_view
+from apps.users.forms import UserAdminChangeForm
+from apps.users.tests.factories import UserFactory
+from apps.users.views import UserRedirectView
+from apps.users.views import UserUpdateView
+from apps.users.views import user_detail_view
 
 if TYPE_CHECKING:
     from django.test import RequestFactory
 
-    from boutika_api.users.models import User
+    from apps.users.models import User
 
 pytestmark = pytest.mark.django_db
 
