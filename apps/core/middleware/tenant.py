@@ -1,5 +1,6 @@
 import threading
 from django.utils.deprecation import MiddlewareMixin
+from apps.tenants.models.tenant import Tenant
 
 _thread_locals = threading.local()
 
@@ -13,11 +14,29 @@ def set_current_tenant(tenant_id):
 
 class TenantMiddleware(MiddlewareMixin):
     """
-    Middleware to extract the tenant ID from the request header 
-    and store it in thread-local storage for global access.
+    Middleware to extract the contextual tenant ID globally. 
+    Execution Priority:
+    1. X-Tenant-ID Request Header
+    2. Request URL Subdomain (e.g. tenant-a.boutika.com)
     """
     def process_request(self, request):
+        # Priority 1: Direct Header Bypass
         tenant_id = request.headers.get("X-Tenant-ID")
+
+        # Priority 2: Subdomain Engine
+        if not tenant_id:
+            host = request.get_host().split(':')[0]
+            parts = host.split('.')
+            # Assuming first subset is the subdomain (i.e. ['subdomain', 'localhost'])
+            if len(parts) >= 2:
+                subdomain_candidate = parts[0]
+                
+                # Protect specific endpoints avoiding useless DB queries
+                if subdomain_candidate not in ["www", "api", "localhost", "127"]:
+                    tenant_obj = Tenant.objects.filter(subdomain=subdomain_candidate).first()
+                    if tenant_obj:
+                        tenant_id = tenant_obj.id
+
         if tenant_id:
             set_current_tenant(tenant_id)
             request.tenant_id = tenant_id
