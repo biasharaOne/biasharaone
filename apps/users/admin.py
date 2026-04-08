@@ -21,7 +21,8 @@ class UserAdmin(auth_admin.UserAdmin):
     add_form = UserAdminCreationForm
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        (_("Personal info"), {"fields": ("name",)}),
+        (_("Personal info"), {"fields": ("name", "position")}),
+        (_("Tenancy"), {"fields": ("tenant",)}),
         (
             _("Permissions"),
             {
@@ -36,8 +37,9 @@ class UserAdmin(auth_admin.UserAdmin):
         ),
         (_("Important dates"), {"fields": ("last_login", "date_joined")}),
     )
-    list_display = ["email", "name", "is_superuser"]
-    search_fields = ["name"]
+    list_display = ["email", "name", "tenant", "position", "is_superuser"]
+    list_filter = ["tenant", "is_staff", "is_superuser", "is_active"]
+    search_fields = ["name", "email"]
     ordering = ["id"]
     add_fieldsets = (
         (
