@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import SoftDeleteModel
 from apps.users.managers.user import UserManager
+from apps.access.mixins import CapabilityMixin
 
 
 class UserRole(models.TextChoices):
@@ -16,7 +17,7 @@ class UserRole(models.TextChoices):
     CUSTOMER = "customer", _("Customer")
 
 
-class User(AbstractUser, SoftDeleteModel):
+class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     """
     Default custom user model for Boutika Platform.
     Enforces tenant relationship for non-superusers and includes soft-delete support.

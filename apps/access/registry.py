@@ -1,0 +1,49 @@
+from apps.users.models.user import UserRole
+
+# Capability names follow the pattern 'app.action'
+# Use '*' for universal access
+
+ROLE_CAPABILITIES = {
+    UserRole.OWNER: [
+        "*"
+    ],
+    UserRole.ADMIN: [
+        "users.view",
+        "users.manage",
+        "tenants.view",
+        "tenants.manage",
+        "products.view",
+        "products.manage",
+        "inventory.view",
+        "inventory.manage",
+        "reports.view",
+    ],
+    UserRole.STAFF: [
+        "users.view",
+        "products.view",
+        "inventory.view",
+        "sales.create",
+        "sales.view",
+        "customers.view",
+        "customers.manage",
+    ],
+    UserRole.CUSTOMER: [
+        "products.view",
+        "orders.create",
+        "orders.view",
+    ],
+}
+
+def get_capabilities_for_role(role):
+    """Returns the list of capabilities assigned to a specific role."""
+    return ROLE_CAPABILITIES.get(role, [])
+
+def check_capability(role, capability):
+    """
+    Check if a role has a specific capability.
+    Supports universal access via '*'
+    """
+    capabilities = get_capabilities_for_role(role)
+    if "*" in capabilities:
+        return True
+    return capability in capabilities
