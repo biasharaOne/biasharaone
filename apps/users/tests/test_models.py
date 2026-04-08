@@ -23,7 +23,7 @@ def test_superuser_bypasses_tenant_lock():
 def test_soft_delete_mechanics():
     """Mathematically prove deleting users correctly engages the `SoftDeleteModel` parent flag."""
     user = UserFactory()
-    user.soft_delete()
+    user.delete()
     
     assert user.is_deleted is True
     assert user.deleted_at is not None

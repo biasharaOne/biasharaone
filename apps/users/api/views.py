@@ -18,31 +18,30 @@ class TenantRegistrationAPIView(APIView):
 
     def post(self, request):
         serializer = TenantRegistrationSerializer(data=request.data)
-        if serializer.is_valid():
-            result = serializer.save()
-            user = result["user"]
-            tenant = result["tenant"]
-            
-            refresh = RefreshToken.for_user(user)
+        serializer.is_valid(raise_exception=True)
+        result = serializer.save()
+        user = result["user"]
+        tenant = result["tenant"]
+        
+        refresh = RefreshToken.for_user(user)
 
-            return Response({
-                "tenant": {
-                    "id": tenant.id,
-                    "name": tenant.name,
-                    "subdomain": tenant.subdomain
-                },
-                "user": {
-                    "id": user.id,
-                    "name": user.name,
-                    "email": user.email,
-                    "position": user.position
-                },
-                "tokens": {
-                    "refresh": str(refresh),
-                    "access": str(refresh.access_token),
-                }
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response({
+            "tenant": {
+                "id": tenant.id,
+                "name": tenant.name,
+                "subdomain": tenant.subdomain
+            },
+            "user": {
+                "id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "role": user.role
+            },
+            "tokens": {
+                "refresh": str(refresh),
+                "access": str(refresh.access_token),
+            }
+        }, status=status.HTTP_201_CREATED)
 
 
 class UserViewSet(RetrieveModelMixin, ListModelMixin, UpdateModelMixin, GenericViewSet):
