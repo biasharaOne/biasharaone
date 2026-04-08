@@ -1,0 +1,100 @@
+### Boutika Multi-Tenant Sandbox Testing
+### Use JetBrains/VSCode REST Client Extension to execute these sequentially
+
+@host = http://localhost:8000
+@company_a_email = owner@acme.com
+@company_a_password = SecureTest1010!
+
+# ==============================================================================
+# PHASE 1: COMPANY REGISTRATION (Tenant + Owner Creation)
+# ==============================================================================
+
+### 1A. Register Company A
+# @name register_tenant_a
+POST {{host}}/api/auth/register/
+Content-Type: application/json
+
+{
+    "company_name": "ACME Corporation",
+    "subdomain": "acme",
+    "name": "Jane Owner",
+    "email": "{{company_a_email}}",
+    "password": "{{company_a_password}}",
+    "role": "owner"
+}
+
+### 1B. Capture Company A Tokens Globally
+# Extracted actively from the JSON response
+@token_a = {{register_tenant_a.response.body.tokens.access}}
+
+# ==============================================================================
+# PHASE 2: CRUD OPERATIONS ON USERS ROUTE (Tenant Isolation Working)
+# ==============================================================================
+
+### 2A. List All Employees in Company A
+# Should return [1 User] (Jane Owner)
+GET {{host}}/api/users/
+Authorization: Bearer {{token_a}}
+
+### 2B. Create Secondary Employee in Company A
+# @name create_employee
+# Leverages the implicit POST /users/ capabilities bound tightly by TenantScopedViewSet
+POST {{host}}/api/users/
+Authorization: Bearer {{token_a}}
+Content-Type: application/json
+
+{
+    "name": "Bob Staff",
+    "email": "bob@acme.com",
+    "role": "staff",
+    "position": "Sales Associate",
+    "is_verified": true
+}
+
+### 2C. Update Employee Profile
+# Grabs the newly injected UUID directly
+@bob_id = {{create_employee.response.body.id}}
+PATCH {{host}}/api/users/{{bob_id}}/
+Authorization: Bearer {{token_a}}
+Content-Type: application/json
+
+{
+    "phone_number": "+1234567890"
+}
+
+### 2D. List Subsequents Employees again
+# Should now perfectly list [2 Users] bound actively inside ACME Corporation
+GET {{host}}/api/users/
+Authorization: Bearer {{token_a}}
+
+# ==============================================================================
+# PHASE 3: ISOLATION TESTS
+# ==============================================================================
+
+### 3A. Register Company B
+# @name register_tenant_b
+POST {{host}}/api/auth/register/
+Content-Type: application/json
+
+{
+    "company_name": "Stark Industries",
+    "subdomain": "stark",
+    "name": "Tony Owner",
+    "email": "tony@stark.com",
+    "password": "SecureTest1010!",
+    "role": "owner"
+}
+
+### 3B. Capture Target Token B
+@token_b = {{register_tenant_b.response.body.tokens.access}}
+
+### 3C. Leak Test
+# When executing this GET payload, Tony strictly only sees 1 user (Himself).
+# He is completely structurally blinded from 'Jane Owner' and 'Bob Staff' inside the endpoint!
+GET {{host}}/api/users/
+Authorization: Bearer {{token_b}}
+
+### 3D. Soft Delete Bob
+# Deletes Bob smoothly returning a 204 HTTP status natively triggering internal date stamps
+DELETE {{host}}/api/users/{{bob_id}}/
+Authorization: Bearer {{token_a}}
