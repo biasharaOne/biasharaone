@@ -14,7 +14,7 @@ class TenantRegistrationSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255)
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
-    position = serializers.CharField(max_length=150)
+    role = serializers.CharField(max_length=50)
 
     def validate_subdomain(self, value):
         if Tenant.objects.filter(subdomain=value).exists():
@@ -41,7 +41,7 @@ class TenantRegistrationSerializer(serializers.Serializer):
                 email=validated_data['email'],
                 password=validated_data['password'],
                 name=validated_data['name'],
-                position=validated_data['position'],
+                role=validated_data['role'],
                 tenant=tenant,
                 is_active=True
             )

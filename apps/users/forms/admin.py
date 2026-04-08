@@ -15,7 +15,7 @@ class UserAdminCreationForm(admin_forms.AdminUserCreationForm):
     """
     class Meta(admin_forms.UserCreationForm.Meta):
         model = User
-        fields = ("email", "tenant", "position")
+        fields = ("email", "tenant", "role")
         field_classes = {"email": EmailField}
         error_messages = {
             "email": {"unique": _("This email has already been taken.")},

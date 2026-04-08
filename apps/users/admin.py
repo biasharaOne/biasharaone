@@ -21,7 +21,7 @@ class UserAdmin(auth_admin.UserAdmin):
     add_form = UserAdminCreationForm
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        (_("Personal info"), {"fields": ("name", "position")}),
+        (_("Personal info"), {"fields": ("name", "role", "phone_number")}),
         (_("Tenancy"), {"fields": ("tenant",)}),
         (
             _("Permissions"),
@@ -35,12 +35,15 @@ class UserAdmin(auth_admin.UserAdmin):
                 ),
             },
         ),
-        (_("Important dates"), {"fields": ("last_login", "date_joined")}),
+        (_("Important dates"), {"fields": ("last_login", "date_joined", "deleted_at")}),
     )
-    list_display = ["email", "name", "tenant", "position", "is_superuser"]
-    list_filter = ["tenant", "is_staff", "is_superuser", "is_active"]
+    list_display = ["email", "name", "tenant", "role", "is_superuser", "is_verified", "is_deleted"]
+    list_filter = ["tenant", "is_staff", "is_superuser", "is_active", "is_deleted"]
     search_fields = ["name", "email"]
-    ordering = ["id"]
+    ordering = ["-date_joined"]
+
+    def get_queryset(self, request):
+        return self.model.objects.with_deleted()
     add_fieldsets = (
         (
             None,

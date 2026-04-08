@@ -29,16 +29,16 @@ urlpatterns = [
 
 # API URLS
 urlpatterns += [
-    # API base url
-    path("api/", include("config.api_router")),
-    # Custom Tenant Registration
-    path("api/auth/register/", TenantRegistrationAPIView.as_view(), name="tenant-register"),
-    # DRF SimpleJWT auth tokens
-    path("api/auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("api/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
+    # API base url with versioning
+    path("api/<str:version>/", include("config.api_router")),
+    # Custom Tenant Registration (v1 for now)
+    path("api/v1/auth/register/", TenantRegistrationAPIView.as_view(), name="tenant-register"),
+    # DRF SimpleJWT auth tokens (v1 for now)
+    path("api/v1/auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/v1/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("api/v1/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path(
-        "api/docs/",
+        "api/v1/docs/",
         SpectacularSwaggerView.as_view(url_name="api-schema"),
         name="api-docs",
     ),

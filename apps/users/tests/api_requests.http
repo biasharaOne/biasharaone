@@ -11,7 +11,7 @@
 
 ### 1A. Register Company A
 # @name register_tenant_a
-POST {{host}}/api/auth/register/
+POST {{host}}/api/v1/auth/register/
 Content-Type: application/json
 
 {
@@ -33,13 +33,13 @@ Content-Type: application/json
 
 ### 2A. List All Employees in Company A
 # Should return [1 User] (Jane Owner)
-GET {{host}}/api/users/
+GET {{host}}/api/v1/users/
 Authorization: Bearer {{token_a}}
 
 ### 2B. Create Secondary Employee in Company A
 # @name create_employee
 # Leverages the implicit POST /users/ capabilities bound tightly by TenantScopedViewSet
-POST {{host}}/api/users/
+POST {{host}}/api/v1/users/
 Authorization: Bearer {{token_a}}
 Content-Type: application/json
 
@@ -54,7 +54,7 @@ Content-Type: application/json
 ### 2C. Update Employee Profile
 # Grabs the newly injected UUID directly
 @bob_id = {{create_employee.response.body.id}}
-PATCH {{host}}/api/users/{{bob_id}}/
+PATCH {{host}}/api/v1/users/{{bob_id}}/
 Authorization: Bearer {{token_a}}
 Content-Type: application/json
 
@@ -64,7 +64,7 @@ Content-Type: application/json
 
 ### 2D. List Subsequents Employees again
 # Should now perfectly list [2 Users] bound actively inside ACME Corporation
-GET {{host}}/api/users/
+GET {{host}}/api/v1/users/
 Authorization: Bearer {{token_a}}
 
 # ==============================================================================
@@ -73,7 +73,7 @@ Authorization: Bearer {{token_a}}
 
 ### 3A. Register Company B
 # @name register_tenant_b
-POST {{host}}/api/auth/register/
+POST {{host}}/api/v1/auth/register/
 Content-Type: application/json
 
 {
@@ -91,10 +91,10 @@ Content-Type: application/json
 ### 3C. Leak Test
 # When executing this GET payload, Tony strictly only sees 1 user (Himself).
 # He is completely structurally blinded from 'Jane Owner' and 'Bob Staff' inside the endpoint!
-GET {{host}}/api/users/
+GET {{host}}/api/v1/users/
 Authorization: Bearer {{token_b}}
 
 ### 3D. Soft Delete Bob
 # Deletes Bob smoothly returning a 204 HTTP status natively triggering internal date stamps
-DELETE {{host}}/api/users/{{bob_id}}/
+DELETE {{host}}/api/v1/users/{{bob_id}}/
 Authorization: Bearer {{token_a}}
