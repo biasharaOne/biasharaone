@@ -9,12 +9,7 @@ from apps.core.models.base import SoftDeleteModel
 from apps.users.managers.user import UserManager
 from apps.access.mixins import CapabilityMixin
 
-
-class UserRole(models.TextChoices):
-    OWNER = "owner", _("Owner")
-    ADMIN = "admin", _("Admin")
-    STAFF = "staff", _("Staff")
-    CUSTOMER = "customer", _("Customer")
+from .choices import UserRole
 
 
 class User(AbstractUser, SoftDeleteModel, CapabilityMixin):

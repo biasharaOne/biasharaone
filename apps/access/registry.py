@@ -1,4 +1,4 @@
-from apps.users.models.user import UserRole
+from apps.users.models.choices import UserRole
 
 # Capability names follow the pattern 'app.action'
 # Use '*' for universal access

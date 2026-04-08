@@ -1,6 +1,7 @@
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
-from apps.users.models.user import User, UserRole
+from apps.users.models.choices import UserRole
+from apps.users.models.user import User
 
 @receiver(pre_save, sender=User)
 def sync_user_staff_status(sender, instance, **kwargs):

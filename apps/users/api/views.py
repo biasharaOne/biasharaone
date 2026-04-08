@@ -1,4 +1,4 @@
-from rest_framework import status
+from rest_framework import status, permissions
 from rest_framework.decorators import action
 from rest_framework.views import APIView
 from rest_framework.mixins import ListModelMixin, RetrieveModelMixin, UpdateModelMixin, CreateModelMixin, DestroyModelMixin
@@ -7,6 +7,7 @@ from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.api.views import TenantScopedViewSet
+from apps.access.permissions import HasCapabilityPermission
 from apps.users.models import User
 from .serializers import UserSerializer, TenantRegistrationSerializer
 
@@ -47,6 +48,24 @@ class UserViewSet(TenantScopedViewSet, RetrieveModelMixin, ListModelMixin, Updat
     serializer_class = UserSerializer
     queryset = User.objects.all()
     lookup_field = "pk"
+
+    def get_permissions(self):
+        """
+        Dynamically assign permissions based on the action being performed.
+        - 'me': Any authenticated user.
+        - 'list', 'retrieve': requires 'users.view'.
+        - 'create', 'update', 'partial_update', 'destroy': requires 'users.manage'.
+        """
+        if self.action == "me":
+            return [permissions.IsAuthenticated()]
+        
+        if self.action in ["list", "retrieve"]:
+            return [HasCapabilityPermission("users.view")()]
+            
+        if self.action in ["create", "update", "partial_update", "destroy"]:
+            return [HasCapabilityPermission("users.manage")()]
+            
+        return super().get_permissions()
 
     @action(detail=False)
     def me(self, request):
