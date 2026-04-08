@@ -43,7 +43,7 @@ class TenantRegistrationAPIView(APIView):
         }, status=status.HTTP_201_CREATED)
 
 
-class UserViewSet(RetrieveModelMixin, ListModelMixin, UpdateModelMixin, CreateModelMixin, DestroyModelMixin, TenantScopedViewSet):
+class UserViewSet(TenantScopedViewSet, RetrieveModelMixin, ListModelMixin, UpdateModelMixin, CreateModelMixin, DestroyModelMixin):
     serializer_class = UserSerializer
     queryset = User.objects.all()
     lookup_field = "pk"
