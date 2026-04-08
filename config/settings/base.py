@@ -89,6 +89,7 @@ LOCAL_APPS = [
     "apps.core",
     "apps.users",
     "apps.tenants",
+    "apps.access.apps.AccessConfig",
     "apps.products",
     "apps.inventory",
     "apps.sales",
