@@ -7,9 +7,13 @@ from factory.django import DjangoModelFactory
 from apps.users.models import User
 
 
+from factory import SubFactory
+from apps.tenants.tests.factories import TenantFactory
+
 class UserFactory(DjangoModelFactory[User]):
     email = Faker("email")
     name = Faker("name")
+    tenant = SubFactory(TenantFactory)
 
     @post_generation
     def password(self: User, create: bool, extracted: str | None, **kwargs):  # noqa: FBT001
