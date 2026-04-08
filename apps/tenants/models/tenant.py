@@ -25,6 +25,13 @@ class Tenant(SoftDeleteModel):
         blank=True,
         verbose_name=_("Tenant Settings")
     )
+    current_exchange_rate = models.DecimalField(
+        _("Taux de change (USD -> CDF)"),
+        max_digits=10,
+        decimal_places=2,
+        default=2300.00,
+        help_text=_("1 USD = ??? CDF")
+    )
 
     class Meta:
         verbose_name = _("Tenant")
