@@ -8,7 +8,6 @@ from django.views.generic import TemplateView
 from drf_spectacular.views import SpectacularAPIView
 from drf_spectacular.views import SpectacularSwaggerView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-from apps.users.api.views import TenantRegistrationAPIView
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
@@ -31,11 +30,6 @@ urlpatterns = [
 urlpatterns += [
     # API base url with versioning
     path("api/<str:version>/", include("config.api_router")),
-    # Custom Tenant Registration (v1 for now)
-    path("api/v1/auth/register/", TenantRegistrationAPIView.as_view(), name="tenant-register"),
-    # DRF SimpleJWT auth tokens (v1 for now)
-    path("api/v1/auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("api/v1/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("api/v1/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path(
         "api/v1/docs/",

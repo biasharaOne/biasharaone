@@ -3,8 +3,9 @@
 @baseUrl = http://localhost:8000/api/v1
 @token = YOUR_JWT_ACCESS_TOKEN
 
+# Authentication
 # @name login
-POST {{baseUrl}}/users/login/
+POST {{baseUrl}}/users/auth/token/
 Content-Type: application/json
 
 {

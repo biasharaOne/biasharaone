@@ -7,12 +7,14 @@ from rest_framework.mixins import (
     UpdateModelMixin,
 )
 from apps.core.api.views import TenantScopedViewSet
+from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.access.permissions import HasCapabilityPermission
 from apps.products.models import Product, ProductVariant
 from apps.products.api.serializers import ProductSerializer, ProductVariantSerializer
 from apps.products.api.filters import ProductFilter, VariantFilter
 
 class ProductViewSet(
+    CapabilityPermissionMixin,
     TenantScopedViewSet,
     ListModelMixin,
     CreateModelMixin,
@@ -31,16 +33,17 @@ class ProductViewSet(
     ordering_fields = ["name", "created_at", "updated_at"]
     ordering = ["-created_at"]
     
-    def get_permissions(self):
-        """
-        - Any authenticated user can view products.
-        - Only users with 'products.manage' can create/update/delete.
-        """
-        if self.action in ["list", "retrieve"]:
-            return [permissions.IsAuthenticated()]
-        return [HasCapabilityPermission("products.manage")()]
+    capability_map = {
+        "list": "products.view",
+        "retrieve": "products.view",
+        "create": "products.manage",
+        "update": "products.manage",
+        "partial_update": "products.manage",
+        "destroy": "products.manage",
+    }
 
 class VariantViewSet(
+    CapabilityPermissionMixin,
     TenantScopedViewSet,
     ListModelMixin,
     CreateModelMixin,
@@ -56,8 +59,12 @@ class VariantViewSet(
     filterset_class = VariantFilter
     search_fields = ["sku", "barcode"]
     ordering_fields = ["price", "stock_quantity"]
-    
-    def get_permissions(self):
-        if self.action in ["list", "retrieve"]:
-            return [permissions.IsAuthenticated()]
-        return [HasCapabilityPermission("products.manage")()]
+
+    capability_map = {
+        "list": "products.view",
+        "retrieve": "products.view",
+        "create": "products.manage",
+        "update": "products.manage",
+        "partial_update": "products.manage",
+        "destroy": "products.manage",
+    }
