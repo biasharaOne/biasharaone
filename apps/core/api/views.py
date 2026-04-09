@@ -7,6 +7,7 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
     Strictly filters database queries preventing Tenant cross-contamination.
     Inherit this standard instead of DRF's GenericViewSet.
     """
+    tenant_id_field = "tenant_id"
 
     def get_queryset(self):
         """
@@ -23,13 +24,13 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
             # Check for explicitly supplied context via the TenantMiddleware
             tenant_id = getattr(self.request, "tenant_id", None)
             if tenant_id:
-                return queryset.filter(tenant_id=tenant_id)
+                return queryset.filter(**{self.tenant_id_field: tenant_id})
             # Failsafe: Never return raw untargeted data blocks accidentally!
             return queryset.none()
             
         # STANDARD Context Matrix: Zero-Trust hardcoded lock to the User's embedded tenant config.
         if hasattr(self.request.user, "tenant_id") and self.request.user.tenant_id:
-            return queryset.filter(tenant_id=self.request.user.tenant_id)
+            return queryset.filter(**{self.tenant_id_field: self.request.user.tenant_id})
             
         # Failsafe Catch-all
         return queryset.none()

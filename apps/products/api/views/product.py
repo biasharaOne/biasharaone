@@ -54,6 +54,7 @@ class VariantViewSet(
     """
     Direct access to SKUs/Variants for inventory management.
     """
+    tenant_id_field = "product__tenant_id"
     serializer_class = ProductVariantSerializer
     queryset = ProductVariant.objects.all().select_related("product").prefetch_related("attributes", "images")
     filterset_class = VariantFilter
