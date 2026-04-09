@@ -79,3 +79,22 @@ class TestProductAPI:
         # POST is denied for staff (requires products.manage)
         post_response = self.client.post(url, {"name": "Unauthorized Pro"})
         assert post_response.status_code == status.HTTP_403_FORBIDDEN
+    def test_list_variants_tenant_isolation(self, product_owner, category):
+        # Create product and variant for Tenant A
+        p1 = Product.objects.create(tenant=product_owner.tenant, name="P1")
+        ProductVariant.objects.create(product=p1, sku="SKU1", price=10)
+        
+        # Create another tenant and product/variant
+        other_user = UserFactory(role="owner")
+        p2 = Product.objects.create(tenant=other_user.tenant, name="P2")
+        ProductVariant.objects.create(product=p2, sku="SKU2", price=20)
+        
+        self.client.force_authenticate(user=product_owner)
+        url = reverse("api:variant-list", kwargs={"version": "v1"})
+        
+        response = self.client.get(url)
+        
+        assert response.status_code == status.HTTP_200_OK
+        # Should only see Tenant A's variants
+        assert len(response.data) == 1
+        assert response.data[0]["sku"] == "SKU1"
