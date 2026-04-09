@@ -1,0 +1,64 @@
+### Boutika API Workbench - Product Catalog
+
+@baseUrl = http://localhost:8000/api/v1
+@token = YOUR_JWT_ACCESS_TOKEN
+
+# @name login
+POST {{baseUrl}}/users/login/
+Content-Type: application/json
+
+{
+    "email": "owner@tenant-a.com",
+    "password": "password123"
+}
+
+###
+
+# @name listProducts
+GET {{baseUrl}}/products/
+Authorization: Bearer {{token}}
+
+###
+
+# @name filterProductsByPrice
+GET {{baseUrl}}/products/?min_price=10&max_price=100
+Authorization: Bearer {{token}}
+
+###
+
+# @name searchProducts
+GET {{baseUrl}}/products/?search=Cotton
+Authorization: Bearer {{token}}
+
+###
+
+# @name listCategories
+GET {{baseUrl}}/products/categories/
+Authorization: Bearer {{token}}
+
+###
+
+# @name listVariants
+GET {{baseUrl}}/products/variants/
+Authorization: Bearer {{token}}
+
+###
+
+# @name createProduct
+POST {{baseUrl}}/products/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "New Premium T-Shirt",
+    "description": "High quality organic cotton",
+    "category": null,
+    "variants": [
+        {
+            "sku": "TSHIRT-ORG-001",
+            "price": "29.99",
+            "stock_quantity": 100,
+            "unit_of_measure": "Piece"
+        }
+    ]
+}

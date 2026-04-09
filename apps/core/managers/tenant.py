@@ -18,3 +18,6 @@ class TenantManager(SoftDeleteManager):
     """
     def get_queryset(self):
         return TenantQuerySet(self.model, using=self._db).alive()
+
+    def filter_by_tenant(self, tenant_id):
+        return self.get_queryset().filter_by_tenant(tenant_id)
