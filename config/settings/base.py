@@ -70,6 +70,8 @@ DJANGO_APPS = [
     # "django.contrib.humanize", # Handy template tags
     "django.contrib.admin",
     "django.forms",
+    "cloudinary_storage",
+    "cloudinary",
 ]
 THIRD_PARTY_APPS = [
     "crispy_forms",
@@ -86,16 +88,16 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
-    "apps.core",
-    "apps.users",
-    "apps.tenants",
+    "apps.core.apps.CoreConfig",
+    "apps.users.apps.UsersConfig",
+    "apps.tenants.apps.TenantsConfig",
     "apps.access.apps.AccessConfig",
-    "apps.products",
-    "apps.inventory",
-    "apps.sales",
-    "apps.payments",
-    "apps.reports",
-    "apps.customers",
+    "apps.products.apps.ProductsConfig",
+    "apps.inventory.apps.InventoryConfig",
+    "apps.sales.apps.SalesConfig",
+    "apps.payments.apps.PaymentsConfig",
+    "apps.reports.apps.ReportsConfig",
+    "apps.customers.apps.CustomersConfig",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -349,6 +351,11 @@ REST_FRAMEWORK = {
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
     "DEFAULT_VERSION": "v1",
     "ALLOWED_VERSIONS": ["v1"],
+    "DEFAULT_FILTER_BACKENDS": (
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ),
 }
 
 from datetime import timedelta
@@ -359,6 +366,21 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
 }
+
+# CLOUDINARY
+# -------------------------------------------------------------------------------
+# https://github.com/klis87/django-cloudinary-storage
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": env("CLOUDINARY_CLOUD_NAME", default=""),
+    "API_KEY": env("CLOUDINARY_API_KEY", default=""),
+    "API_SECRET": env("CLOUDINARY_API_SECRET", default=""),
+}
+
+# MEDIA
+# -------------------------------------------------------------------------------
+# In production, use Cloudinary. For local dev, FileSystemStorage is usually fine.
+if not DEBUG or env.bool("USE_CLOUDINARY", default=False):
+    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
 
 # django-cors-headers - https://github.com/adamchainz/django-cors-headers#setup
 CORS_URLS_REGEX = r"^/api/.*$"
