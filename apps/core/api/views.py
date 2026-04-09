@@ -7,6 +7,7 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
     Strictly filters database queries preventing Tenant cross-contamination.
     Inherit this standard instead of DRF's GenericViewSet.
     """
+    tenant_id_field = "tenant"
 
     def get_queryset(self):
         """
@@ -23,13 +24,13 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
             # Check for explicitly supplied context via the TenantMiddleware
             tenant_id = getattr(self.request, "tenant_id", None)
             if tenant_id:
-                return queryset.filter(tenant_id=tenant_id)
+                return queryset.filter(**{self.tenant_id_field: tenant_id})
             # Failsafe: Never return raw untargeted data blocks accidentally!
             return queryset.none()
             
         # STANDARD Context Matrix: Zero-Trust hardcoded lock to the User's embedded tenant config.
         if hasattr(self.request.user, "tenant_id") and self.request.user.tenant_id:
-            return queryset.filter(tenant_id=self.request.user.tenant_id)
+            return queryset.filter(**{self.tenant_id_field: self.request.user.tenant_id})
             
         # Failsafe Catch-all
         return queryset.none()
@@ -43,6 +44,7 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
             if not tenant_id:
                 # Provide strict developer context for tracking issues
                 raise PermissionDenied("Superusers must supply explicit 'X-Tenant-ID' headers or context subdomains when creating records.")
-            serializer.save(tenant_id=tenant_id)
+            serializer.save(tenant=tenant_id)
         else:
-            serializer.save(tenant_id=self.request.user.tenant_id)
+            # We use 'tenant' as the keyword which DRF/Django resolves correctly to the FK
+            serializer.save(tenant=self.request.user.tenant)
