@@ -15,9 +15,13 @@ class Sale(SoftDeleteModel):
 
     class PaymentMethod(models.TextChoices):
         CASH = "CASH", _("Cash")
-        MOMO = "MOMO", _("Mobile Money")
+        M_PESA = "M_PESA", _("M-Pesa")
+        AIRTEL_MONEY = "AIRTEL", _("Airtel Money")
+        ORANGE_MONEY = "ORANGE", _("Orange Money")
+        AFRIMONEY = "AFRIMONEY", _("AfriMoney")
+        BANK_TRANSFER = "BANK", _("Bank Transfer")
         DEBT = "DEBT", _("Full Debt")
-        MIXED = "MIXED", _("Mixed (Cash/MOMO + Debt)")
+        MIXED = "MIXED", _("Mixed (Multiple Methods)")
 
     tenant = models.ForeignKey(
         "tenants.Tenant",
