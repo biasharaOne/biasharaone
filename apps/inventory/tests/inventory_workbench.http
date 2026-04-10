@@ -1,88 +1,88 @@
-### Boutika API Workbench - Inventory Management
-### Optimized for VS Code REST Client / JetBrains HTTP Client
+    ### Boutika API Workbench - Inventory Management
+    ### Optimized for VS Code REST Client / JetBrains HTTP Client
 
-@baseUrl = http://localhost:8000/api/v1
-@email = owner@acme.com
-@password = SecureTest1010!
+    @baseUrl = http://localhost:8000/api/v1
+    @email = owner@acme.com
+    @password = SecureTest1010!
 
-# ==============================================================================
-# PHASE 1: AUTHENTICATION
-# ==============================================================================
+    # ==============================================================================
+    # PHASE 1: AUTHENTICATION
+    # ==============================================================================
 
-### 1. Login to obtain JWT Tokens
-# @name login
-POST {{baseUrl}}/users/auth/token/
-Content-Type: application/json
+    ### 1. Login to obtain JWT Tokens
+    # @name login
+    POST {{baseUrl}}/users/auth/token/
+    Content-Type: application/json
 
-{
-    "email": "{{email}}",
-    "password": "{{password}}"
-}
-
-###
-### Capture Token globally
-@token = {{login.response.body.access}}
-
-###
-
-# ==============================================================================
-# PHASE 2: WAREHOUSE OPERATIONS
-# ==============================================================================
-
-### 2. List All Warehouses
-GET {{baseUrl}}/inventory/warehouses/
-Authorization: Bearer {{token}}
-
-### 3. Create a Warehouse
-# @name createWarehouse
-POST {{baseUrl}}/inventory/warehouses/
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-    "name": "Central Distribution Hub",
-    "code": "WH-CENTRAL",
-    "address": "45 Industrial Ave",
-    "is_active": true
-}
-
-###
-### Capture Warehouse ID
-@warehouse_id = {{createWarehouse.response.body.id}}
-
-###
-
-# ==============================================================================
-# PHASE 3: STOCK OPERATIONS & ACTIONS
-# ==============================================================================
-
-### 4. List Current Stocks
-GET {{baseUrl}}/inventory/stocks/
-Authorization: Bearer {{token}}
-
-### 5. Receive Goods (Add Stock)
-# Note: You'll need a valid variant_id from the products workbench
-@variant_id = REPLACE_WITH_VARIANT_UUID
-
-POST {{baseUrl}}/inventory/actions/receive/
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-    "variant_id": "{{variant_id}}",
-    "warehouse_id": "{{warehouse_id}}",
-    "quantity": 100.0,
-    "reference": "PO-2026-001",
-    "metadata": {
-        "supplier": "Global Tech Imports",
-        "notes": "Incoming smartphone shipment"
+    {
+        "email": "{{email}}",
+        "password": "{{password}}"
     }
-}
 
-### 6. Audit Trail (Stock Movements)
-GET {{baseUrl}}/inventory/movements/
-Authorization: Bearer {{token}}
+    ###
+    ### Capture Token globally
+    @token = {{login.response.body.access}}
 
-### 7. Filter Movements by Variant
-GET {{baseUrl}}/inventory/movements/?variant={{variant_id}}
-Authorization: Bearer {{token}}
+    ###
+
+    # ==============================================================================
+    # PHASE 2: WAREHOUSE OPERATIONS
+    # ==============================================================================
+
+    ### 2. List All Warehouses
+    GET {{baseUrl}}/inventory/warehouses/
+    Authorization: Bearer {{token}}
+
+    ### 3. Create a Warehouse
+    # @name createWarehouse
+    POST {{baseUrl}}/inventory/warehouses/
+    Authorization: Bearer {{token}}
+    Content-Type: application/json
+
+    {
+        "name": "Central Distribution Hub",
+        "code": "WH-CENTRAL",
+        "address": "45 Industrial Ave",
+        "is_active": true
+    }
+
+    ###
+    ### Capture Warehouse ID
+    @warehouse_id = {{createWarehouse.response.body.id}}
+
+    ###
+
+    # ==============================================================================
+    # PHASE 3: STOCK OPERATIONS & ACTIONS
+    # ==============================================================================
+
+    ### 4. List Current Stocks
+    GET {{baseUrl}}/inventory/stocks/
+    Authorization: Bearer {{token}}
+
+    ### 5. Receive Goods (Add Stock)
+    # Note: You'll need a valid variant_id from the products workbench
+    @variant_id = REPLACE_WITH_VARIANT_UUID
+
+    POST {{baseUrl}}/inventory/actions/receive/
+    Authorization: Bearer {{token}}
+    Content-Type: application/json
+
+    {
+        "variant_id": "{{variant_id}}",
+        "warehouse_id": "{{warehouse_id}}",
+        "quantity": 100.0,
+        "reference": "PO-2026-001",
+        "metadata": {
+            "supplier": "Global Tech Imports",
+            "notes": "Incoming smartphone shipment"
+        }
+    }
+
+    ### 6. Audit Trail (Stock Movements)
+    GET {{baseUrl}}/inventory/movements/
+    Authorization: Bearer {{token}}
+
+    ### 7. Filter Movements by Variant
+    GET {{baseUrl}}/inventory/movements/?variant={{variant_id}}
+    Authorization: Bearer {{token}}

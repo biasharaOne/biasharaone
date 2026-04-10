@@ -1,0 +1,78 @@
+@baseUrl = http://localhost:8000/api/v1
+@token = {{login.response.body.access}}
+
+### 1. Login to get Token
+# @name login
+POST {{baseUrl}}/users/login/
+Content-Type: application/json
+
+{
+    "email": "admin@boutika.com",
+    "password": "adminpassword123"
+}
+
+###
+
+### 2. List Supported Currencies
+GET {{baseUrl}}/payments/currencies/
+Authorization: Bearer {{token}}
+
+###
+
+### 3. Get Current Exchange Rate
+GET {{baseUrl}}/payments/exchange-rates/current/
+Authorization: Bearer {{token}}
+
+###
+
+### 4. Update Exchange Rate (e.g. to 2800)
+POST {{baseUrl}}/payments/exchange-rates/update_rate/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "rate": 2800.00
+}
+
+###
+
+### 5. Verify the Update
+GET {{baseUrl}}/payments/exchange-rates/current/
+Authorization: Bearer {{token}}
+
+###
+
+### 6. List Exchange Rate History
+GET {{baseUrl}}/payments/exchange-rates/
+Authorization: Bearer {{token}}
+
+###
+
+### 7. Perform a Multi-Currency Sale
+# (Assumes ProductVariant and Customer exists from previous workbenches)
+# sale in CDF, pay in USD
+POST {{baseUrl}}/sales/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "customer_id": "PUT_CUSTOMER_ID_HERE",
+    "currency": "CDF",
+    "items": [
+        {
+            "variant_id": "PUT_VARIANT_ID_HERE",
+            "warehouse_id": "PUT_WAREHOUSE_ID_HERE",
+            "quantity": 1,
+            "unit_price": 28000
+        }
+    ],
+    "paid_amount": 10,
+    "paid_amount_currency": "USD",
+    "payment_method": "CASH"
+}
+
+###
+
+### 8. List Centralized Payments
+GET {{baseUrl}}/payments/payments/
+Authorization: Bearer {{token}}
