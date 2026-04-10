@@ -19,8 +19,11 @@ Content-Type: application/json
     "password": "{{password}}"
 }
 
+###
 ### Capture Token globally
 @token = {{login.response.body.access}}
+
+###
 
 # ==============================================================================
 # PHASE 2: WAREHOUSE OPERATIONS
@@ -43,8 +46,11 @@ Content-Type: application/json
     "is_active": true
 }
 
+###
 ### Capture Warehouse ID
 @warehouse_id = {{createWarehouse.response.body.id}}
+
+###
 
 # ==============================================================================
 # PHASE 3: STOCK OPERATIONS & ACTIONS

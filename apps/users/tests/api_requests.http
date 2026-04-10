@@ -37,9 +37,12 @@ Content-Type: application/json
     "password": "{{password}}"
 }
 
+###
 ### Capture Token globally
 @token = {{login.response.body.access}}
 @refresh = {{login.response.body.refresh}}
+
+###
 
 ### 3. Refresh Token
 POST {{baseUrl}}/users/auth/token/refresh/
@@ -75,8 +78,11 @@ Content-Type: application/json
     "is_verified": true
 }
 
+###
 ### Capture New User ID
 @new_user_id = {{createUser.response.body.id}}
+
+###
 
 ### 7. Get User Detail
 GET {{baseUrl}}/users/{{new_user_id}}/

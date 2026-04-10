@@ -19,9 +19,11 @@ Content-Type: application/json
     "password": "{{password}}"
 }
 
+###
 ### Capture Token globally
 @token = {{login.response.body.access}}
 
+###
 # ==============================================================================
 # PHASE 2: CATEGORY OPERATIONS
 # ==============================================================================
@@ -41,8 +43,10 @@ Content-Type: application/json
     "description": "Smartphones, Laptops and more"
 }
 
+###
 @category_id = {{createCategory.response.body.id}}
 
+###
 # ==============================================================================
 # PHASE 3: PRODUCT OPERATIONS
 # ==============================================================================

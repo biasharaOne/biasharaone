@@ -19,8 +19,11 @@ Content-Type: application/json
     "password": "{{password}}"
 }
 
+###
 ### Capture Token globally
 @token = {{login.response.body.access}}
+
+###
 
 # ==============================================================================
 # PHASE 2: CUSTOMER OPERATIONS
@@ -43,8 +46,11 @@ Content-Type: application/json
     "credit_limit": 50000.00
 }
 
+###
 ### Capture Customer ID
 @customer_id = {{createCustomer.response.body.id}}
+
+###
 
 # ==============================================================================
 # PHASE 3: DEBT & PAYMENTS
