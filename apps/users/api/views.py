@@ -17,7 +17,7 @@ class TenantRegistrationAPIView(APIView):
     permission_classes = [] 
     authentication_classes = []
 
-    def post(self, request):
+    def post(self, request, *args, **kwargs):
         serializer = TenantRegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         result = serializer.save()

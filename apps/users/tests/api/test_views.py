@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from rest_framework.test import APIRequestFactory
+from django.urls import reverse
+from rest_framework.test import APIClient, APIRequestFactory
 
 from apps.users.api.views import UserViewSet
 
@@ -25,16 +26,12 @@ class TestUserViewSet:
 
         assert user in view.get_queryset()
 
-    def test_me(self, user: User, api_rf: APIRequestFactory):
-        view = UserViewSet()
-        request = api_rf.get("/fake-url/")
-        request.user = user
+    def test_me(self, user: User):
+        client = APIClient()
+        client.force_authenticate(user=user)
+        url = reverse("api:users:user-me", kwargs={"version": "v1"})
+        response = client.get(url)
 
-        view.request = request
-
-        response = view.me(request)  # type: ignore[call-arg, arg-type, misc]
-
-        assert response.data == {
-            "url": f"http://testserver/api/users/{user.pk}/",
-            "name": user.name,
-        }
+        assert response.status_code == 200
+        assert response.data["url"] == f"http://testserver/api/v1/users/{user.pk}/"
+        assert response.data["name"] == user.name

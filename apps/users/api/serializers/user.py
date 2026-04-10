@@ -7,5 +7,5 @@ class UserSerializer(serializers.ModelSerializer[User]):
         fields = ["id", "name", "email", "role", "phone_number", "is_verified", "tenant", "url"]
 
         extra_kwargs = {
-            "url": {"view_name": "api:user-detail", "lookup_field": "pk"},
+            "url": {"view_name": "api:users:user-detail", "lookup_field": "pk"},
         }
