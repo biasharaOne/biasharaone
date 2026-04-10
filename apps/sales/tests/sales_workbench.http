@@ -23,7 +23,7 @@ Content-Type: application/json
         }
     ],
     "paid_amount": 1000.00,
-    "payment_method": "CASH"
+    "payment_method": "M_PESA"
 }
 
 ### 2. Perform a Credit Sale (Partial Payment)
@@ -45,7 +45,7 @@ Content-Type: application/json
     "paid_amount": 2000.00,
     "payment_method": "MIXED",
     "metadata": {
-        "notes": "Paid 2000 via Momo, rest on account"
+        "notes": "Paid 2000 via Airtel Money, rest on account"
     }
 }
 
