@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
-from .models import Warehouse, Stock, StockMovement, Adjustment
+from .models import Warehouse, Stock, StockMovement, InventoryAdjustment
 
 @admin.register(Warehouse)
 class WarehouseAdmin(admin.ModelAdmin):
@@ -50,10 +50,10 @@ class StockMovementAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False # Ledger must be immutable
 
-@admin.register(Adjustment)
-class AdjustmentAdmin(admin.ModelAdmin):
-    list_display = ("variant", "warehouse", "type", "quantity_diff", "user", "created_at")
-    list_filter = ("type", "warehouse", "tenant")
+@admin.register(InventoryAdjustment)
+class InventoryAdjustmentAdmin(admin.ModelAdmin):
+    list_display = ("variant", "warehouse", "reason", "quantity_change", "user", "status", "created_at")
+    list_filter = ("reason", "warehouse", "status", "tenant")
     search_fields = ("reason", "variant__sku")
     readonly_fields = ("id", "created_at")
     
