@@ -1,0 +1,66 @@
+### Reports & Analytics Workbench
+@baseUrl = http://localhost:8000/api/v1
+@token = {{login.response.body.data.access}}
+
+# @name login
+POST {{baseUrl}}/users/login/
+Content-Type: application/json
+
+{
+    "email": "staff@example.com",
+    "password": "password123"
+}
+
+###
+
+### 1. Main Dashboard (Full Data)
+GET {{baseUrl}}/reports/dashboard/
+Authorization: Bearer {{token}}
+
+###
+
+### 2. Dashboard Summary KPIs
+GET {{baseUrl}}/reports/dashboard/summary/
+Authorization: Bearer {{token}}
+
+###
+
+### 3. Sales Distribution (Payment Methods)
+GET {{baseUrl}}/reports/dashboard/distribution/
+Authorization: Bearer {{token}}
+
+###
+
+### 4. Performance Chart (Weekly)
+GET {{baseUrl}}/reports/dashboard/chart/?days=7
+Authorization: Bearer {{token}}
+
+###
+
+### 5. Inventory Intelligence (Valuation & Health)
+GET {{baseUrl}}/reports/dashboard/inventory/
+Authorization: Bearer {{token}}
+
+###
+
+### 6. Financial Integrity (Reconciliation & Debt Aging)
+GET {{baseUrl}}/reports/dashboard/financials/
+Authorization: Bearer {{token}}
+
+###
+
+### 7. Export Inventory CSV
+GET {{baseUrl}}/reports/export/inventory/
+Authorization: Bearer {{token}}
+
+###
+
+### 8. Export Debt CSV
+GET {{baseUrl}}/reports/export/debt/
+Authorization: Bearer {{token}}
+
+###
+
+### 9. Export Sales Log CSV
+GET {{baseUrl}}/reports/export/sales/
+Authorization: Bearer {{token}}
