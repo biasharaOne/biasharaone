@@ -1,14 +1,40 @@
-### Sales API Workbench (Checkout)
+### Boutika API Workbench - Sales & Checkout
+### Optimized for VS Code REST Client / JetBrains HTTP Client
 
 @baseUrl = http://localhost:8000/api/v1
-@token = YOUR_JWT_ACCESS_TOKEN
+@email = owner@acme.com
+@password = SecureTest1010!
 
-# Note: You will need valid IDs from your database to run these.
-@customer_uuid = REPLACE_WITH_CUSTOMER_UUID
-@variant_uuid = REPLACE_WITH_PRODUCT_VARIANT_UUID
-@warehouse_uuid = REPLACE_WITH_WAREHOUSE_UUID
+# ==============================================================================
+# PHASE 1: AUTHENTICATION
+# ==============================================================================
 
-### 1. Perform a Cash Sale (Full Payment)
+### 1. Login to obtain JWT Tokens
+# @name login
+POST {{baseUrl}}/users/auth/token/
+Content-Type: application/json
+
+{
+    "email": "{{email}}",
+    "password": "{{password}}"
+}
+
+### Capture Token globally
+@token = {{login.response.body.access}}
+
+# ==============================================================================
+# PHASE 2: SALES OPERATIONS
+# ==============================================================================
+
+### 2. List Recent Sales
+GET {{baseUrl}}/sales/
+Authorization: Bearer {{token}}
+
+### 3. Record a Cash Sale (Full Payment)
+# Note: You'll need valid variant_id and warehouse_id
+@variant_id = REPLACE_WITH_VARIANT_UUID
+@warehouse_id = REPLACE_WITH_WAREHOUSE_UUID
+
 POST {{baseUrl}}/sales/
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -16,8 +42,8 @@ Content-Type: application/json
 {
     "items": [
         {
-            "variant_id": "{{variant_uuid}}",
-            "warehouse_id": "{{warehouse_uuid}}",
+            "variant_id": "{{variant_id}}",
+            "warehouse_id": "{{warehouse_id}}",
             "quantity": 1,
             "unit_price": 1000.00
         }
@@ -26,33 +52,31 @@ Content-Type: application/json
     "payment_method": "M_PESA"
 }
 
-### 2. Perform a Credit Sale (Partial Payment)
-# This will automatically update customer debt.
+### 4. Record a Credit Sale (Partial Payment)
+# Note: You'll need a valid customer_id
+@customer_id = REPLACE_WITH_CUSTOMER_UUID
+
 POST {{baseUrl}}/sales/
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "customer_id": "{{customer_uuid}}",
+    "customer_id": "{{customer_id}}",
     "items": [
         {
-            "variant_id": "{{variant_uuid}}",
-            "warehouse_id": "{{warehouse_uuid}}",
-            "quantity": 2,
-            "unit_price": 5000.00
+            "variant_id": "{{variant_id}}",
+            "warehouse_id": "{{warehouse_id}}",
+            "quantity": 5,
+            "unit_price": 2000.00
         }
     ],
-    "paid_amount": 2000.00,
+    "paid_amount": 3000.00,
     "payment_method": "MIXED",
     "metadata": {
-        "notes": "Paid 2000 via Airtel Money, rest on account"
+        "notes": "Paid 3000 CDF via cash, rest as customer debt"
     }
 }
 
-### 3. List Recent Sales
-GET {{baseUrl}}/sales/
-Authorization: Bearer {{token}}
-
-### 4. Search Sales (Future feature: Filter by Status)
+### 5. Search Sales by Status
 GET {{baseUrl}}/sales/?status=COMPLETED
 Authorization: Bearer {{token}}
