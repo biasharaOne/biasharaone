@@ -1,0 +1,58 @@
+### Sales API Workbench (Checkout)
+
+@baseUrl = http://localhost:8000/api/v1
+@token = YOUR_JWT_ACCESS_TOKEN
+
+# Note: You will need valid IDs from your database to run these.
+@customer_uuid = REPLACE_WITH_CUSTOMER_UUID
+@variant_uuid = REPLACE_WITH_PRODUCT_VARIANT_UUID
+@warehouse_uuid = REPLACE_WITH_WAREHOUSE_UUID
+
+### 1. Perform a Cash Sale (Full Payment)
+POST {{baseUrl}}/sales/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "items": [
+        {
+            "variant_id": "{{variant_uuid}}",
+            "warehouse_id": "{{warehouse_uuid}}",
+            "quantity": 1,
+            "unit_price": 1000.00
+        }
+    ],
+    "paid_amount": 1000.00,
+    "payment_method": "CASH"
+}
+
+### 2. Perform a Credit Sale (Partial Payment)
+# This will automatically update customer debt.
+POST {{baseUrl}}/sales/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "customer_id": "{{customer_uuid}}",
+    "items": [
+        {
+            "variant_id": "{{variant_uuid}}",
+            "warehouse_id": "{{warehouse_uuid}}",
+            "quantity": 2,
+            "unit_price": 5000.00
+        }
+    ],
+    "paid_amount": 2000.00,
+    "payment_method": "MIXED",
+    "metadata": {
+        "notes": "Paid 2000 via Momo, rest on account"
+    }
+}
+
+### 3. List Recent Sales
+GET {{baseUrl}}/sales/
+Authorization: Bearer {{token}}
+
+### 4. Search Sales (Future feature: Filter by Status)
+GET {{baseUrl}}/sales/?status=COMPLETED
+Authorization: Bearer {{token}}
