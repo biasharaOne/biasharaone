@@ -62,6 +62,8 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
             customer=customer,
             paid_amount=data.get("paid_amount", 0),
             payment_method=data.get("payment_method", "CASH"),
+            currency=data.get("currency", "USD"),
+            paid_amount_currency=data.get("paid_amount_currency"),
             reference=data.get("reference", ""),
             metadata=data.get("metadata", {})
         )

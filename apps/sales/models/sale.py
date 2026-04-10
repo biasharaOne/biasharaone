@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from apps.core.models.base import SoftDeleteModel
+from apps.payments.models import Currency
 from apps.core.managers.tenant import TenantManager
 
 class Sale(SoftDeleteModel):
@@ -49,6 +50,20 @@ class Sale(SoftDeleteModel):
     paid_amount = models.DecimalField(_("Paid Amount"), max_digits=12, decimal_places=2, default=0)
     debt_amount = models.DecimalField(_("Debt Amount"), max_digits=12, decimal_places=2, default=0)
     
+    currency = models.CharField(
+        _("Sale Currency"),
+        max_length=3,
+        choices=Currency.choices,
+        default=Currency.USD
+    )
+    effective_exchange_rate = models.DecimalField(
+        _("Exchange Rate at Sale"),
+        max_digits=12,
+        decimal_places=4,
+        default=1.0,
+        help_text=_("The rate used to convert this sale to the tenant's base currency")
+    )
+
     payment_method = models.CharField(
         _("Payment Method"), 
         max_length=20, 

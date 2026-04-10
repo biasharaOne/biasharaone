@@ -8,6 +8,8 @@ from apps.inventory.services.stock_service import InventoryService
 from apps.inventory.models import StockMovement
 from apps.customers.services.customer_service import CustomerService
 from apps.customers.models import DebtRecord
+from apps.payments.models import Payment, Currency
+from apps.payments.services.currency_service import CurrencyService
 
 class SaleService:
     """
@@ -17,7 +19,8 @@ class SaleService:
 
     @staticmethod
     @transaction.atomic
-    def process_sale(tenant, user, items_data, customer=None, paid_amount=0, payment_method="CASH", reference="", metadata=None):
+    def process_sale(tenant, user, items_data, customer=None, paid_amount=0, payment_method="CASH", 
+                     currency="USD", paid_amount_currency=None, reference="", metadata=None):
         """
         Executes a complete checkout flow.
         - Deducts stock per item.
@@ -50,19 +53,29 @@ class SaleService:
                 "subtotal": subtotal
             })
 
-        # 2. Debt Logic Enforcment
+        # 2. Financial & Currency Logic
         paid_amount = Decimal(str(paid_amount))
-        debt_amount = total_amount - paid_amount
+        if paid_amount_currency is None:
+            paid_amount_currency = currency
+            
+        rate = CurrencyService.get_tenant_rate(tenant)
+        
+        # Normalize paid_amount to Sale Currency for debt calculation
+        paid_amount_in_sale_currency = CurrencyService.convert_amount(
+            amount=paid_amount,
+            from_currency=paid_amount_currency,
+            to_currency=currency,
+            rate=rate
+        )
+        
+        debt_amount = total_amount - paid_amount_in_sale_currency
         
         if debt_amount > 0:
             if not customer:
                 raise ValidationError(_("A customer must be specified for credit sales (partial or full debt)."))
-            
-            # Simple check if payment_method should be upgraded to MIXED or DEBT
             if paid_amount == 0:
                 payment_method = Sale.PaymentMethod.DEBT
             elif payment_method != Sale.PaymentMethod.MIXED:
-                # If they didn't specify mixed but there's debt, we force it
                 payment_method = Sale.PaymentMethod.MIXED
 
         # 3. Create Sale Header
@@ -71,16 +84,34 @@ class SaleService:
             customer=customer,
             user=user,
             total_amount=total_amount,
-            paid_amount=paid_amount,
+            paid_amount=paid_amount_in_sale_currency, # Normalized
             debt_amount=debt_amount,
+            currency=currency,
+            effective_exchange_rate=rate,
             payment_method=payment_method,
             reference=reference,
             metadata=metadata
         )
 
-        # 4. Deduct Stock & Create SaleItems
+        # 4. Record Payment in centralized ledger (if any money was actually paid)
+        if paid_amount > 0:
+            Payment.objects.create(
+                tenant=tenant,
+                sale=sale,
+                customer=customer,
+                user=user,
+                amount=paid_amount_in_sale_currency, # Normalized amount
+                currency=currency,                   # Sale currency
+                original_amount=paid_amount,          # What the customer actually gave
+                original_currency=paid_amount_currency,
+                exchange_rate=rate,
+                payment_method=payment_method,
+                status=Payment.PaymentStatus.SUCCESS,
+                reference=reference
+            )
+
+        # 5. Deduct Stock & Create SaleItems
         for item_data in sale_items_to_create:
-            # Deduct stock using InventoryService (which handles row-locking and validation)
             InventoryService.update_stock(
                 variant=item_data["variant"],
                 warehouse=item_data["warehouse"],
@@ -91,7 +122,6 @@ class SaleService:
                 metadata={"sale_id": str(sale.id)}
             )
 
-            # Create the SaleItem
             SaleItem.objects.create(
                 sale=sale,
                 variant=item_data["variant"],
@@ -101,7 +131,7 @@ class SaleService:
                 subtotal=item_data["subtotal"]
             )
 
-        # 5. Record Debt via CustomerService (if applicable)
+        # 6. Record Debt via CustomerService (if applicable)
         if debt_amount > 0:
             CustomerService.adjust_debt(
                 customer_id=customer.id,

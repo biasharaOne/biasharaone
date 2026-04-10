@@ -26,6 +26,7 @@ class SaleSerializer(serializers.ModelSerializer):
         fields = [
             "id", "customer", "customer_name", "user", "cashier_name",
             "total_amount", "paid_amount", "debt_amount", 
+            "currency", "effective_exchange_rate",
             "payment_method", "status", "reference", 
             "metadata", "created_at", "items"
         ]
@@ -41,7 +42,14 @@ class SaleItemInputSerializer(serializers.Serializer):
 class SaleCreateSerializer(serializers.Serializer):
     customer_id = serializers.UUIDField(required=False, allow_null=True)
     items = SaleItemInputSerializer(many=True)
+    
+    # Sale pricing currency
+    currency = serializers.CharField(max_length=3, default="USD")
+    
+    # Payment details
     paid_amount = serializers.DecimalField(max_digits=12, decimal_places=2, default=0)
+    paid_amount_currency = serializers.CharField(max_length=3, required=False) # If different from sale currency
+    
     payment_method = serializers.ChoiceField(
         choices=Sale.PaymentMethod.choices, 
         default=Sale.PaymentMethod.CASH
