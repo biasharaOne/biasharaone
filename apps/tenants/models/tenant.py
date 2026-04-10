@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from apps.core.models.base import SoftDeleteModel
+from apps.payments.models import Currency
 
 class Tenant(SoftDeleteModel):
     """
@@ -29,8 +30,15 @@ class Tenant(SoftDeleteModel):
         _("Taux de change (USD -> CDF)"),
         max_digits=10,
         decimal_places=2,
-        default=2300.00,
+        default=2500.00,
         help_text=_("1 USD = ??? CDF")
+    )
+    base_currency = models.CharField(
+        _("Management Currency"),
+        max_length=3,
+        choices=Currency.choices,
+        default=Currency.USD,
+        help_text=_("The primary currency for accounting and analytics")
     )
 
     class Meta:
