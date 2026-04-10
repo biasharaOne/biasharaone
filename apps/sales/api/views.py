@@ -1,0 +1,69 @@
+from rest_framework import viewsets, status
+from rest_framework.response import Response
+from django.shortcuts import get_object_or_404
+
+from apps.core.api.views import TenantScopedViewSet
+from apps.core.api.mixins import CapabilityPermissionMixin
+from apps.sales.models import Sale
+from apps.sales.services.sale_service import SaleService
+from apps.products.models import ProductVariant
+from apps.inventory.models import Warehouse
+from apps.customers.models import Customer
+from .serializers import SaleSerializer, SaleCreateSerializer
+
+class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.ModelViewSet):
+    """
+    Manage sales transactions.
+    Checkout is performed via the 'create' (POST) action.
+    """
+    serializer_class = SaleSerializer
+    queryset = Sale.objects.all().select_related("customer", "user").prefetch_related("items")
+    
+    capability_map = {
+        "list": "sales.view",
+        "retrieve": "sales.view",
+        "create": "sales.checkout",
+        "update": "sales.manage",
+        "partial_update": "sales.manage",
+        "destroy": "sales.manage",
+    }
+
+    def create(self, request, *args, **kwargs):
+        """
+        Orchestrated checkout process.
+        """
+        serializer = SaleCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        data = serializer.validated_data
+        
+        # 1. Resolve Objects
+        customer = None
+        if data.get("customer_id"):
+            customer = get_object_or_404(Customer, id=data["customer_id"], tenant=request.tenant)
+
+        items_prep = []
+        for item in data["items"]:
+            variant = get_object_or_404(ProductVariant, id=item["variant_id"], product__tenant=request.tenant)
+            warehouse = get_object_or_404(Warehouse, id=item["warehouse_id"], tenant=request.tenant)
+            
+            items_prep.append({
+                "variant": variant,
+                "warehouse": warehouse,
+                "quantity": item["quantity"],
+                "unit_price": item["unit_price"]
+            })
+
+        # 2. Call the service to perform the atomic transaction
+        sale = SaleService.process_sale(
+            tenant=request.tenant,
+            user=request.user,
+            items_data=items_prep,
+            customer=customer,
+            paid_amount=data.get("paid_amount", 0),
+            payment_method=data.get("payment_method", "CASH"),
+            reference=data.get("reference", ""),
+            metadata=data.get("metadata", {})
+        )
+
+        return Response(SaleSerializer(sale).data, status=status.HTTP_201_CREATED)
