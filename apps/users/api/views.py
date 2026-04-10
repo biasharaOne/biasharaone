@@ -66,6 +66,6 @@ class UserViewSet(CapabilityPermissionMixin, TenantScopedViewSet, RetrieveModelM
         return super().get_permissions()
 
     @action(detail=False)
-    def me(self, request):
+    def me(self, request, **kwargs):
         serializer = UserSerializer(request.user, context={"request": request})
         return Response(status=status.HTTP_200_OK, data=serializer.data)
