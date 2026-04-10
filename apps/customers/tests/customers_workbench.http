@@ -1,0 +1,40 @@
+### Customers API Workbench
+
+@baseUrl = http://localhost:8000/api/v1
+@token = YOUR_JWT_ACCESS_TOKEN
+
+### 1. Create a Customer
+POST {{baseUrl}}/customers/profiles/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Local Merchant Customer",
+    "phone": "+250788000111",
+    "address": "Kigali Market, Stall 45",
+    "credit_limit": 50000.00
+}
+
+### 2. List Customers
+GET {{baseUrl}}/customers/profiles/
+Authorization: Bearer {{token}}
+
+### 3. Record a Debt Payment (Partial or Total)
+# This uses our optimized Action endpoint. 
+POST {{baseUrl}}/customers/profiles/{{customer_uuid}}/pay/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "amount": 5000.00,
+    "method": "MOMO",
+    "reference": "TXN_MOMO_98765"
+}
+
+### 4. Check Customer Debt History (Ledger)
+GET {{baseUrl}}/customers/profiles/{{customer_uuid}}/debt-history/
+Authorization: Bearer {{token}}
+
+### 5. View Global Debt Movements (Audit)
+GET {{baseUrl}}/customers/debt-movements/
+Authorization: Bearer {{token}}
