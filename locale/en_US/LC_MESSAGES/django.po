@@ -6,7 +6,1173 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-11 18:40+0200\n"
 "Language: en-US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: apps/access/apps.py:6
+msgid "Access Control"
+msgstr ""
+
+#: apps/billing/apps.py:6
+msgid "Billing & Subscriptions"
+msgstr ""
+
+#: apps/billing/models/subscription.py:10
+msgid "Plan Name"
+msgstr ""
+
+#: apps/billing/models/subscription.py:11 apps/products/models/category.py:27
+#: apps/products/models/product.py:28
+msgid "Slug"
+msgstr ""
+
+#: apps/billing/models/subscription.py:12
+#: apps/invoices/templates/invoices/invoice_modern.html:143
+#: apps/products/models/category.py:28 apps/products/models/product.py:29
+msgid "Description"
+msgstr ""
+
+#: apps/billing/models/subscription.py:14
+msgid "Monthly Price"
+msgstr ""
+
+#: apps/billing/models/subscription.py:17
+msgid "Max Products"
+msgstr ""
+
+#: apps/billing/models/subscription.py:17
+msgid "0 for unlimited"
+msgstr ""
+
+#: apps/billing/models/subscription.py:18
+msgid "Allow Product Images"
+msgstr ""
+
+#: apps/billing/models/subscription.py:22
+msgid "Restricted Capabilities"
+msgstr ""
+
+#: apps/billing/models/subscription.py:25
+msgid ""
+"List of capability names (e.g. 'reports.financials.view') that this plan "
+"explicitly FORBIDS."
+msgstr ""
+
+#: apps/billing/models/subscription.py:29
+msgid "Subscription Plan"
+msgstr ""
+
+#: apps/billing/models/subscription.py:30
+msgid "Subscription Plans"
+msgstr ""
+
+#: apps/billing/models/subscription.py:41
+msgid "Active"
+msgstr ""
+
+#: apps/billing/models/subscription.py:42
+msgid "Trialing"
+msgstr ""
+
+#: apps/billing/models/subscription.py:43
+msgid "Past Due"
+msgstr ""
+
+#: apps/billing/models/subscription.py:44
+msgid "Canceled"
+msgstr ""
+
+#: apps/billing/models/subscription.py:45
+msgid "Deleted"
+msgstr ""
+
+#: apps/billing/models/subscription.py:51 apps/core/models/tenant.py:15
+#: apps/customers/models/customer.py:15 apps/customers/models/debt.py:20
+#: apps/inventory/models/adjustment.py:26 apps/inventory/models/movement.py:23
+#: apps/inventory/models/stock.py:15 apps/inventory/models/warehouse.py:14
+#: apps/invoices/models.py:20 apps/payments/models/currency.py:18
+#: apps/payments/models/payment.py:22 apps/products/models/attribute.py:14
+#: apps/products/models/category.py:16 apps/products/models/product.py:17
+#: apps/sales/models/sale.py:31 apps/tenants/models/profile.py:13
+#: apps/tenants/models/tenant.py:45 apps/users/models/user.py:37
+msgid "Tenant"
+msgstr ""
+
+#: apps/billing/models/subscription.py:57
+msgid "Plan"
+msgstr ""
+
+#: apps/billing/models/subscription.py:61
+#: apps/inventory/models/adjustment.py:47 apps/payments/models/payment.py:59
+#: apps/products/admin.py:57 apps/sales/models/sale.py:74
+msgid "Status"
+msgstr ""
+
+#: apps/billing/models/subscription.py:67
+msgid "Start Date"
+msgstr ""
+
+#: apps/billing/models/subscription.py:68
+msgid "Current Period End"
+msgstr ""
+
+#: apps/billing/models/subscription.py:69
+msgid "Cancel at Period End"
+msgstr ""
+
+#: apps/billing/models/subscription.py:72
+msgid "Subscription"
+msgstr ""
+
+#: apps/billing/models/subscription.py:73
+msgid "Subscriptions"
+msgstr ""
+
+#: apps/billing/services/quota_service.py:22
+#, python-format
+msgid ""
+"You have reached the limit of %(limit)s products allowed by your '%(plan)s' "
+"plan."
+msgstr ""
+
+#: apps/billing/services/quota_service.py:37
+#, python-format
+msgid ""
+"Your '%(plan)s' plan does not allow product images. Please upgrade to Pro."
+msgstr ""
+
+#: apps/core/models/base.py:15
+msgid "ID"
+msgstr ""
+
+#: apps/core/models/base.py:19
+msgid "Created at"
+msgstr ""
+
+#: apps/core/models/base.py:23
+msgid "Updated at"
+msgstr ""
+
+#: apps/core/models/base.py:39
+msgid "Deleted at"
+msgstr ""
+
+#: apps/core/models/base.py:43
+msgid "Is deleted"
+msgstr ""
+
+#: apps/customers/admin.py:25
+msgid "Basic Information"
+msgstr ""
+
+#: apps/customers/admin.py:28
+msgid "Status & Financials"
+msgstr ""
+
+#: apps/customers/admin.py:31 apps/payments/admin.py:19
+msgid "Audit Log"
+msgstr ""
+
+#: apps/customers/models/customer.py:17
+msgid "Full Name"
+msgstr ""
+
+#: apps/customers/models/customer.py:19 apps/users/models/user.py:47
+msgid "Phone Number"
+msgstr ""
+
+#: apps/customers/models/customer.py:21
+msgid "Mandatory. Unique per tenant."
+msgstr ""
+
+#: apps/customers/models/customer.py:23
+msgid "Email Address"
+msgstr ""
+
+#: apps/customers/models/customer.py:24
+msgid "Physical Address"
+msgstr ""
+
+#: apps/customers/models/customer.py:28
+msgid "Credit Limit"
+msgstr ""
+
+#: apps/customers/models/customer.py:32
+msgid "Maximum allowed debt for this customer"
+msgstr ""
+
+#: apps/customers/models/customer.py:35
+msgid "Total Debt"
+msgstr ""
+
+#: apps/customers/models/customer.py:39
+msgid "Current amount owed. Managed via Debt Ledger."
+msgstr ""
+
+#: apps/customers/models/customer.py:42 apps/inventory/models/warehouse.py:24
+#: apps/products/models/category.py:32 apps/products/models/product.py:34
+#: apps/products/models/variant.py:84 apps/tenants/models/tenant.py:22
+msgid "Is Active"
+msgstr ""
+
+#: apps/customers/models/customer.py:48 apps/customers/models/debt.py:26
+#: apps/payments/models/payment.py:86 apps/sales/models/sale.py:39
+#: apps/users/models/choices.py:8
+msgid "Customer"
+msgstr ""
+
+#: apps/customers/models/customer.py:49
+msgid "Customers"
+msgstr ""
+
+#: apps/customers/models/debt.py:11
+msgid "Credit Sale (Borrow)"
+msgstr ""
+
+#: apps/customers/models/debt.py:12
+msgid "Debt Payment (Repay)"
+msgstr ""
+
+#: apps/customers/models/debt.py:13
+msgid "Manual Adjustment"
+msgstr ""
+
+#: apps/customers/models/debt.py:14
+msgid "Refund to Balance"
+msgstr ""
+
+#: apps/customers/models/debt.py:30 apps/payments/models/payment.py:26
+msgid "Amount"
+msgstr ""
+
+#: apps/customers/models/debt.py:33
+msgid "Positive for borrowing, negative for payments."
+msgstr ""
+
+#: apps/customers/models/debt.py:36
+msgid "Record Type"
+msgstr ""
+
+#: apps/customers/models/debt.py:46 apps/inventory/models/movement.py:76
+msgid "Performed By"
+msgstr ""
+
+#: apps/customers/models/debt.py:49
+#: apps/invoices/templates/invoices/invoice_modern.html:134
+msgid "Reference"
+msgstr ""
+
+#: apps/customers/models/debt.py:52
+msgid "e.g. Sale ID or Receipt Number"
+msgstr ""
+
+#: apps/customers/models/debt.py:55 apps/inventory/models/movement.py:85
+#: apps/invoices/models.py:43 apps/payments/models/payment.py:97
+#: apps/sales/models/sale.py:82
+msgid "Metadata"
+msgstr ""
+
+#: apps/customers/models/debt.py:58
+msgid "Context for the transaction (Payment method, Reason codes)"
+msgstr ""
+
+#: apps/customers/models/debt.py:62
+msgid "Debt Record"
+msgstr ""
+
+#: apps/customers/models/debt.py:63
+msgid "Debt Records"
+msgstr ""
+
+#: apps/customers/services/customer_service.py:61
+msgid "Payment amount must be positive."
+msgstr ""
+
+#: apps/inventory/admin.py:13
+msgid "Location Info"
+msgstr ""
+
+#: apps/inventory/admin.py:16 apps/products/admin.py:60
+#: apps/products/admin.py:90
+msgid "Audit"
+msgstr ""
+
+#: apps/inventory/admin.py:31 apps/inventory/admin.py:45
+#: apps/products/models/variant.py:30
+msgid "SKU"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:11
+msgid "Damaged Goods"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:12
+msgid "Lost / Stolen"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:13
+msgid "Data Entry Correction"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:14
+msgid "Expired Stock"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:15
+msgid "Other Discrepancy"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:18
+msgid "Pending Approval"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:19
+msgid "Approved & Committed"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:20
+msgid "Rejected"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:32 apps/inventory/models/stock.py:21
+#: apps/inventory/models/warehouse.py:30 apps/sales/models/sale_item.py:26
+msgid "Warehouse"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:38
+msgid "Requested By"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:42
+msgid "Reason"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:52
+msgid "Notes"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:63
+msgid "Quantity Change"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:66
+msgid "Negative for loss, positive for correction find"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:73 apps/inventory/models/movement.py:15
+msgid "Inventory Adjustment"
+msgstr ""
+
+#: apps/inventory/models/adjustment.py:74
+msgid "Inventory Adjustments"
+msgstr ""
+
+#: apps/inventory/models/movement.py:12
+msgid "Goods Receipt (Incoming)"
+msgstr ""
+
+#: apps/inventory/models/movement.py:13
+msgid "Shipment (Outgoing)"
+msgstr ""
+
+#: apps/inventory/models/movement.py:14
+msgid "Internal Transfer"
+msgstr ""
+
+#: apps/inventory/models/movement.py:16
+msgid "Customer Return"
+msgstr ""
+
+#: apps/inventory/models/movement.py:17
+msgid "Sales Deduction"
+msgstr ""
+
+#: apps/inventory/models/movement.py:29 apps/inventory/models/stock.py:27
+#: apps/products/models/variant.py:90 apps/sales/models/sale_item.py:20
+msgid "Product Variant"
+msgstr ""
+
+#: apps/inventory/models/movement.py:39
+msgid "From Warehouse"
+msgstr ""
+
+#: apps/inventory/models/movement.py:47
+msgid "To Warehouse"
+msgstr ""
+
+#: apps/inventory/models/movement.py:50
+msgid "Quantity Moved"
+msgstr ""
+
+#: apps/inventory/models/movement.py:52
+msgid "Unit Cost / Supply Price"
+msgstr ""
+
+#: apps/inventory/models/movement.py:57
+msgid "The cost per unit at the time of movement (e.g. Purchase price)"
+msgstr ""
+
+#: apps/inventory/models/movement.py:60 apps/payments/models/payment.py:28
+msgid "Currency"
+msgstr ""
+
+#: apps/inventory/models/movement.py:66
+msgid "Movement Type"
+msgstr ""
+
+#: apps/inventory/models/movement.py:79
+msgid "Reference Number"
+msgstr ""
+
+#: apps/inventory/models/movement.py:82
+msgid "e.g. Order ID, Adjustment ID, or Invoice Number"
+msgstr ""
+
+#: apps/inventory/models/movement.py:88
+msgid "Future-ready context for AI/Analytics (e.g. Reason, Device ID)"
+msgstr ""
+
+#: apps/inventory/models/movement.py:92
+msgid "Stock Movement"
+msgstr ""
+
+#: apps/inventory/models/movement.py:93
+msgid "Stock Movements"
+msgstr ""
+
+#: apps/inventory/models/stock.py:30 apps/sales/models/sale_item.py:29
+msgid "Quantity"
+msgstr ""
+
+#: apps/inventory/models/stock.py:37
+msgid "Last Counted At"
+msgstr ""
+
+#: apps/inventory/models/stock.py:40
+msgid "Timestamp of the last physical inventory count"
+msgstr ""
+
+#: apps/inventory/models/stock.py:47
+msgid "Stock"
+msgstr ""
+
+#: apps/inventory/models/stock.py:48
+msgid "Stocks"
+msgstr ""
+
+#: apps/inventory/models/warehouse.py:16 apps/products/models/attribute.py:16
+#: apps/products/models/category.py:26 apps/products/models/product.py:27
+msgid "Name"
+msgstr ""
+
+#: apps/inventory/models/warehouse.py:18
+msgid "Code"
+msgstr ""
+
+#: apps/inventory/models/warehouse.py:20
+msgid "Internal identifier, e.g. WH-01"
+msgstr ""
+
+#: apps/inventory/models/warehouse.py:23
+msgid "Address"
+msgstr ""
+
+#: apps/inventory/models/warehouse.py:31
+msgid "Warehouses"
+msgstr ""
+
+#: apps/inventory/services/stock_service.py:24
+msgid "Warehouse and Product Variant must belong to the same tenant."
+msgstr ""
+
+#: apps/inventory/services/stock_service.py:44
+#, python-format
+msgid ""
+"Insufficient stock for SKU %(sku)s in warehouse %(wh)s. available: %(qty)s, "
+"requested: %(req)s"
+msgstr ""
+
+#: apps/inventory/services/stock_service.py:81
+msgid "Transfer quantity must be positive."
+msgstr ""
+
+#: apps/invoices/apps.py:7 apps/invoices/models.py:47
+msgid "Invoices"
+msgstr ""
+
+#: apps/invoices/models.py:13
+msgid "PDF Document"
+msgstr ""
+
+#: apps/invoices/models.py:14
+msgid "Excel Spreadsheet"
+msgstr ""
+
+#: apps/invoices/models.py:28
+msgid "Invoice Number"
+msgstr ""
+
+#: apps/invoices/models.py:29
+msgid "Sequence Number"
+msgstr ""
+
+#: apps/invoices/models.py:31
+msgid "File URL"
+msgstr ""
+
+#: apps/invoices/models.py:32
+msgid "File Hash (SHA256)"
+msgstr ""
+
+#: apps/invoices/models.py:33
+msgid "Digital Signature"
+msgstr ""
+
+#: apps/invoices/models.py:33
+msgid "HMAC verification signature"
+msgstr ""
+
+#: apps/invoices/models.py:35
+msgid "Language"
+msgstr ""
+
+#: apps/invoices/models.py:37
+msgid "Document Type"
+msgstr ""
+
+#: apps/invoices/models.py:46
+#: apps/invoices/templates/invoices/invoice_modern.html:117
+msgid "Invoice"
+msgstr ""
+
+#: apps/invoices/models.py:69
+msgid "Invoice Sequence"
+msgstr ""
+
+#: apps/invoices/models.py:70
+msgid "Invoice Sequences"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:118
+msgid "Number"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:119
+msgid "Date"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:128
+msgid "Bill To"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:144
+msgid "Qty"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:145
+#: apps/sales/models/sale_item.py:30
+msgid "Unit Price"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:146
+msgid "Total"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:163
+#: apps/sales/models/sale_item.py:31
+msgid "Subtotal"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:167
+#: apps/sales/models/sale.py:50
+msgid "Paid Amount"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:171
+msgid "Balance Due"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:177
+#: apps/payments/models/payment.py:66 apps/sales/models/sale.py:68
+msgid "Payment Method"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:182
+msgid "Thank you for your business!"
+msgstr ""
+
+#: apps/invoices/templates/invoices/invoice_modern.html:183
+msgid ""
+"This is an electronically generated document. Verify its authenticity using "
+"the code below."
+msgstr ""
+
+#: apps/invoices/transmission.py:17
+#, python-format
+msgid "Invoice %(number)s from %(tenant)s"
+msgstr ""
+
+#: apps/invoices/transmission.py:24
+msgid "Please find your invoice attached."
+msgstr ""
+
+#: apps/payments/admin.py:13
+msgid "Financial Details"
+msgstr ""
+
+#: apps/payments/admin.py:16
+msgid "Transaction Context"
+msgstr ""
+
+#: apps/payments/models/currency.py:6
+msgid "US Dollar"
+msgstr ""
+
+#: apps/payments/models/currency.py:7
+msgid "Congolese Franc"
+msgstr ""
+
+#: apps/payments/models/currency.py:21
+msgid "From Currency"
+msgstr ""
+
+#: apps/payments/models/currency.py:27
+msgid "To Currency"
+msgstr ""
+
+#: apps/payments/models/currency.py:33
+msgid "Exchange Rate"
+msgstr ""
+
+#: apps/payments/models/currency.py:36
+msgid "How many units of 'To' for 1 unit of 'From'"
+msgstr ""
+
+#: apps/payments/models/currency.py:42
+msgid "Updated By"
+msgstr ""
+
+#: apps/payments/models/currency.py:46
+msgid "Exchange Rate Log"
+msgstr ""
+
+#: apps/payments/models/currency.py:47
+msgid "Exchange Rate Logs"
+msgstr ""
+
+#: apps/payments/models/payment.py:13
+msgid "Pending"
+msgstr ""
+
+#: apps/payments/models/payment.py:14
+msgid "Success"
+msgstr ""
+
+#: apps/payments/models/payment.py:15
+msgid "Failed"
+msgstr ""
+
+#: apps/payments/models/payment.py:16
+msgid "Refunded"
+msgstr ""
+
+#: apps/payments/models/payment.py:36
+msgid "Original Amount"
+msgstr ""
+
+#: apps/payments/models/payment.py:43
+msgid "Original Currency"
+msgstr ""
+
+#: apps/payments/models/payment.py:52
+msgid "Exchange Rate Used"
+msgstr ""
+
+#: apps/payments/models/payment.py:68
+msgid "e.g. M-PESA, Cash, Bank"
+msgstr ""
+
+#: apps/payments/models/payment.py:78
+msgid "Linked Sale"
+msgstr ""
+
+#: apps/payments/models/payment.py:92
+msgid "Recorded By"
+msgstr ""
+
+#: apps/payments/models/payment.py:96
+msgid "Transaction Reference"
+msgstr ""
+
+#: apps/payments/models/payment.py:103
+msgid "Payment"
+msgstr ""
+
+#: apps/payments/models/payment.py:104
+msgid "Payments"
+msgstr ""
+
+#: apps/products/admin.py:54
+msgid "General Information"
+msgstr ""
+
+#: apps/products/admin.py:75
+msgid "Identity"
+msgstr ""
+
+#: apps/products/admin.py:78
+msgid "Pricing"
+msgstr ""
+
+#: apps/products/admin.py:81
+msgid "Inventory"
+msgstr ""
+
+#: apps/products/admin.py:84 apps/products/models/attribute.py:20
+msgid "Attributes"
+msgstr ""
+
+#: apps/products/admin.py:87
+msgid "Configuration"
+msgstr ""
+
+#: apps/products/apps.py:6
+msgid "Product Catalog"
+msgstr ""
+
+#: apps/products/models/attribute.py:19 apps/products/models/attribute.py:35
+msgid "Attribute"
+msgstr ""
+
+#: apps/products/models/attribute.py:37
+msgid "Value"
+msgstr ""
+
+#: apps/products/models/attribute.py:40
+msgid "Attribute Value"
+msgstr ""
+
+#: apps/products/models/attribute.py:41 apps/products/models/variant.py:80
+msgid "Attribute Values"
+msgstr ""
+
+#: apps/products/models/category.py:24
+msgid "Parent Category"
+msgstr ""
+
+#: apps/products/models/category.py:31
+msgid "Display Order"
+msgstr ""
+
+#: apps/products/models/category.py:38 apps/products/models/product.py:25
+msgid "Category"
+msgstr ""
+
+#: apps/products/models/category.py:39
+msgid "Categories"
+msgstr ""
+
+#: apps/products/models/image.py:15 apps/products/models/product.py:40
+msgid "Product"
+msgstr ""
+
+#: apps/products/models/image.py:23
+msgid "Variant"
+msgstr ""
+
+#: apps/products/models/image.py:29
+msgid "Image"
+msgstr ""
+
+#: apps/products/models/image.py:35
+msgid "Alt Text"
+msgstr ""
+
+#: apps/products/models/image.py:36
+msgid "Is Feature Image"
+msgstr ""
+
+#: apps/products/models/image.py:37
+msgid "Order"
+msgstr ""
+
+#: apps/products/models/image.py:40
+msgid "Product Image"
+msgstr ""
+
+#: apps/products/models/image.py:41
+msgid "Product Images"
+msgstr ""
+
+#: apps/products/models/product.py:32
+msgid "Brand"
+msgstr ""
+
+#: apps/products/models/product.py:41
+msgid "Products"
+msgstr ""
+
+#: apps/products/models/variant.py:28
+msgid "Product Blueprint"
+msgstr ""
+
+#: apps/products/models/variant.py:31
+msgid "Barcode"
+msgstr ""
+
+#: apps/products/models/variant.py:34
+msgid "Price"
+msgstr ""
+
+#: apps/products/models/variant.py:36
+msgid "Price Currency"
+msgstr ""
+
+#: apps/products/models/variant.py:42
+msgid "Compare at Price"
+msgstr ""
+
+#: apps/products/models/variant.py:47
+msgid "Standard MSRP or strike-through price"
+msgstr ""
+
+#: apps/products/models/variant.py:50
+msgid "Cost Price"
+msgstr ""
+
+#: apps/products/models/variant.py:57
+msgid "Cost Currency"
+msgstr ""
+
+#: apps/products/models/variant.py:64
+msgid "Stock Quantity"
+msgstr ""
+
+#: apps/products/models/variant.py:65
+msgid "Low Stock Threshold"
+msgstr ""
+
+#: apps/products/models/variant.py:69
+msgid "Unit of Measure"
+msgstr ""
+
+#: apps/products/models/variant.py:72
+msgid "e.g. Piece, Kg, Litro, Box"
+msgstr ""
+
+#: apps/products/models/variant.py:74
+msgid "Weight"
+msgstr ""
+
+#: apps/products/models/variant.py:91
+msgid "Product Variants"
+msgstr ""
+
+#: apps/products/models/variant.py:114
+msgid "A variant with this SKU already exists in your company."
+msgstr ""
+
+#: apps/sales/admin.py:25
+msgid "Order Context"
+msgstr ""
+
+#: apps/sales/admin.py:28
+msgid "Financial Summary"
+msgstr ""
+
+#: apps/sales/admin.py:31
+msgid "Audit & Metadata"
+msgstr ""
+
+#: apps/sales/models/sale.py:13
+msgid "Completed"
+msgstr ""
+
+#: apps/sales/models/sale.py:14
+msgid "Cancelled"
+msgstr ""
+
+#: apps/sales/models/sale.py:15
+msgid "Draft"
+msgstr ""
+
+#: apps/sales/models/sale.py:18
+msgid "Cash"
+msgstr ""
+
+#: apps/sales/models/sale.py:19
+msgid "M-Pesa"
+msgstr ""
+
+#: apps/sales/models/sale.py:20
+msgid "Airtel Money"
+msgstr ""
+
+#: apps/sales/models/sale.py:21
+msgid "Orange Money"
+msgstr ""
+
+#: apps/sales/models/sale.py:22
+msgid "AfriMoney"
+msgstr ""
+
+#: apps/sales/models/sale.py:23
+msgid "Bank Transfer"
+msgstr ""
+
+#: apps/sales/models/sale.py:24
+msgid "Full Debt"
+msgstr ""
+
+#: apps/sales/models/sale.py:25
+msgid "Mixed (Multiple Methods)"
+msgstr ""
+
+#: apps/sales/models/sale.py:45
+msgid "Cashier"
+msgstr ""
+
+#: apps/sales/models/sale.py:49
+msgid "Total Amount"
+msgstr ""
+
+#: apps/sales/models/sale.py:51
+msgid "Debt Amount"
+msgstr ""
+
+#: apps/sales/models/sale.py:54
+msgid "Sale Currency"
+msgstr ""
+
+#: apps/sales/models/sale.py:60
+msgid "Exchange Rate at Sale"
+msgstr ""
+
+#: apps/sales/models/sale.py:64
+msgid "The rate used to convert this sale to the tenant's base currency"
+msgstr ""
+
+#: apps/sales/models/sale.py:81
+msgid "External Reference"
+msgstr ""
+
+#: apps/sales/models/sale.py:88 apps/sales/models/sale_item.py:14
+msgid "Sale"
+msgstr ""
+
+#: apps/sales/models/sale.py:89
+msgid "Sales"
+msgstr ""
+
+#: apps/sales/models/sale_item.py:34
+msgid "Sale Item"
+msgstr ""
+
+#: apps/sales/models/sale_item.py:35
+msgid "Sale Items"
+msgstr ""
+
+#: apps/sales/services/sale_service.py:75
+msgid "A customer must be specified for credit sales (partial or full debt)."
+msgstr ""
+
+#: apps/tenants/admin.py:6
+msgid "Boutika Commerce Platform"
+msgstr ""
+
+#: apps/tenants/admin.py:7
+msgid "Boutika Admin Portal"
+msgstr ""
+
+#: apps/tenants/admin.py:8
+msgid "Platform Administration"
+msgstr ""
+
+#: apps/tenants/admin.py:19
+msgid "Company Profile"
+msgstr ""
+
+#: apps/tenants/admin.py:22
+msgid "Financial Configuration"
+msgstr ""
+
+#: apps/tenants/admin.py:25
+msgid "System Metadata"
+msgstr ""
+
+#: apps/tenants/models/profile.py:16
+msgid "Business Address"
+msgstr ""
+
+#: apps/tenants/models/profile.py:17
+msgid "Contact Phone"
+msgstr ""
+
+#: apps/tenants/models/profile.py:18
+msgid "Contact Email"
+msgstr ""
+
+#: apps/tenants/models/profile.py:21
+msgid "Tax ID / NIF"
+msgstr ""
+
+#: apps/tenants/models/profile.py:24
+msgid "Numéro d'Identification Fiscale"
+msgstr ""
+
+#: apps/tenants/models/profile.py:27
+msgid "Commerce Registry / RCCM"
+msgstr ""
+
+#: apps/tenants/models/profile.py:30
+msgid "Registre du Commerce et du Crédit Mobilier"
+msgstr ""
+
+#: apps/tenants/models/profile.py:34
+msgid "Business Logo"
+msgstr ""
+
+#: apps/tenants/models/profile.py:40
+msgid "Website"
+msgstr ""
+
+#: apps/tenants/models/profile.py:43
+msgid "Tenant Business Profile"
+msgstr ""
+
+#: apps/tenants/models/profile.py:44
+msgid "Tenant Business Profiles"
+msgstr ""
+
+#: apps/tenants/models/tenant.py:13
+msgid "Company Name"
+msgstr ""
+
+#: apps/tenants/models/tenant.py:18
+msgid "Subdomain"
+msgstr ""
+
+#: apps/tenants/models/tenant.py:27
+msgid "Tenant Settings"
+msgstr ""
+
+#: apps/tenants/models/tenant.py:30
+msgid "Taux de change (USD -> CDF)"
+msgstr ""
+
+#: apps/tenants/models/tenant.py:34
+msgid "1 USD = ??? CDF"
+msgstr ""
+
+#: apps/tenants/models/tenant.py:37
+msgid "Management Currency"
+msgstr ""
+
+#: apps/tenants/models/tenant.py:41
+msgid "The primary currency for accounting and analytics"
+msgstr ""
+
+#: apps/tenants/models/tenant.py:46
+msgid "Tenants"
+msgstr ""
+
+#: apps/users/admin.py:24
+msgid "Personal info"
+msgstr ""
+
+#: apps/users/admin.py:25
+msgid "Tenancy"
+msgstr ""
+
+#: apps/users/admin.py:27
+msgid "Permissions"
+msgstr ""
+
+#: apps/users/admin.py:38
+msgid "Important dates"
+msgstr ""
+
+#: apps/users/apps.py:7
+msgid "Users"
+msgstr ""
+
+#: apps/users/forms/admin.py:21 apps/users/tests/test_forms.py:43
+msgid "This email has already been taken."
+msgstr ""
+
+#: apps/users/models/choices.py:5
+msgid "Owner"
+msgstr ""
+
+#: apps/users/models/choices.py:6
+msgid "Admin"
+msgstr ""
+
+#: apps/users/models/choices.py:7
+msgid "Staff"
+msgstr ""
+
+#: apps/users/models/user.py:22
+msgid "Name of User"
+msgstr ""
+
+#: apps/users/models/user.py:26
+msgid "email address"
+msgstr ""
+
+#: apps/users/models/user.py:40
+msgid "Role"
+msgstr ""
+
+#: apps/users/models/user.py:44
+msgid "The user's role within the tenant organization."
+msgstr ""
+
+#: apps/users/models/user.py:52
+msgid "Is Verified"
+msgstr ""
+
+#: apps/users/models/user.py:54
+msgid "Designates whether this user has verified their account."
+msgstr ""
+
+#: apps/users/models/user.py:99
+msgid "A tenant is required for non-superusers."
+msgstr ""
+
+#: boutika_api/templates/allauth/layouts/entrance.html:8
+#: boutika_api/templates/base.html:98
+msgid "Sign In"
+msgstr ""
+
+#: boutika_api/templates/base.html:83
+msgid "My Profile"
+msgstr ""
+
+#: boutika_api/templates/base.html:87
+msgid "Sign Out"
+msgstr ""
+
+#: boutika_api/templates/base.html:93
+msgid "Sign Up"
+msgstr ""
+
+#: config/settings/base.py:33
+msgid "English"
+msgstr ""
+
+#: config/settings/base.py:34
+msgid "French"
+msgstr ""
+
+#: config/settings/base.py:35
+msgid "Swahili"
+msgstr ""
+
+#: config/settings/base.py:36
+msgid "Lingala"
+msgstr ""
