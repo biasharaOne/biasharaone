@@ -1,65 +1,90 @@
 ### Boutika API Workbench - Product Catalog
+### Optimized for VS Code REST Client / JetBrains HTTP Client
 
 @baseUrl = http://localhost:8000/api/v1
-@token = YOUR_JWT_ACCESS_TOKEN
+@email = owner@acme.com
+@password = SecureTest1010!
 
-# Authentication
+# ==============================================================================
+# PHASE 1: AUTHENTICATION
+# ==============================================================================
+
+### 1. Login to obtain JWT Tokens
 # @name login
 POST {{baseUrl}}/users/auth/token/
 Content-Type: application/json
 
 {
-    "email": "owner@tenant-a.com",
-    "password": "password123"
+    "email": "{{email}}",
+    "password": "{{password}}"
 }
 
 ###
-
-# @name listProducts
-GET {{baseUrl}}/products/
-Authorization: Bearer {{token}}
+### Capture Token globally
+@token = {{login.response.body.access}}
 
 ###
+# ==============================================================================
+# PHASE 2: CATEGORY OPERATIONS
+# ==============================================================================
 
-# @name filterProductsByPrice
-GET {{baseUrl}}/products/?min_price=10&max_price=100
-Authorization: Bearer {{token}}
-
-###
-
-# @name searchProducts
-GET {{baseUrl}}/products/?search=Cotton
-Authorization: Bearer {{token}}
-
-###
-
-# @name listCategories
+### 2. List All Categories
 GET {{baseUrl}}/products/categories/
 Authorization: Bearer {{token}}
 
-###
+### 3. Create a Category
+# @name createCategory
+POST {{baseUrl}}/products/categories/
+Authorization: Bearer {{token}}
+Content-Type: application/json
 
-# @name listVariants
-GET {{baseUrl}}/products/variants/
+{
+    "name": "Electronics",
+    "description": "Smartphones, Laptops and more"
+}
+
+###
+@category_id = {{createCategory.response.body.id}}
+
+###
+# ==============================================================================
+# PHASE 3: PRODUCT OPERATIONS
+# ==============================================================================
+
+### 4. List All Products
+GET {{baseUrl}}/products/
 Authorization: Bearer {{token}}
 
-###
+### 5. Search Products
+GET {{baseUrl}}/products/?search=Cotton
+Authorization: Bearer {{token}}
 
+### 6. Create a New Product (with Variants)
 # @name createProduct
 POST {{baseUrl}}/products/
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "name": "New Premium T-Shirt",
-    "description": "High quality organic cotton",
-    "category": null,
+    "name": "Boutika Smartphone X",
+    "description": "High performance mobile device",
+    "category": "{{category_id}}",
     "variants": [
         {
-            "sku": "TSHIRT-ORG-001",
-            "price": "29.99",
-            "stock_quantity": 100,
+            "sku": "PHN-X-BLK",
+            "price": "599.99",
+            "stock_quantity": 50,
+            "unit_of_measure": "Piece"
+        },
+        {
+            "sku": "PHN-X-SLV",
+            "price": "619.99",
+            "stock_quantity": 30,
             "unit_of_measure": "Piece"
         }
     ]
 }
+
+### 7. List All Variants
+GET {{baseUrl}}/products/variants/
+Authorization: Bearer {{token}}

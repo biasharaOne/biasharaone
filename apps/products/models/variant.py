@@ -2,6 +2,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import SoftDeleteModel
+from apps.payments.models import Currency
 from apps.core.managers.soft_delete import SoftDeleteManager, SoftDeleteQuerySet
 
 class ProductVariantQuerySet(SoftDeleteQuerySet):
@@ -31,6 +32,12 @@ class ProductVariant(SoftDeleteModel):
     
     # Pricing
     price = models.DecimalField(_("Price"), max_digits=12, decimal_places=2)
+    price_currency = models.CharField(
+        _("Price Currency"),
+        max_length=3,
+        choices=Currency.choices,
+        default=Currency.USD
+    )
     compare_at_price = models.DecimalField(
         _("Compare at Price"), 
         max_digits=12, 
@@ -45,6 +52,12 @@ class ProductVariant(SoftDeleteModel):
         decimal_places=2, 
         null=True, 
         blank=True
+    )
+    cost_price_currency = models.CharField(
+        _("Cost Currency"),
+        max_length=3,
+        choices=Currency.choices,
+        default=Currency.USD
     )
     
     # Inventory

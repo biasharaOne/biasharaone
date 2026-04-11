@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from apps.core.models.base import BaseModel
+from apps.payments.models import Currency
 
 class StockMovement(BaseModel):
     """
@@ -47,6 +48,20 @@ class StockMovement(BaseModel):
     )
     
     quantity = models.DecimalField(_("Quantity Moved"), max_digits=12, decimal_places=3)
+    unit_cost = models.DecimalField(
+        _("Unit Cost / Supply Price"), 
+        max_digits=12, 
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text=_("The cost per unit at the time of movement (e.g. Purchase price)")
+    )
+    currency = models.CharField(
+        _("Currency"),
+        max_length=3,
+        choices=Currency.choices,
+        default=Currency.USD
+    )
     type = models.CharField(
         _("Movement Type"), 
         max_length=20, 

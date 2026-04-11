@@ -1,3 +1,4 @@
+from django.urls import reverse
 import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -16,8 +17,8 @@ def test_tenant_api_registration_success():
         "password": "SecureTest1010!",
         "role": "owner"
     }
-    
-    response = client.post("/api/auth/register/", data=payload, format="json")
+    url = reverse("api:users:tenant-register", kwargs={"version": "v1"})
+    response = client.post(url, data=payload, format="json")
     assert response.status_code == status.HTTP_201_CREATED
     data = response.json()
     
@@ -51,8 +52,8 @@ def test_tenant_registration_atomic_blocks_duplicates():
         "password": "Password1!",
         "role": "customer"
     }
-    
-    response = client.post("/api/auth/register/", data=payload, format="json")
+    url = reverse("api:users:tenant-register", kwargs={"version": "v1"})
+    response = client.post(url, data=payload, format="json")
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     
     data = response.json()

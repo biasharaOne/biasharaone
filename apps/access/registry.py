@@ -17,6 +17,10 @@ ROLE_CAPABILITIES = {
         "inventory.view",
         "inventory.manage",
         "reports.view",
+        "reports.summary.view",
+        "reports.inventory.view",
+        "reports.financials.view",
+        "reports.export.view",
     ],
     UserRole.STAFF: [
         "users.view",

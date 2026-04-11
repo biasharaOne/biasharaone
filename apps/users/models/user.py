@@ -59,6 +59,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
 
     # Use SoftDeleteManager combined with DjangoUserManager
     objects: ClassVar[UserManager] = UserManager()
+    all_objects = models.Manager()
 
     class Meta(AbstractUser.Meta):
         indexes = [

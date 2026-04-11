@@ -98,6 +98,7 @@ LOCAL_APPS = [
     "apps.payments.apps.PaymentsConfig",
     "apps.reports.apps.ReportsConfig",
     "apps.customers.apps.CustomersConfig",
+    "apps.billing.apps.BillingConfig",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

@@ -1,40 +1,77 @@
-### Customers API Workbench
+### Boutika API Workbench - Customer Management & Debt Ledger
+### Optimized for VS Code REST Client / JetBrains HTTP Client
 
 @baseUrl = http://localhost:8000/api/v1
-@token = YOUR_JWT_ACCESS_TOKEN
+@email = owner@acme.com
+@password = SecureTest1010!
 
-### 1. Create a Customer
+# ==============================================================================
+# PHASE 1: AUTHENTICATION
+# ==============================================================================
+
+### 1. Login to obtain JWT Tokens
+# @name login
+POST {{baseUrl}}/users/auth/token/
+Content-Type: application/json
+
+{
+    "email": "{{email}}",
+    "password": "{{password}}"
+}
+
+###
+### Capture Token globally
+@token = {{login.response.body.access}}
+
+###
+
+# ==============================================================================
+# PHASE 2: CUSTOMER OPERATIONS
+# ==============================================================================
+
+### 2. List All Customers
+GET {{baseUrl}}/customers/profiles/
+Authorization: Bearer {{token}}
+
+### 3. Create a Customer Profile
+# @name createCustomer
 POST {{baseUrl}}/customers/profiles/
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
     "name": "Local Merchant Customer",
-    "phone": "+250788000111",
+    "phone": "+243888000222",
     "address": "Kigali Market, Stall 45",
     "credit_limit": 50000.00
 }
 
-### 2. List Customers
-GET {{baseUrl}}/customers/profiles/
-Authorization: Bearer {{token}}
+###
+### Capture Customer ID
+@customer_id = {{createCustomer.response.body.id}}
 
-### 3. Record a Debt Payment (Partial or Total)
-# This uses our optimized Action endpoint. 
-POST {{baseUrl}}/customers/profiles/{{customer_uuid}}/pay/
+###
+
+# ==============================================================================
+# PHASE 3: DEBT & PAYMENTS
+# ==============================================================================
+
+### 4. Record a Debt Payment (Partial or Total)
+# Uses optimized action endpoint
+POST {{baseUrl}}/customers/profiles/{{customer_id}}/pay/
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
     "amount": 5000.00,
     "method": "MOMO",
-    "reference": "TXN_MOMO_98765"
+    "reference": "TXN_MOMO_2026_987"
 }
 
-### 4. Check Customer Debt History (Ledger)
-GET {{baseUrl}}/customers/profiles/{{customer_uuid}}/debt-history/
+### 5. Check Customer Debt History (Ledger)
+GET {{baseUrl}}/customers/profiles/{{customer_id}}/debt-history/
 Authorization: Bearer {{token}}
 
-### 5. View Global Debt Movements (Audit)
+### 6. View Global Debt Movements (Global Audit)
 GET {{baseUrl}}/customers/debt-movements/
 Authorization: Bearer {{token}}

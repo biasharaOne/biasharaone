@@ -22,7 +22,7 @@ class TestUserAdmin:
         response = admin_client.get(url, data={"q": "test"})
         assert response.status_code == HTTPStatus.OK
 
-    def test_add(self, admin_client):
+    def test_add(self, admin_client, user):
         url = reverse("admin:users_user_add")
         response = admin_client.get(url)
         assert response.status_code == HTTPStatus.OK
@@ -31,6 +31,8 @@ class TestUserAdmin:
             url,
             data={
                 "email": "new-admin@example.com",
+                "tenant": user.tenant.id,
+                "role": "owner",
                 "password1": "My_R@ndom-P@ssw0rd",
                 "password2": "My_R@ndom-P@ssw0rd",
             },

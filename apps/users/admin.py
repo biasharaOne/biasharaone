@@ -49,7 +49,7 @@ class UserAdmin(auth_admin.UserAdmin):
             None,
             {
                 "classes": ("wide",),
-                "fields": ("email", "password1", "password2"),
+                "fields": ("email", "name", "role", "tenant", "password1", "password2"),
             },
         ),
     )

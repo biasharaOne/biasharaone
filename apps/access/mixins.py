@@ -14,7 +14,17 @@ class CapabilityMixin:
             return True
             
         # Role-based check
-        return check_capability(self.role, capability)
+        has_role_capability = check_capability(self.role, capability)
+        if not has_role_capability:
+            return False
+
+        # Plan-based restriction check (Capability Mask)
+        if self.tenant:
+            from apps.billing.services.quota_service import QuotaService
+            if not QuotaService.can_access_capability(self.tenant, capability):
+                return False
+
+        return True
 
     def has_any_capability(self, capabilities: list[str]) -> bool:
         """Check if user has at least one of the provided capabilities."""

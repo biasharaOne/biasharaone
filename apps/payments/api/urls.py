@@ -1,0 +1,13 @@
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import PaymentViewSet, ExchangeRateViewSet, CurrencyViewSet
+
+router = DefaultRouter()
+router.register("payments", PaymentViewSet, basename="payment")
+router.register("exchange-rates", ExchangeRateViewSet, basename="exchange-rate")
+router.register("currencies", CurrencyViewSet, basename="currency")
+
+app_name = "payments"
+urlpatterns = [
+    path("", include(router.urls)),
+]

@@ -1,69 +1,88 @@
-### Inventory API Workbench
-# This file can be used with VS Code REST Client or imported into Postman.
-# Replace {{token}} with a valid JWT Access Token.
+    ### Boutika API Workbench - Inventory Management
+    ### Optimized for VS Code REST Client / JetBrains HTTP Client
 
-@baseUrl = http://localhost:8000/api/v1
-@token = YOUR_JWT_ACCESS_TOKEN
+    @baseUrl = http://localhost:8000/api/v1
+    @email = owner@acme.com
+    @password = SecureTest1010!
 
-### 1. Create a Warehouse
-# Required for any stock operations.
-POST {{baseUrl}}/inventory/warehouses/
-Authorization: Bearer {{token}}
-Content-Type: application/json
+    # ==============================================================================
+    # PHASE 1: AUTHENTICATION
+    # ==============================================================================
 
-{
-    "name": "Main Merchant Store",
-    "code": "WH-MAIN",
-    "address": "123 Local Market Street",
-    "is_active": true
-}
+    ### 1. Login to obtain JWT Tokens
+    # @name login
+    POST {{baseUrl}}/users/auth/token/
+    Content-Type: application/json
 
-### 2. List All Warehouses
-GET {{baseUrl}}/inventory/warehouses/
-Authorization: Bearer {{token}}
-
-### 3. List Current Stock levels
-# Use this to see what's currently on the shelves.
-GET {{baseUrl}}/inventory/stocks/
-Authorization: Bearer {{token}}
-
-### 4. Receive Goods (Add Stock)
-# Perfect for mobile "Add Stock" button. 
-# Just scan SKU/Variant and enter quantity.
-POST {{baseUrl}}/inventory/actions/receive/
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-    "variant_id": "REPLACE_WITH_VARIANT_UUID",
-    "warehouse_id": "REPLACE_WITH_WAREHOUSE_UUID",
-    "quantity": 100.0,
-    "reference": "PO-1001",
-    "metadata": {
-        "source": "Local Supplier A",
-        "notes": "Arrived via truck"
+    {
+        "email": "{{email}}",
+        "password": "{{password}}"
     }
-}
 
-### 5. Transfer Goods Between Warehouses
-# Simplifies stock movement for merchants.
-POST {{baseUrl}}/inventory/actions/transfer/
-Authorization: Bearer {{token}}
-Content-Type: application/json
+    ###
+    ### Capture Token globally
+    @token = {{login.response.body.access}}
 
-{
-    "variant_id": "REPLACE_WITH_VARIANT_UUID",
-    "from_warehouse_id": "SOURCE_WH_UUID",
-    "to_warehouse_id": "DEST_WH_UUID",
-    "quantity": 25.0,
-    "reference": "TR-5002"
-}
+    ###
 
-### 6. Audit Trail (Stock Movements)
-# Detailed history for accountability and analytics.
-GET {{baseUrl}}/inventory/movements/
-Authorization: Bearer {{token}}
+    # ==============================================================================
+    # PHASE 2: WAREHOUSE OPERATIONS
+    # ==============================================================================
 
-### 7. Filter Movements by Variant
-GET {{baseUrl}}/inventory/movements/?variant=REPLACE_WITH_VARIANT_UUID
-Authorization: Bearer {{token}}
+    ### 2. List All Warehouses
+    GET {{baseUrl}}/inventory/warehouses/
+    Authorization: Bearer {{token}}
+
+    ### 3. Create a Warehouse
+    # @name createWarehouse
+    POST {{baseUrl}}/inventory/warehouses/
+    Authorization: Bearer {{token}}
+    Content-Type: application/json
+
+    {
+        "name": "Central Distribution Hub",
+        "code": "WH-CENTRAL",
+        "address": "45 Industrial Ave",
+        "is_active": true
+    }
+
+    ###
+    ### Capture Warehouse ID
+    @warehouse_id = {{createWarehouse.response.body.id}}
+
+    ###
+
+    # ==============================================================================
+    # PHASE 3: STOCK OPERATIONS & ACTIONS
+    # ==============================================================================
+
+    ### 4. List Current Stocks
+    GET {{baseUrl}}/inventory/stocks/
+    Authorization: Bearer {{token}}
+
+    ### 5. Receive Goods (Add Stock)
+    # Note: You'll need a valid variant_id from the products workbench
+    @variant_id = REPLACE_WITH_VARIANT_UUID
+
+    POST {{baseUrl}}/inventory/actions/receive/
+    Authorization: Bearer {{token}}
+    Content-Type: application/json
+
+    {
+        "variant_id": "{{variant_id}}",
+        "warehouse_id": "{{warehouse_id}}",
+        "quantity": 100.0,
+        "reference": "PO-2026-001",
+        "metadata": {
+            "supplier": "Global Tech Imports",
+            "notes": "Incoming smartphone shipment"
+        }
+    }
+
+    ### 6. Audit Trail (Stock Movements)
+    GET {{baseUrl}}/inventory/movements/
+    Authorization: Bearer {{token}}
+
+    ### 7. Filter Movements by Variant
+    GET {{baseUrl}}/inventory/movements/?variant={{variant_id}}
+    Authorization: Bearer {{token}}
