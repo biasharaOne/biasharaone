@@ -18,13 +18,15 @@ def protect_image_quota(sender, instance, **kwargs):
     Ensure the tenant is allowed to have product images.
     """
     if instance._state.adding:
-        # ProductImage usually links to Variant, and Variant to Product
-        # I'll check how ProductImage is structured
         tenant = None
-        if hasattr(instance, "variant") and instance.variant.product:
-            tenant = instance.variant.product.tenant
-        elif hasattr(instance, "product"):
-            tenant = instance.product.tenant
+        # Safely try to get tenant from related objects
+        variant = getattr(instance, "variant", None)
+        product = getattr(instance, "product", None)
+        
+        if variant and getattr(variant, "product", None):
+            tenant = variant.product.tenant
+        elif product:
+            tenant = product.tenant
             
         if tenant:
             QuotaService.check_image_quota(tenant)
