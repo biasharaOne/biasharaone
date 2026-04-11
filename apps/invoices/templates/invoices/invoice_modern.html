@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+{% load i18n %}
+<html lang="{{ language }}">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            margin: 2cm;
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9pt;
+                color: #7f8c8d;
+            }
+        }
+        body {
+            font-family: 'Inter', 'Roboto', Arial, sans-serif;
+            font-size: 11pt;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2cm;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 0.5cm;
+        }
+        .logo {
+            max-height: 2cm;
+        }
+        .company-info {
+            text-align: right;
+        }
+        .invoice-title {
+            font-size: 24pt;
+            color: #3498db;
+            margin-top: 0;
+            text-transform: uppercase;
+        }
+        .details-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 1cm;
+        }
+        .details-col {
+            display: table-cell;
+            width: 50%;
+        }
+        .label {
+            font-weight: bold;
+            color: #7f8c8d;
+            font-size: 9pt;
+            text-transform: uppercase;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1cm;
+        }
+        th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            padding: 12px;
+            text-align: left;
+            font-size: 10pt;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .totals-table {
+            width: 40%;
+            margin-left: auto;
+        }
+        .totals-table td {
+            border-bottom: none;
+            padding: 5px 12px;
+        }
+        .total-row {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #2980b9;
+            border-top: 2px solid #3498db;
+        }
+        .footer {
+            margin-top: 2cm;
+            font-size: 8pt;
+            color: #95a5a6;
+            text-align: center;
+            border-top: 1px solid #eee;
+            padding-top: 0.5cm;
+        }
+        .signature-box {
+            font-family: monospace;
+            background: #fdfdfd;
+            padding: 10px;
+            border: 1px dashed #ccc;
+            margin-top: 10px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            {% if data.tenant_profile.logo_url %}
+                <img src="{{ data.tenant_profile.logo_url }}" class="logo">
+            {% else %}
+                <h1 style="margin:0">{{ data.tenant_name }}</h1>
+            {% endif %}
+            <div style="margin-top: 10px;">
+                {{ data.tenant_profile.address|linebreaksbr }}<br>
+                {{ data.tenant_profile.phone }} | {{ data.tenant_profile.email }}
+            </div>
+        </div>
+        <div class="company-info">
+            <h2 class="invoice-title">{% trans "Invoice" %}</h2>
+            <div><span class="label">{% trans "Number" %}:</span> {{ data.invoice_number }}</div>
+            <div><span class="label">{% trans "Date" %}:</span> {{ data.date }}</div>
+            {% if data.tenant_profile.tax_id %}
+                <div><span class="label">NIF:</span> {{ data.tenant_profile.tax_id }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="details-grid">
+        <div class="details-col">
+            <div class="label">{% trans "Bill To" %}</div>
+            <div style="font-size: 13pt; font-weight: bold;">{{ data.customer_name }}</div>
+            <div>{{ data.customer_details.phone }}</div>
+        </div>
+        {% if data.reference %}
+        <div class="details-col" style="text-align: right;">
+            <div class="label">{% trans "Reference" %}</div>
+            <div>{{ data.reference }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>{% trans "Description" %}</th>
+                <th style="text-align: center;">{% trans "Qty" %}</th>
+                <th style="text-align: right;">{% trans "Unit Price" %}</th>
+                <th style="text-align: right;">{% trans "Total" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in data.items %}
+            <tr>
+                <td>{{ item.description }}</td>
+                <td style="text-align: center;">{{ item.quantity }}</td>
+                <td style="text-align: right;">{{ item.unit_price|floatformat:2 }} {{ data.currency }}</td>
+                <td style="text-align: right;">{{ item.subtotal|floatformat:2 }} {{ data.currency }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals-table">
+        <tr>
+            <td>{% trans "Subtotal" %}</td>
+            <td style="text-align: right;">{{ data.total_amount|floatformat:2 }} {{ data.currency }}</td>
+        </tr>
+        <tr>
+            <td>{% trans "Paid Amount" %}</td>
+            <td style="text-align: right;">{{ data.paid_amount|floatformat:2 }} {{ data.currency }}</td>
+        </tr>
+        <tr class="total-row">
+            <td>{% trans "Balance Due" %}</td>
+            <td style="text-align: right;">{{ data.balance_due|floatformat:2 }} {{ data.currency }}</td>
+        </tr>
+    </table>
+
+    <div style="margin-top: 1cm;">
+        <div class="label">{% trans "Payment Method" %}</div>
+        <div>{{ data.payment_method }}</div>
+    </div>
+
+    <div class="footer">
+        <p>{% trans "Thank you for your business!" %}</p>
+        <p>{% trans "This is an electronically generated document. Verify its authenticity using the code below." %}</p>
+        <div class="signature-box">
+            CODE: {{ signature }}
+        </div>
+    </div>
+</body>
+</html>
