@@ -4,12 +4,13 @@ from rest_framework.decorators import action
 from django.http import FileResponse
 from apps.reports.services.dashboard_service import DashboardService
 from apps.reports.services.export_service import ExportService
+from apps.access.permissions import HasCapabilityPermission
 
 class DashboardViewSet(viewsets.ViewSet):
     """
     Endpoints for retrieving aggregated business intelligence data.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [HasCapabilityPermission("reports.view")]
 
     def list(self, request, *args, **kwargs):
         """
@@ -23,7 +24,7 @@ class DashboardViewSet(viewsets.ViewSet):
         data["performance_chart"] = DashboardService.get_recent_performance_chart(tenant)
         
         return Response({
-            "success": true,
+            "success": True,
             "data": data
         })
 
@@ -64,7 +65,7 @@ class DashboardViewSet(viewsets.ViewSet):
             "data": data
         })
 
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], permission_classes=[HasCapabilityPermission("reports.inventory.view")])
     def inventory(self, request, *args, **kwargs):
         """
         Deep inventory analytics.
@@ -76,7 +77,7 @@ class DashboardViewSet(viewsets.ViewSet):
             "data": data
         })
 
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], permission_classes=[HasCapabilityPermission("reports.financials.view")])
     def financials(self, request, *args, **kwargs):
         """
         Deep financial and debt analytics.
@@ -92,7 +93,7 @@ class ExportViewSet(viewsets.ViewSet):
     """
     Endpoints for exporting platform data to CSV.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [HasCapabilityPermission("reports.export.view")]
 
     @action(detail=False, methods=["get"])
     def inventory(self, request, *args, **kwargs):
@@ -103,7 +104,7 @@ class ExportViewSet(viewsets.ViewSet):
         csv_data = ExportService.generate_inventory_csv(tenant)
         
         response = Response(csv_data, content_type="text/csv")
-        response["Content-Disposition"] = f'attachment; filename="inventory_{timezone.now().date()}.csv"'
+        response["Content-Disposition"] = f'attachment; filename="inventory.csv"'
         return response
 
     @action(detail=False, methods=["get"])
@@ -115,7 +116,7 @@ class ExportViewSet(viewsets.ViewSet):
         csv_data = ExportService.generate_debt_report_csv(tenant)
         
         response = Response(csv_data, content_type="text/csv")
-        response["Content-Disposition"] = f'attachment; filename="debt_aging_{timezone.now().date()}.csv"'
+        response["Content-Disposition"] = f'attachment; filename="debt_aging.csv"'
         return response
 
     @action(detail=False, methods=["get"])
@@ -127,5 +128,5 @@ class ExportViewSet(viewsets.ViewSet):
         csv_data = ExportService.generate_sales_log_csv(tenant)
         
         response = Response(csv_data, content_type="text/csv")
-        response["Content-Disposition"] = f'attachment; filename="sales_log_{timezone.now().date()}.csv"'
+        response["Content-Disposition"] = f'attachment; filename="sales_log.csv"'
         return response

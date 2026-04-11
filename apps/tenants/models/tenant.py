@@ -48,3 +48,10 @@ class Tenant(SoftDeleteModel):
 
     def __str__(self) -> str:
         return f"{self.name} ({self.subdomain})"
+
+    @property
+    def active_plan(self):
+        """Helper to get the tenant's current subscription plan."""
+        if hasattr(self, "subscription"):
+            return self.subscription.plan
+        return None
