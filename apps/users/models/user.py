@@ -83,6 +83,10 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     def is_customer(self) -> bool:
         return self.role == UserRole.CUSTOMER
 
+    def is_system_admin(self) -> bool:
+        """System Administrators are SuperUsers who manage the entire platform."""
+        return self.is_superuser
+
     def get_absolute_url(self) -> str:
         """Get URL for user's detail view."""
         return reverse("users:detail", kwargs={"pk": self.id})
