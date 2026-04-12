@@ -142,4 +142,18 @@ class SaleService:
                 metadata={"sale_id": str(sale.id)}
             )
 
+        # 7. Trigger Notifications
+        from apps.notifications.services import NotificationHub
+        NotificationHub.trigger(
+            event_name="sale_completed",
+            user=user,
+            tenant=tenant,
+            context={
+                "sale_id": str(sale.id),
+                "total_amount": str(sale.total_amount),
+                "currency": sale.currency,
+                "customer_name": customer.name if customer else _("Walk-in Customer")
+            }
+        )
+
         return sale
