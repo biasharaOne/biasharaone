@@ -24,7 +24,7 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
         return super().get_queryset().filter(tenant=self.request.user.tenant)
 
     @action(detail=False, methods=["post"])
-    def generate(self, request):
+    def generate(self, request, *args, **kwargs):
         serializer = InvoiceGenerationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         
@@ -44,7 +44,7 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(InvoiceSerializer(invoice).data, status=status.HTTP_201_CREATED)
 
     @action(detail=False, methods=["post"])
-    def verify(self, request):
+    def verify(self, request, *args, **kwargs):
         """
         Verifies the authenticity of an uploaded invoice file.
         """
@@ -75,7 +75,7 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
         })
 
     @action(detail=True, methods=["post"])
-    def send(self, request, pk=None):
+    def send(self, request, pk=None, *args, **kwargs):
         """
         Sends the invoice via email or WhatsApp.
         """

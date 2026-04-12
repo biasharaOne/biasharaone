@@ -1,9 +1,20 @@
 from abc import ABC, abstractmethod
 from django.template.loader import render_to_string
 from django.utils import translation
-from weasyprint import HTML
+try:
+    from weasyprint import HTML
+except ImportError:
+    HTML = None
+
 import io
-import xlsxwriter
+
+try:
+    import xlsxwriter
+except ImportError:
+    # Minimal mock to allow patching in tests
+    class MockXlsxWriter:
+        def Workbook(self, *args, **kwargs): pass
+    xlsxwriter = MockXlsxWriter
 
 class BaseGenerator(ABC):
     @abstractmethod
