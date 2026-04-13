@@ -31,6 +31,8 @@ class TenantRegistrationSerializer(serializers.Serializer):
         return value
 
     def create(self, validated_data):
+        from allauth.account.models import EmailAddress
+        
         with transaction.atomic():
             tenant = Tenant.objects.create(
                 name=validated_data['company_name'],
@@ -43,8 +45,17 @@ class TenantRegistrationSerializer(serializers.Serializer):
                 name=validated_data['name'],
                 role=validated_data['role'],
                 tenant=tenant,
-                is_active=True
+                is_active=False  # Required for mandatory verification
             )
+            
+            # Create EmailAddress and send confirmation
+            EmailAddress.objects.create(
+                user=user,
+                email=user.email,
+                primary=True,
+                verified=False
+            ).send_confirmation(self.context.get('request'))
+            
         return {
             "tenant": tenant,
             "user": user
