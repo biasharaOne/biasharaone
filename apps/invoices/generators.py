@@ -3,7 +3,7 @@ from django.template.loader import render_to_string
 from django.utils import translation
 try:
     from weasyprint import HTML
-except ImportError:
+except (ImportError, OSError):
     HTML = None
 
 import io

@@ -152,7 +152,7 @@ class SaleService:
                 "sale_id": str(sale.id),
                 "total_amount": str(sale.total_amount),
                 "currency": sale.currency,
-                "customer_name": customer.name if customer else _("Walk-in Customer")
+                "customer_name": customer.name if customer else str(_("Walk-in Customer"))
             }
         )
 
