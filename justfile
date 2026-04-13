@@ -1,4 +1,6 @@
-export COMPOSE_FILE := "docker-compose.local.yml"
+# Set the default environment to local. Pass `env=production` to override.
+env := "local"
+compose_file := if env == "production" { "docker-compose.production.yml" } else { "docker-compose.local.yml" }
 
 ## Just does not yet manage signals for subprocesses reliably, which can lead to unexpected behavior.
 ## Exercise caution before expanding its usage in production environments.
@@ -11,28 +13,28 @@ default:
 
 # build: Build python image.
 build *args:
-    @echo "Building python image..."
-    @docker compose build {{args}}
+    @echo "Building python image for {{env}} environment..."
+    @docker compose -f {{compose_file}} build {{args}}
 
 # up: Start up containers.
-up:
-    @echo "Starting up containers..."
-    @docker compose up -d --remove-orphans
+up *args:
+    @echo "Starting up {{env}} containers..."
+    @docker compose -f {{compose_file}} up -d --remove-orphans {{args}}
 
 # down: Stop containers.
 down:
-    @echo "Stopping containers..."
-    @docker compose down
+    @echo "Stopping {{env}} containers..."
+    @docker compose -f {{compose_file}} down
 
 # prune: Remove containers and their volumes.
 prune *args:
-    @echo "Killing containers and removing volumes..."
-    @docker compose down -v {{args}}
+    @echo "Killing containers and removing volumes for {{env}}..."
+    @docker compose -f {{compose_file}} down -v {{args}}
 
 # logs: View container logs
 logs *args:
-    @docker compose logs -f {{args}}
+    @docker compose -f {{compose_file}} logs -f {{args}}
 
 # manage: Executes `manage.py` command.
 manage +args:
-    @docker compose run --rm django python ./manage.py {{args}}
+    @docker compose -f {{compose_file}} run --rm django python ./manage.py {{args}}
