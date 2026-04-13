@@ -2,6 +2,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
+from django.utils.translation import gettext_lazy as _
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 
@@ -67,8 +68,8 @@ class NotificationHub:
                 {
                     "type": "notification_message",
                     "id": str(notification.id),
-                    "title": notification.title,
-                    "body": notification.body,
+                    "title": str(notification.title),
+                    "body": str(notification.body),
                     "msg_type": notification.type,
                     "created_at": notification.created_at.isoformat(),
                 }
