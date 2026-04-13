@@ -18,15 +18,14 @@ class TenantRegistrationAPIView(APIView):
     authentication_classes = []
 
     def post(self, request, *args, **kwargs):
-        serializer = TenantRegistrationSerializer(data=request.data)
+        serializer = TenantRegistrationSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         result = serializer.save()
         user = result["user"]
         tenant = result["tenant"]
         
-        refresh = RefreshToken.for_user(user)
-
         return Response({
+            "message": "Tenant registered successfully. Please check your email to verify your account.",
             "tenant": {
                 "id": tenant.id,
                 "name": tenant.name,
@@ -37,10 +36,6 @@ class TenantRegistrationAPIView(APIView):
                 "name": user.name,
                 "email": user.email,
                 "role": user.role
-            },
-            "tokens": {
-                "refresh": str(refresh),
-                "access": str(refresh.access_token),
             }
         }, status=status.HTTP_201_CREATED)
 
