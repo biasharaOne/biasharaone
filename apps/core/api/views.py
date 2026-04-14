@@ -1,4 +1,10 @@
-from rest_framework import viewsets
+from rest_framework import viewsets, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.permissions import AllowAny
+from django.db import connection
+from django_redis import get_redis_connection
+from django.core.cache import cache
 from rest_framework.exceptions import PermissionDenied
 from django.core.exceptions import ImproperlyConfigured
 class TenantScopedViewSet(viewsets.GenericViewSet):
@@ -47,3 +53,48 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
         else:
             # We use 'tenant' as the keyword which DRF/Django resolves correctly to the FK
             serializer.save(tenant=self.request.user.tenant)
+
+class HealthCheckView(APIView):
+    """
+    Lightweight health check for production monitoring (UptimeRobot, K8s Liveness, etc.)
+    """
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request, *args, **kwargs):
+        health = {
+            "status": "healthy",
+            "checks": {
+                "database": "down",
+                "redis": "down",
+                "cache": "down"
+            }
+        }
+
+        # 1. Check Database
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+            health["checks"]["database"] = "up"
+        except Exception:
+            health["status"] = "degraded"
+
+        # 2. Check Redis (directly)
+        try:
+            redis_conn = get_redis_connection("default")
+            redis_conn.ping()
+            health["checks"]["redis"] = "up"
+        except Exception:
+            health["status"] = "degraded"
+
+        # 3. Check Cache (Django Layer)
+        try:
+            cache.set("health_check", "ok", 10)
+            if cache.get("health_check") == "ok":
+                health["checks"]["cache"] = "up"
+        except Exception:
+            health["status"] = "degraded"
+
+        if health["status"] == "healthy":
+            return Response(health, status=status.HTTP_200_OK)
+        return Response(health, status=status.HTTP_503_SERVICE_UNAVAILABLE)
