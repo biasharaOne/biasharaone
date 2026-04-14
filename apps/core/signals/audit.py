@@ -1,0 +1,103 @@
+import logging
+from django.db.models.signals import pre_save, post_save, post_delete
+from django.dispatch import receiver
+from django.contrib.contenttypes.models import ContentType
+from apps.core.models.audit import AuditLog
+from apps.core.models.base import BaseModel, SoftDeleteModel
+from apps.core.context import getattr_audit_context
+from apps.core.utils import get_snapshot, get_changeset
+
+logger = logging.getLogger(__name__)
+
+# Models to skip auditing
+EXCLUDED_MODELS = ["AuditLog"]
+
+def is_auditable(sender):
+    """Check if the model should be audited."""
+    return issubclass(sender, BaseModel) and sender.__name__ not in EXCLUDED_MODELS
+
+@receiver(pre_save)
+def audit_pre_save(sender, instance, **kwargs):
+    """Captures the state of the instance before it is saved."""
+    if not is_auditable(sender):
+        return
+
+    if instance.pk:
+        try:
+            # We use .get() to get the current state from the database
+            old_instance = sender.objects.get(pk=instance.pk)
+            instance._old_snapshot = get_snapshot(old_instance)
+        except sender.DoesNotExist:
+            instance._old_snapshot = {}
+    else:
+        instance._old_snapshot = {}
+
+@receiver(post_save)
+def audit_post_save(sender, instance, created, **kwargs):
+    """Logs the creation or update of an instance."""
+    if not is_auditable(sender):
+        return
+
+    action = AuditLog.Action.CREATE if created else AuditLog.Action.UPDATE
+    
+    # Handle SoftDeleteModel restore action
+    if not created and hasattr(instance, "is_deleted"):
+        old_is_deleted = instance._old_snapshot.get("is_deleted", False)
+        if old_is_deleted and not instance.is_deleted:
+            action = AuditLog.Action.RESTORE
+
+    change_set = {}
+    if not created:
+        new_snapshot = get_snapshot(instance)
+        change_set = get_changeset(instance._old_snapshot, new_snapshot)
+        
+        # If it's an update but no tracked fields changed, skip logging
+        if not change_set and action == AuditLog.Action.UPDATE:
+            return
+
+    log_audit(instance, action, change_set)
+
+@receiver(post_delete)
+def audit_post_delete(sender, instance, **kwargs):
+    """Logs the deletion of an instance."""
+    if not is_auditable(sender):
+        return
+
+    # For SoftDeleteModel, the 'delete()' method usually calls save() 
+    # which is handled by audit_post_save as an UPDATE. 
+    # post_delete is only for hard deletes.
+    log_audit(instance, AuditLog.Action.DELETE)
+
+def log_audit(instance, action, change_set=None):
+    """Helper to create the AuditLog entry using context metadata."""
+    try:
+        user = getattr_audit_context("user")
+        ip = getattr_audit_context("ip_address")
+        ua = getattr_audit_context("user_agent")
+        
+        # Resolve Tenant
+        tenant_id = getattr(instance, "tenant_id", None)
+        if not tenant_id and user:
+            tenant_id = getattr(user, "tenant_id", None)
+            
+        if not tenant_id:
+            # Failsafe: If we can't find a tenant, we log but it might be orphaned
+            # (e.g. creating a Tenant itself)
+            logger.warning(f"Auditing action {action} on {instance} without tenant context.")
+            # For now, we skip if no tenant is found as per AuditLog model constraints
+            # unless we know how to handle global logs.
+            return
+
+        AuditLog.objects.create(
+            tenant_id=tenant_id,
+            user=user,
+            action=action,
+            content_type=ContentType.objects.get_for_model(instance),
+            object_id=instance.pk,
+            change_set=change_set or {},
+            ip_address=ip,
+            user_agent=ua
+        )
+    except Exception as e:
+        # Never let audit logging crash the main transaction
+        logger.error(f"Audit log failed: {e}")
