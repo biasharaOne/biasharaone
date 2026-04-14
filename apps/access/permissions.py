@@ -19,8 +19,16 @@ class HasCapabilityPermission(permissions.BasePermission):
         if not request.user or not request.user.is_authenticated:
             return False
             
-        # Check capability via our mixin
-        return request.user.has_capability(self.required_capability)
+        # 1. Role-based check (Global/Tenant capabilities)
+        if not request.user.has_capability(self.required_capability):
+            return False
+
+        # 2. Plan-based check (Subscription restrictions)
+        from apps.billing.services.quota_service import QuotaService
+        if not QuotaService.can_access_capability(request.user.tenant, self.required_capability):
+            return False
+            
+        return True
 
 
 class IsOwner(permissions.BasePermission):

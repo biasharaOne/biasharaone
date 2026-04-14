@@ -19,12 +19,12 @@ class TenantMinSerializer(serializers.ModelSerializer):
 
 class SubscriptionOverviewSerializer(serializers.ModelSerializer):
     tenant = TenantMinSerializer(read_only=True)
-    plan_name = serializers.CharField(source="plan.name", read_only=True)
+    plan = SubscriptionPlanSerializer(read_only=True)
     
     class Meta:
         model = Subscription
         fields = [
-            "id", "tenant", "plan", "plan_name", "status",
+            "id", "tenant", "plan", "status",
             "start_date", "current_period_end", "cancel_at_period_end"
         ]
         read_only_fields = ["id", "start_date"]
