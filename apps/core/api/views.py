@@ -1,9 +1,7 @@
 from rest_framework import viewsets
 from rest_framework.exceptions import PermissionDenied
 from django.core.exceptions import ImproperlyConfigured
-from .audit import AuditLogMixin
-
-class TenantScopedViewSet(AuditLogMixin, viewsets.GenericViewSet):
+class TenantScopedViewSet(viewsets.GenericViewSet):
     """
     Strictly filters database queries preventing Tenant cross-contamination.
     Inherit this standard instead of DRF's GenericViewSet.

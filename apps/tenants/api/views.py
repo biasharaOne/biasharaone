@@ -5,9 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from ..models import Tenant, TenantBusinessProfile
 from .serializers import TenantSerializer, TenantBusinessProfileSerializer
-from apps.core.api.audit import AuditLogMixin
-
-class TenantViewSet(AuditLogMixin, viewsets.ModelViewSet):
+class TenantViewSet(viewsets.ModelViewSet):
     """
     Management API for Tenants.
     """
