@@ -1,6 +1,9 @@
 import threading
 from django.core.cache import cache
 from django.utils.deprecation import MiddlewareMixin
+from django.utils.translation import gettext_lazy as _
+from rest_framework.response import Response
+from rest_framework.renderers import JSONRenderer
 from apps.tenants.models.tenant import Tenant
 
 _thread_locals = threading.local()
@@ -52,6 +55,32 @@ class TenantMiddleware(MiddlewareMixin):
         if tenant_id:
             set_current_tenant(tenant_id)
             request.tenant_id = tenant_id
+
+            # Lifecycle Enforcement
+            # We fetch the full tenant here or from cache to check suspension
+            cache_key_status = f"tenant_status:{tenant_id}"
+            status_data = cache.get(cache_key_status)
+            
+            if not status_data:
+                tenant_obj = Tenant.objects.filter(id=tenant_id).first()
+                if tenant_obj:
+                    is_ok, code, msg = tenant_obj.check_status()
+                    status_data = {"is_ok": is_ok, "code": code, "msg": str(msg)}
+                    cache.set(cache_key_status, status_data, timeout=60 * 10) # 10 mins cache
+                else:
+                    status_data = {"is_ok": False, "code": "TENANT_NOT_FOUND", "msg": "Tenant not found."}
+
+            if not status_data["is_ok"]:
+                # Block the request with a structured error
+                from django.http import JsonResponse
+                return JsonResponse({
+                    "success": False,
+                    "error": {
+                        "code": status_data["code"],
+                        "message": status_data["msg"]
+                    }
+                }, status=403 if status_data["code"] != "TENANT_SUSPENDED" else 402) # 402 Payment Required for suspension
+
         else:
             request.tenant_id = None
 
