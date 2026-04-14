@@ -14,8 +14,10 @@ from apps.access.permissions import HasCapabilityPermission
 from apps.products.models import Product, ProductVariant
 from apps.products.api.serializers import ProductSerializer, ProductVariantSerializer
 from apps.products.api.filters import ProductFilter, VariantFilter
+from apps.billing.api.mixins import QuotaEnforcementMixin
 
 class ProductViewSet(
+    QuotaEnforcementMixin,
     CapabilityPermissionMixin,
     TenantScopedViewSet,
     ListModelMixin,
@@ -53,6 +55,7 @@ class ProductViewSet(
     }
 
 class VariantViewSet(
+    QuotaEnforcementMixin,
     CapabilityPermissionMixin,
     TenantScopedViewSet,
     ListModelMixin,
@@ -71,11 +74,11 @@ class VariantViewSet(
     search_fields = ["sku", "barcode"]
     ordering_fields = ["price", "stock_quantity"]
 
-    @method_decorator(cache_page(60 * 60 * 24))  # 24 hours
+    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
-    @method_decorator(cache_page(60 * 60 * 24))  # 24 hours
+    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
     def retrieve(self, request, *args, **kwargs):
         return super().retrieve(request, *args, **kwargs)
 
