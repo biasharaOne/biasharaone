@@ -228,7 +228,7 @@ requires-dist = [
     { name = "cryptography", specifier = "==44.0.2" },
     { name = "daphne", specifier = "==4.1.2" },
     { name = "dj-rest-auth", specifier = ">=7.2.0" },
-    { name = "django", specifier = "==6.0.3" },
+    { name = "django", specifier = "==6.0.4" },
     { name = "django-allauth", extras = ["mfa"], specifier = "==65.15.1" },
     { name = "django-anymail", specifier = "==14.0" },
     { name = "django-celery-beat", specifier = "==2.9.0" },

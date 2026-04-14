@@ -26,6 +26,22 @@ class QuotaService:
             )
 
     @staticmethod
+    def check_staff_quota(tenant):
+        """Verify if a tenant can add a new staff member."""
+        from apps.users.models.choices import UserRole
+        
+        # Count all users EXCEPT customers
+        current_staff_count = tenant.users.exclude(role=UserRole.CUSTOMER).count()
+        
+        if current_staff_count >= plan.max_staff:
+            raise ValidationError(
+                _("You have reached the limit of %(limit)s staff members allowed by your '%(plan)s' plan.") % {
+                    "limit": plan.max_staff,
+                    "plan": plan.name
+                }
+            )
+
+    @staticmethod
     def check_image_quota(tenant):
         """Verify if a tenant can upload product images."""
         if not hasattr(tenant, "subscription"):

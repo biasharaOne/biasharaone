@@ -15,6 +15,7 @@ class SubscriptionPlan(BaseModel):
     
     # Quotas
     max_products = models.IntegerField(_("Max Products"), default=50, help_text=_("0 for unlimited"))
+    max_staff = models.IntegerField(_("Max Staff"), default=5, help_text=_("0 for unlimited"))
     allow_images = models.BooleanField(_("Allow Product Images"), default=False)
     
     # Granular Capability Mask
