@@ -2,6 +2,9 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from django.http import FileResponse
+from django.utils.decorators import method_decorator
+from apps.core.cache import boutika_cache_page
+
 from apps.reports.services.dashboard_service import DashboardService
 from apps.reports.services.export_service import ExportService
 from apps.reports.services.platform_service import PlatformDashboardService
@@ -14,6 +17,7 @@ class DashboardViewSet(viewsets.ViewSet):
     """
     permission_classes = [HasCapabilityPermission("reports.view")]
 
+    @method_decorator(boutika_cache_page(60 * 15))  # 15 mins
     def list(self, request, *args, **kwargs):
         """
         Main entry point for dashboard data. Returns all summary widgets.
@@ -31,6 +35,7 @@ class DashboardViewSet(viewsets.ViewSet):
         })
 
     @action(detail=False, methods=["get"])
+    @method_decorator(boutika_cache_page(60 * 15))
     def summary(self, request, *args, **kwargs):
         """
         High-level KPI summaries only.
@@ -43,6 +48,7 @@ class DashboardViewSet(viewsets.ViewSet):
         })
 
     @action(detail=False, methods=["get"])
+    @method_decorator(boutika_cache_page(60 * 15))
     def distribution(self, request, *args, **kwargs):
         """
         Payment method distribution only.
@@ -55,6 +61,7 @@ class DashboardViewSet(viewsets.ViewSet):
         })
 
     @action(detail=False, methods=["get"])
+    @method_decorator(boutika_cache_page(60 * 15))
     def chart(self, request, *args, **kwargs):
         """
         Recent performance chart only.
@@ -68,6 +75,7 @@ class DashboardViewSet(viewsets.ViewSet):
         })
 
     @action(detail=False, methods=["get"], permission_classes=[HasCapabilityPermission("reports.inventory.view")])
+    @method_decorator(boutika_cache_page(60 * 15))
     def inventory(self, request, *args, **kwargs):
         """
         Deep inventory analytics.
@@ -80,6 +88,7 @@ class DashboardViewSet(viewsets.ViewSet):
         })
 
     @action(detail=False, methods=["get"], permission_classes=[HasCapabilityPermission("reports.financials.view")])
+    @method_decorator(boutika_cache_page(60 * 15))
     def financials(self, request, *args, **kwargs):
         """
         Deep financial and debt analytics.
@@ -152,6 +161,7 @@ class PlatformDashboardViewSet(viewsets.ViewSet):
     """
     permission_classes = [IsSystemAdmin]
 
+    @method_decorator(boutika_cache_page(60 * 60))  # 60 mins
     def list(self, request, *args, **kwargs):
         """
         Global platform health metrics.
@@ -165,6 +175,7 @@ class PlatformDashboardViewSet(viewsets.ViewSet):
         })
 
     @action(detail=False, methods=["get"])
+    @method_decorator(boutika_cache_page(60 * 60))
     def summary(self, request, *args, **kwargs):
         """High level platform overview."""
         data = PlatformDashboardService.get_platform_summary()
@@ -174,6 +185,7 @@ class PlatformDashboardViewSet(viewsets.ViewSet):
         })
 
     @action(detail=False, methods=["get"])
+    @method_decorator(boutika_cache_page(60 * 60))
     def top_tenants(self, request, *args, **kwargs):
         """Ranked list of best performing shops."""
         limit = int(request.query_params.get("limit", 5))
