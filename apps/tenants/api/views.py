@@ -5,11 +5,11 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from ..models import Tenant, TenantBusinessProfile
 from .serializers import TenantSerializer, TenantBusinessProfileSerializer
+from apps.core.api.audit import AuditLogMixin
 
-class TenantViewSet(viewsets.ModelViewSet):
+class TenantViewSet(AuditLogMixin, viewsets.ModelViewSet):
     """
     Management API for Tenants.
-    Users can only view/update their own tenant.
     """
     queryset = Tenant.objects.all()
     serializer_class = TenantSerializer
