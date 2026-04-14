@@ -379,6 +379,8 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ),
+    "DEFAULT_PAGINATION_CLASS": "apps.core.api.pagination.BoutikaPagination",
+    "PAGE_SIZE": 20,
 }
 
 from datetime import timedelta

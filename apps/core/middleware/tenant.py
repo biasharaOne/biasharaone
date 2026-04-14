@@ -1,4 +1,5 @@
 import threading
+from django.core.cache import cache
 from django.utils.deprecation import MiddlewareMixin
 from apps.tenants.models.tenant import Tenant
 
@@ -33,9 +34,20 @@ class TenantMiddleware(MiddlewareMixin):
                 
                 # Protect specific endpoints avoiding useless DB queries
                 if subdomain_candidate not in ["www", "api", "localhost", "127"]:
-                    tenant_obj = Tenant.objects.filter(subdomain=subdomain_candidate).first()
-                    if tenant_obj:
-                        tenant_id = tenant_obj.id
+                    cache_key = f"tenant_subdomain:{subdomain_candidate}"
+                    tenant_id = cache.get(cache_key)
+                    
+                    if tenant_id is None:
+                        tenant_obj = Tenant.objects.filter(subdomain=subdomain_candidate).only("id").first()
+                        if tenant_obj:
+                            tenant_id = str(tenant_obj.id)
+                            cache.set(cache_key, tenant_id, timeout=60 * 60 * 24)  # 24 hours
+                        else:
+                            # Negative caching: cache missing tenants for 5 mins to prevent DB hammering
+                            cache.set(cache_key, "NONE", timeout=60 * 5)
+                            tenant_id = None
+                    elif tenant_id == "NONE":
+                        tenant_id = None
 
         if tenant_id:
             set_current_tenant(tenant_id)

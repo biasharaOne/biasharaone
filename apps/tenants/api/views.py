@@ -1,3 +1,5 @@
+from django.utils.decorators import method_decorator
+from apps.core.cache import boutika_cache_page
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -17,6 +19,7 @@ class TenantViewSet(viewsets.ModelViewSet):
         # Users only see their own tenant
         return super().get_queryset().filter(id=self.request.user.tenant.id)
 
+    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
     @action(detail=False, methods=["get", "put", "patch"], url_path="profile")
     def profile(self, request):
         """

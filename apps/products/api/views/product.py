@@ -1,3 +1,5 @@
+from django.utils.decorators import method_decorator
+from apps.core.cache import boutika_cache_page
 from rest_framework import permissions
 from rest_framework.mixins import (
     CreateModelMixin,
@@ -33,6 +35,14 @@ class ProductViewSet(
     ordering_fields = ["name", "created_at", "updated_at"]
     ordering = ["-created_at"]
     
+    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+    
     capability_map = {
         "list": "products.view",
         "retrieve": "products.view",
@@ -60,6 +70,14 @@ class VariantViewSet(
     filterset_class = VariantFilter
     search_fields = ["sku", "barcode"]
     ordering_fields = ["price", "stock_quantity"]
+
+    @method_decorator(cache_page(60 * 60 * 24))  # 24 hours
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @method_decorator(cache_page(60 * 60 * 24))  # 24 hours
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
 
     capability_map = {
         "list": "products.view",

@@ -1,3 +1,5 @@
+from django.utils.decorators import method_decorator
+from apps.core.cache import boutika_cache_page
 from rest_framework import permissions
 from rest_framework.mixins import (
     CreateModelMixin,
@@ -22,6 +24,14 @@ class CategoryViewSet(CapabilityPermissionMixin, TenantScopedViewSet, ListModelM
     filterset_class = CategoryFilter
     search_fields = ["name", "slug"]
     ordering_fields = ["name", "ordering", "created_at"]
+
+    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
 
     capability_map = {
         "list": "products.view",

@@ -38,3 +38,7 @@ logs *args:
 # manage: Executes `manage.py` command.
 manage +args:
     @docker compose -f {{compose_file}} run --rm django python ./manage.py {{args}}
+
+# test-cache: Verify tenant-aware cache invalidation logic.
+test-cache:
+    @docker compose -f {{compose_file}} run --rm django uv run python scratch/test_cache_logic.py
