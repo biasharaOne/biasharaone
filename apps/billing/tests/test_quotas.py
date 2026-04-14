@@ -83,3 +83,37 @@ class TestBillingQuotas:
             image.save()
             
         assert "does not allow product images" in str(excinfo.value)
+        
+    def test_staff_limit_free_plan(self, bootstrap_billing_plans):
+        from apps.users.tests.factories import UserFactory
+        from apps.users.models.choices import UserRole
+        
+        free_plan, _ = bootstrap_billing_plans
+        tenant = TenantFactory()
+        
+        Subscription.objects.update_or_create(
+            tenant=tenant,
+            defaults={"plan": free_plan, "status": "ACTIVE"}
+        )
+        
+        # 1. Create first staff (Owner is often first, but factories might vary)
+        # Let's create 2 staff members
+        from apps.tenants.models.tenant import Tenant
+        
+        UserFactory.create(tenant=tenant, role=UserRole.ADMIN)
+        UserFactory.create(tenant=tenant, role=UserRole.STAFF)
+        
+        # Refresh and verify
+        tenant = Tenant.objects.select_related("subscription__plan").get(id=tenant.id)
+        assert tenant.users.exclude(role=UserRole.CUSTOMER).count() == 2
+        assert tenant.subscription.plan.max_staff == 2
+        
+        # 2. Try to create 3rd staff via service check
+        from apps.billing.services.quota_service import QuotaService
+        
+        with pytest.raises(ValidationError) as excinfo:
+            QuotaService.check_staff_quota(tenant)
+        
+        assert "limit of 2 staff members" in str(excinfo.value)
+            
+        assert "limit of 2 staff members" in str(excinfo.value)

@@ -15,7 +15,13 @@ class SubscriptionPlan(BaseModel):
     
     # Quotas
     max_products = models.IntegerField(_("Max Products"), default=50, help_text=_("0 for unlimited"))
+    max_staff = models.IntegerField(_("Max Staff"), default=5, help_text=_("0 for unlimited"))
     allow_images = models.BooleanField(_("Allow Product Images"), default=False)
+    max_storage_mb = models.PositiveIntegerField(
+        _("Max Storage (MB)"), 
+        default=100, 
+        help_text=_("0 for unlimited")
+    )
     
     # Granular Capability Mask
     restricted_capabilities = models.JSONField(
@@ -41,6 +47,7 @@ class Subscription(BaseModel):
         ACTIVE = "ACTIVE", _("Active")
         TRIALING = "TRIALING", _("Trialing")
         PAST_USE = "PAST_DUE", _("Past Due")
+        SUSPENDED = "SUSPENDED", _("Suspended")
         CANCELED = "CANCELED", _("Canceled")
         DELETED = "DELETED", _("Deleted")
 

@@ -29,6 +29,9 @@ class QuotaEnforcementMixin:
                 # Categories don't have a specific quota yet, but we could add one
                 pass
                 
+            elif model_name == "user":
+                QuotaService.check_staff_quota(tenant)
+                
         except DjangoValidationError as e:
             raise exceptions.ValidationError(e.message)
 

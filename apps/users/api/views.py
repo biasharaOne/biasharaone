@@ -9,6 +9,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.core.api.views import TenantScopedViewSet
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.access.permissions import HasCapabilityPermission
+from apps.billing.api.mixins import QuotaEnforcementMixin
 from apps.users.models import User
 from .serializers import UserSerializer, TenantRegistrationSerializer
 
@@ -40,7 +41,16 @@ class TenantRegistrationAPIView(APIView):
         }, status=status.HTTP_201_CREATED)
 
 
-class UserViewSet(CapabilityPermissionMixin, TenantScopedViewSet, RetrieveModelMixin, ListModelMixin, UpdateModelMixin, CreateModelMixin, DestroyModelMixin):
+class UserViewSet(
+    QuotaEnforcementMixin,
+    CapabilityPermissionMixin,
+    TenantScopedViewSet,
+    RetrieveModelMixin,
+    ListModelMixin,
+    UpdateModelMixin,
+    CreateModelMixin,
+    DestroyModelMixin
+):
     serializer_class = UserSerializer
     queryset = User.objects.all()
     lookup_field = "pk"

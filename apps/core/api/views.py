@@ -1,7 +1,6 @@
 from rest_framework import viewsets
 from rest_framework.exceptions import PermissionDenied
 from django.core.exceptions import ImproperlyConfigured
-
 class TenantScopedViewSet(viewsets.GenericViewSet):
     """
     Strictly filters database queries preventing Tenant cross-contamination.

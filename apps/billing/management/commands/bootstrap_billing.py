@@ -12,7 +12,9 @@ class Command(BaseCommand):
                 "description": "Basic features for small shops.",
                 "price_monthly": 0.00,
                 "max_products": 50,
+                "max_staff": 2,
                 "allow_images": False,
+                "max_storage_mb": 100,
                 "restricted_capabilities": ["reports.view", "inventory.advanced"],
             },
             {
@@ -21,7 +23,9 @@ class Command(BaseCommand):
                 "description": "Advanced features for growing businesses.",
                 "price_monthly": 29.99,
                 "max_products": 500,
+                "max_staff": 10,
                 "allow_images": True,
+                "max_storage_mb": 5120,
                 "restricted_capabilities": [],
             },
             {
@@ -30,7 +34,9 @@ class Command(BaseCommand):
                 "description": "Unlimited performance for large scale operations.",
                 "price_monthly": 99.99,
                 "max_products": 0,
+                "max_staff": 0,
                 "allow_images": True,
+                "max_storage_mb": 0,
                 "restricted_capabilities": [],
             },
         ]

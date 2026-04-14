@@ -8,12 +8,13 @@ class InvoiceStorageService:
     Defaults to the project's default storage (Cloudinary or FileSystem).
     """
     @staticmethod
-    def save_file(filename: str, content: bytes) -> str:
+    def save_file(tenant_id, filename: str, content: bytes) -> str:
         """
-        Saves the file to storage and returns the URL.
+        Saves the file to storage in a siloed tenant folder and returns the URL.
         """
-        file_name = f"invoices/{filename}"
-        path = default_storage.save(file_name, ContentFile(content))
+        # Prefix with tenant folder to ensure strict siloing
+        file_path = f"tenant_{tenant_id}/invoices/{filename}"
+        path = default_storage.save(file_path, ContentFile(content))
         
         # Return the public URL
         return default_storage.url(path)

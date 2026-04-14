@@ -4,7 +4,9 @@ from rest_framework.decorators import action
 from django.http import FileResponse
 from apps.reports.services.dashboard_service import DashboardService
 from apps.reports.services.export_service import ExportService
-from apps.access.permissions import HasCapabilityPermission
+from apps.reports.services.platform_service import PlatformDashboardService
+from apps.reports.services.backup_service import TenantBackupService
+from apps.access.permissions import HasCapabilityPermission, IsSystemAdmin
 
 class DashboardViewSet(viewsets.ViewSet):
     """
@@ -130,3 +132,53 @@ class ExportViewSet(viewsets.ViewSet):
         response = Response(csv_data, content_type="text/csv")
         response["Content-Disposition"] = f'attachment; filename="sales_log.csv"'
         return response
+
+    @action(detail=False, methods=["get"])
+    def backup(self, request, *args, **kwargs):
+        """
+        Download a full ZIP backup of all tenant data.
+        """
+        tenant = request.user.tenant
+        zip_data = TenantBackupService.generate_full_tenant_export(tenant)
+        
+        from django.http import HttpResponse
+        response = HttpResponse(zip_data, content_type="application/zip")
+        response["Content-Disposition"] = f'attachment; filename="boutika_backup_{tenant.subdomain}.zip"'
+        return response
+
+class PlatformDashboardViewSet(viewsets.ViewSet):
+    """
+    Administration-only endpoints for platform-wide metrics.
+    """
+    permission_classes = [IsSystemAdmin]
+
+    def list(self, request, *args, **kwargs):
+        """
+        Global platform health metrics.
+        """
+        data = PlatformDashboardService.get_platform_summary()
+        data["top_tenants"] = PlatformDashboardService.get_top_performing_tenants()
+        
+        return Response({
+            "success": True,
+            "data": data
+        })
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request, *args, **kwargs):
+        """High level platform overview."""
+        data = PlatformDashboardService.get_platform_summary()
+        return Response({
+            "success": True,
+            "data": data
+        })
+
+    @action(detail=False, methods=["get"])
+    def top_tenants(self, request, *args, **kwargs):
+        """Ranked list of best performing shops."""
+        limit = int(request.query_params.get("limit", 5))
+        data = PlatformDashboardService.get_top_performing_tenants(limit=limit)
+        return Response({
+            "success": True,
+            "data": data
+        })

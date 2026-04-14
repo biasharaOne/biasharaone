@@ -22,20 +22,22 @@ def user(db) -> User:
 @pytest.fixture
 def bootstrap_billing_plans(db):
     from apps.billing.models import SubscriptionPlan
-    free_plan, _ = SubscriptionPlan.objects.get_or_create(
+    free_plan, _ = SubscriptionPlan.objects.update_or_create(
         slug="free",
         defaults={
             "name": "Free Plan",
             "max_products": 50,
+            "max_staff": 2,
             "allow_images": False,
             "restricted_capabilities": ["reports.financials.view", "reports.export.view"]
         }
     )
-    pro_plan, _ = SubscriptionPlan.objects.get_or_create(
+    pro_plan, _ = SubscriptionPlan.objects.update_or_create(
         slug="pro",
         defaults={
             "name": "Pro Plan",
             "max_products": 0,
+            "max_staff": 10,
             "allow_images": True,
             "restricted_capabilities": []
         }
