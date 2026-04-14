@@ -7,3 +7,4 @@ class CoreConfig(AppConfig):
 
     def ready(self):
         import apps.core.signals.cache  # noqa
+        import apps.core.signals.audit  # noqa
