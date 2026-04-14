@@ -28,7 +28,13 @@ class Invoice(BaseModel):
     number = models.CharField(_("Invoice Number"), max_length=100, unique=True)
     sequence = models.PositiveIntegerField(_("Sequence Number"))
     
-    file_url = models.URLField(_("File URL"), max_length=500)
+    from apps.core.utils import tenant_directory_path
+    file = models.FileField(
+        _("Invoice File"), 
+        upload_to=tenant_directory_path, 
+        null=True, 
+        blank=True
+    )
     file_hash = models.CharField(_("File Hash (SHA256)"), max_length=64)
     signature = models.TextField(_("Digital Signature"), help_text=_("HMAC verification signature"))
     

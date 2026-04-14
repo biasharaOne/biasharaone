@@ -68,3 +68,25 @@ class QuotaService:
             return False
             
         return True
+
+    @staticmethod
+    def check_storage_quota(tenant, new_file_size_bytes):
+        """
+        Verify if an upload of size `new_file_size_bytes` is allowed.
+        """
+        if not hasattr(tenant, "subscription"):
+            return
+
+        plan = tenant.subscription.plan
+        if plan.max_storage_mb == 0:
+            return  # Unlimited
+
+        max_bytes = plan.max_storage_mb * 1024 * 1024
+        current_used = tenant.storage_used_bytes
+        
+        if (current_used + new_file_size_bytes) > max_bytes:
+            raise ValidationError(
+                _("Storage limit reached. Your plan allows %(limit)s MB, and this upload would exceed it.") % {
+                    "limit": plan.max_storage_mb
+                }
+            )

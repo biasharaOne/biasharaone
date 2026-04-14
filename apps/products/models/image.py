@@ -2,6 +2,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import SoftDeleteModel
+from apps.core.utils import tenant_directory_path
 
 class ProductImage(SoftDeleteModel):
     """
@@ -27,7 +28,7 @@ class ProductImage(SoftDeleteModel):
     # DEFAULT_FILE_STORAGE in settings controls where this goes.
     image = models.ImageField(
         _("Image"), 
-        upload_to="products/%Y/%m/%d/",
+        upload_to=tenant_directory_path,
         blank=True,
         null=True
     )

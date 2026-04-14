@@ -14,6 +14,7 @@ class Command(BaseCommand):
                 "max_products": 50,
                 "max_staff": 2,
                 "allow_images": False,
+                "max_storage_mb": 100,
                 "restricted_capabilities": ["reports.view", "inventory.advanced"],
             },
             {
@@ -24,6 +25,7 @@ class Command(BaseCommand):
                 "max_products": 500,
                 "max_staff": 10,
                 "allow_images": True,
+                "max_storage_mb": 5120,
                 "restricted_capabilities": [],
             },
             {
@@ -34,6 +36,7 @@ class Command(BaseCommand):
                 "max_products": 0,
                 "max_staff": 0,
                 "allow_images": True,
+                "max_storage_mb": 0,
                 "restricted_capabilities": [],
             },
         ]

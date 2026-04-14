@@ -61,6 +61,7 @@ class AuditLog(BaseModel):
         verbose_name=_("IP Address")
     )
     user_agent = models.TextField(
+        null=True,
         blank=True,
         verbose_name=_("User Agent")
     )

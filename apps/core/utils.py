@@ -25,3 +25,39 @@ def get_changeset(old_snapshot, new_snapshot):
             ]
             
     return changes
+
+
+import os
+from django.utils.text import slugify
+
+def tenant_directory_path(instance, filename):
+    """
+    Generates a siloed path for file uploads:
+    tenant_{id}/{model_name_plural}/{filename}
+    """
+    tenant_id = None
+    
+    # 1. Try to find tenant_id from instance
+    if hasattr(instance, "tenant_id") and instance.tenant_id:
+        tenant_id = instance.tenant_id
+    elif hasattr(instance, "tenant") and instance.tenant:
+        tenant_id = instance.tenant.id
+    elif hasattr(instance, "product") and hasattr(instance.product, "tenant_id"):
+        # For ProductImage which is linked to Product
+        tenant_id = instance.product.tenant_id
+    elif hasattr(instance, "product") and hasattr(instance.product, "tenant") and instance.product.tenant:
+        tenant_id = instance.product.tenant.id
+    
+    # Failsafe for migrations or background tasks where tenant might be missing
+    if not tenant_id:
+        tenant_id = "shared"
+        
+    model_name = instance._meta.model_name
+    folder_name = f"{model_name}s"
+    
+    # Sanitize filename to prevent directory traversal and ensure cloud compatibility
+    name, ext = os.path.splitext(filename)
+    sanitized_name = slugify(name)
+    sanitized_filename = f"{sanitized_name}{ext.lower()}"
+    
+    return f"tenant_{tenant_id}/{folder_name}/{sanitized_filename}"

@@ -53,23 +53,23 @@ class InvoiceService:
         # 3. Final Security Audit
         file_hash = InvoiceSecurity.calculate_file_hash(file_content)
         
-        # 4. Storage
-        ext = doc_type.lower()
-        file_url = InvoiceStorageService.save_file(f"{invoice_number}.{ext}", file_content)
-        
-        # 5. Save Record
+        # 4. Save Record
+        from django.core.files.base import ContentFile
         invoice = Invoice.objects.create(
             tenant=tenant,
             source_content_type=ContentType.objects.get_for_model(obj),
             source_object_id=obj.id,
             number=invoice_number,
             sequence=sequence_obj.last_value,
-            file_url=file_url,
             file_hash=file_hash,
             signature=pre_sig,
             language=language,
             document_type=doc_type,
             metadata={"source_ref": getattr(obj, "reference", "")}
         )
+        
+        ext = doc_type.lower()
+        invoice.file.save(f"{invoice_number}.{ext}", ContentFile(file_content))
+        invoice.save()
         
         return invoice

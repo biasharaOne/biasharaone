@@ -29,7 +29,7 @@ class EmailInvoiceTransmitter(BaseTransmitter):
         # Attach the file from URL (simpler for this demo: fetching content)
         # In production, we might send the link instead if the file is large
         import requests
-        response = requests.get(invoice.file_url)
+        response = requests.get(invoice.file.url)
         content_type = "application/pdf" if invoice.document_type == "PDF" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         
         email.attach(f"{invoice.number}.{invoice.document_type.lower()}", response.content, content_type)
@@ -48,7 +48,7 @@ class WhatsAppTransmitter(BaseTransmitter):
         elif provider == "META":
             return self._send_meta(invoice, recipient, message_body)
         else:
-            print(f"DEBUG: Mock WhatsApp sent to {recipient}: {invoice.file_url}")
+            print(f"DEBUG: Mock WhatsApp sent to {recipient}: {invoice.file.url}")
             return True
 
     def _send_twilio(self, invoice, recipient, message_body):

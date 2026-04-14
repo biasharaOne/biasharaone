@@ -24,8 +24,13 @@ def audit_pre_save(sender, instance, **kwargs):
 
     if instance.pk:
         try:
-            # We use .get() to get the current state from the database
-            old_instance = sender.objects.get(pk=instance.pk)
+            # We use .get() to get the current state from the database.
+            # Use with_deleted() if available to find soft-deleted records (important for RESTORE log)
+            manager = sender.objects
+            if hasattr(manager, "with_deleted"):
+                manager = manager.with_deleted()
+            
+            old_instance = manager.get(pk=instance.pk)
             instance._old_snapshot = get_snapshot(old_instance)
         except sender.DoesNotExist:
             instance._old_snapshot = {}
@@ -76,16 +81,24 @@ def log_audit(instance, action, change_set=None):
         ua = getattr_audit_context("user_agent")
         
         # Resolve Tenant
-        tenant_id = getattr(instance, "tenant_id", None)
-        if not tenant_id and user:
+        tenant_id = None
+        
+        # 1. Try instance.tenant_id
+        if hasattr(instance, "tenant_id"):
+            tenant_id = instance.tenant_id
+        # 2. Try instance.tenant.id
+        elif hasattr(instance, "tenant") and instance.tenant:
+            tenant_id = instance.tenant.id
+        # 3. If instance is Tenant itself
+        elif instance.__class__.__name__ == "Tenant":
+            tenant_id = instance.pk
+        # 4. Try resolving from User
+        elif user:
             tenant_id = getattr(user, "tenant_id", None)
             
         if not tenant_id:
-            # Failsafe: If we can't find a tenant, we log but it might be orphaned
-            # (e.g. creating a Tenant itself)
+            # Failsafe: Log warning but don't orphan the log if it's a Tenant creation/deletion
             logger.warning(f"Auditing action {action} on {instance} without tenant context.")
-            # For now, we skip if no tenant is found as per AuditLog model constraints
-            # unless we know how to handle global logs.
             return
 
         AuditLog.objects.create(
@@ -100,4 +113,4 @@ def log_audit(instance, action, change_set=None):
         )
     except Exception as e:
         # Never let audit logging crash the main transaction
-        logger.error(f"Audit log failed: {e}")
+        logger.error(f"Audit log failed: {e}", exc_info=True)

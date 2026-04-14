@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from apps.core.models.base import BaseModel
+from apps.core.utils import tenant_directory_path
 
 class TenantBusinessProfile(BaseModel):
     """
@@ -32,7 +33,7 @@ class TenantBusinessProfile(BaseModel):
     
     logo = models.ImageField(
         _("Business Logo"), 
-        upload_to="tenant_logos/", 
+        upload_to=tenant_directory_path, 
         null=True, 
         blank=True
     )
