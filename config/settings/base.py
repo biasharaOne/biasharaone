@@ -379,7 +379,7 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ),
-    "DEFAULT_PAGINATION_CLASS": "apps.core.api.pagination.BoutikaPagination",
+    "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.BoutikaPagination",
     "PAGE_SIZE": 20,
 }
 
