@@ -23,3 +23,8 @@ def set_audit_context(user=None, ip_address=None, user_agent=None):
 def getattr_audit_context(name: str, default: Any = None) -> Any:
     """Retrieves an attribute from the audit context."""
     return (audit_context.get() or {}).get(name, default)
+
+
+def clear_audit_context():
+    """Clears the current audit context."""
+    audit_context.set(None)

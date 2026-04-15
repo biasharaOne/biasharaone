@@ -22,12 +22,12 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     Detailed variant serializer including attribute values and specific pricing.
     """
 
-    attributes_display = serializers.StringRelatedField(source="attributes", many=True, read_only=True)
+    attributes_display: serializers.StringRelatedField = serializers.StringRelatedField(source="attributes", many=True, read_only=True)
     images = ProductImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = ProductVariant
-        fields = [
+        fields: list[str] = [
             "id",
             "sku",
             "barcode",

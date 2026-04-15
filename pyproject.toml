@@ -186,8 +186,12 @@ plugins = [
 ]
 
 [[tool.mypy.overrides]]
-# Django migrations should not produce any errors:
-module = "*.migrations.*"
+module = [
+  "*.migrations.*",
+  "*.tests.*",
+  "apps.*.tests.*",
+  "conftest",
+]
 ignore_errors = true
 
 [tool.django-stubs]

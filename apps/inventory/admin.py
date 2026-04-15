@@ -38,10 +38,9 @@ class StockAdmin(admin.ModelAdmin):
     search_fields = ("variant__sku", "variant__barcode", "variant__product__name")
     readonly_fields = ("id", "warehouse", "variant", "quantity", "last_counted_at", "created_at", "updated_at")
 
+    @admin.display(description=_("SKU"))
     def variant_sku(self, obj):
         return obj.variant.sku
-
-    variant_sku.short_description = _("SKU")
 
     def has_add_permission(self, request):
         return False  # Stock is managed via movements
@@ -69,10 +68,9 @@ class StockMovementAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
+    @admin.display(description=_("SKU"))
     def variant_sku(self, obj):
         return obj.variant.sku
-
-    variant_sku.short_description = _("SKU")
 
     def has_add_permission(self, request):
         return False  # Movements should be created via services/API

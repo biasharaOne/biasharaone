@@ -400,6 +400,7 @@ REST_AUTH = {
     "USE_JWT": True,
     "JWT_AUTH_COOKIE": "boutika-auth",
     "JWT_AUTH_REFRESH_COOKIE": "boutika-refresh-token",
+    "USER_DETAILS_SERIALIZER": "apps.users.api.serializers.user.UserDetailsSerializer",
 }
 
 # CLOUDINARY
@@ -428,6 +429,13 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAdminUser"],
     "SCHEMA_PATH_PREFIX": "/api/",
+    "ENUM_NAME_OVERRIDES": {
+        "SaleStatusEnum": "apps.sales.models.sale.Sale.SaleStatus",
+        "PaymentStatusEnum": "apps.payments.models.payment.Payment.PaymentStatus",
+        "SubscriptionStatusEnum": "apps.billing.models.subscription.Subscription.Status",
+        "StockAdjustmentStatusEnum": "apps.inventory.models.adjustment.InventoryAdjustment.Status",
+        "CurrencyEnum": "apps.payments.models.currency.Currency",
+    },
 }
 # Your stuff...
 # ------------------------------------------------------------------------------

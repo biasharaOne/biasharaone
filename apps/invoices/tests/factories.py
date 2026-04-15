@@ -32,7 +32,6 @@ class InvoiceFactory(DjangoModelFactory):
 
     number = factory.Sequence(lambda n: f"TEST-2026-{n:05d}")
     sequence = factory.Sequence(lambda n: n)
-    file_url = Faker("url")
     file_hash = factory.Faker("sha256")
     signature = factory.Faker("sha256")
     language = "en"

@@ -48,7 +48,7 @@ class ProductImage(SoftDeleteModel):
         return f"Image for {self.product.name}"
 
     @property
-    def image_url(self):
+    def image_url(self) -> str:
         """
         Placeholder logic fallback.
         """

@@ -1,4 +1,5 @@
 import logging
+from typing import Any, Optional
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -28,7 +29,7 @@ def custom_exception_handler(exc, context):  # noqa: C901
 
     # Handled exceptions (4xx or explicit 5xx from DRF)
     if response is not None:
-        custom_data = {
+        custom_data: dict[str, Any] = {
             "success": False,
             "code": getattr(exc, "default_code", "error"),
             "message": "An error occurred.",

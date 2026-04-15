@@ -1,3 +1,5 @@
+from typing import Any
+
 from rest_framework import serializers
 
 from apps.products.models import Category
@@ -25,7 +27,7 @@ class CategorySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "slug", "created_at"]
 
-    def get_children(self, obj):
+    def get_children(self, obj) -> Any:
         """Recursively serialize child categories."""
         if obj.children.exists():
             return CategorySerializer(obj.children.all(), many=True).data

@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
 
 class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Notification.objects.none()
     """
     ViewSet for viewing and managing user notifications.
     """
@@ -44,6 +45,7 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class NotificationPreferenceViewSet(viewsets.ModelViewSet):
+    queryset = NotificationPreference.objects.none()
     """
     ViewSet for managing notification preferences.
     """
@@ -65,6 +67,7 @@ class NotificationPreferenceViewSet(viewsets.ModelViewSet):
 
 
 class DeviceViewSet(viewsets.ModelViewSet):
+    queryset = Device.objects.none()
     """
     ViewSet for registering and managing devices for Push Notifications.
     """

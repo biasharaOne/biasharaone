@@ -59,6 +59,7 @@ class StockMovementViewSet(TenantScopedViewSet, viewsets.ReadOnlyModelViewSet):
 
 
 class StockActionViewSet(TenantScopedViewSet):
+    serializer_class = StockActionSerializer
     """
     Specialized endpoints for high-integrity inventory operations.
     """

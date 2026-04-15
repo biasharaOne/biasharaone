@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import functions
 
 
 class SoftDeleteQuerySet(models.QuerySet):
@@ -8,7 +9,7 @@ class SoftDeleteQuerySet(models.QuerySet):
 
     def delete(self):
         """Soft delete multiple records."""
-        return self.update(is_deleted=True, deleted_at=models.functions.Now())
+        return self.update(is_deleted=True, deleted_at=functions.Now())
 
     def hard_delete(self):
         """Hard delete multiple records."""

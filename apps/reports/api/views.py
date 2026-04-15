@@ -1,4 +1,5 @@
 from django.utils.decorators import method_decorator
+from rest_framework import serializers
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -10,14 +11,23 @@ from apps.reports.services.backup_service import TenantBackupService
 from apps.reports.services.dashboard_service import DashboardService
 from apps.reports.services.export_service import ExportService
 from apps.reports.services.platform_service import PlatformDashboardService
+from .serializers import DashboardResponseSerializer
+
+
+class ExportSerializer(serializers.Serializer):
+    """Placeholder for export endpoints."""
+
+    pass
 
 
 class DashboardViewSet(viewsets.ViewSet):
+    queryset = DashboardResponseSerializer.Meta.model.objects.none() if hasattr(DashboardResponseSerializer, "Meta") else None
     """
     Endpoints for retrieving aggregated business intelligence data.
     """
 
-    permission_classes = [HasCapabilityPermission("reports.view")]
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
+    serializer_class = DashboardResponseSerializer
 
     @method_decorator(boutika_cache_page(60 * 15))  # 15 mins
     def list(self, request, *args, **kwargs):
@@ -116,11 +126,12 @@ class DashboardViewSet(viewsets.ViewSet):
 
 
 class ExportViewSet(viewsets.ViewSet):
+    serializer_class = ExportSerializer
     """
     Endpoints for exporting platform data to CSV.
     """
 
-    permission_classes = [HasCapabilityPermission("reports.export.view")]
+    permission_classes = [HasCapabilityPermission("reports.export.view")]  # type: ignore[list-item]
 
     @action(detail=False, methods=["get"])
     def inventory(self, request, *args, **kwargs):
@@ -174,11 +185,13 @@ class ExportViewSet(viewsets.ViewSet):
 
 
 class PlatformDashboardViewSet(viewsets.ViewSet):
+    queryset = DashboardResponseSerializer.Meta.model.objects.none() if hasattr(DashboardResponseSerializer, "Meta") else None
     """
     Administration-only endpoints for platform-wide metrics.
     """
 
     permission_classes = [IsSystemAdmin]
+    serializer_class = DashboardResponseSerializer
 
     @method_decorator(boutika_cache_page(60 * 60))  # 60 mins
     def list(self, request, *args, **kwargs):

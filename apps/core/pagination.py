@@ -13,12 +13,20 @@ class BoutikaPagination(PageNumberPagination):
     max_page_size = 100
 
     def get_paginated_response(self, data):
+        page = self.page
+        count = page.paginator.count if page is not None else 0
+        next_link = self.get_next_link()
+        previous_link = self.get_previous_link()
+
+        request = self.request
+        page_size = self.get_page_size(request) if request is not None else self.page_size
+
         return Response(
             {
-                "count": self.page.paginator.count,
-                "next": self.get_next_link(),
-                "previous": self.get_previous_link(),
-                "page_size": self.get_page_size(self.request),
+                "count": count,
+                "next": next_link,
+                "previous": previous_link,
+                "page_size": page_size,
                 "results": data,
             },
         )

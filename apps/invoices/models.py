@@ -4,6 +4,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import BaseModel
+from apps.core.utils import tenant_directory_path
 
 
 class Invoice(BaseModel):
@@ -28,10 +29,9 @@ class Invoice(BaseModel):
     source_object_id = models.UUIDField()
     source_object = GenericForeignKey("source_content_type", "source_object_id")
 
+
     number = models.CharField(_("Invoice Number"), max_length=100, unique=True)
     sequence = models.PositiveIntegerField(_("Sequence Number"))
-
-    from apps.core.utils import tenant_directory_path
 
     file = models.FileField(
         _("Invoice File"),
@@ -60,6 +60,13 @@ class Invoice(BaseModel):
             models.Index(fields=["tenant", "number"]),
             models.Index(fields=["source_content_type", "source_object_id"]),
         ]
+
+    @property
+    def file_url(self) -> str:
+        """
+        Backward compatibility for when this was a field.
+        """
+        return self.file.url if self.file else ""
 
     def __str__(self):
         return self.number

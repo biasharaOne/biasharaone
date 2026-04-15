@@ -60,7 +60,15 @@ def boutika_cache_page(timeout):
     def decorator(view_func):
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
-            tenant_id = getattr(request, "tenant_id", "global")
+            # Attempt to get tenant from request (header/subdomain)
+            tenant_id = getattr(request, "tenant_id", None)
+
+            # Fallback to authenticated user's tenant if request context is missing
+            if not tenant_id and hasattr(request, "user") and getattr(request.user, "is_authenticated", False):
+                tenant_id = getattr(request.user, "tenant_id", None)
+
+            tenant_id = str(tenant_id) if tenant_id else "global"
+
             # Use a dynamic key_prefix to isolate caches per tenant
             return cache_page(timeout, key_prefix=f"tenant:{tenant_id}")(view_func)(request, *args, **kwargs)
 

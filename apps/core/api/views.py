@@ -10,6 +10,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.api.serializers import HealthCheckSerializer
+
 if TYPE_CHECKING:
     from apps.users.models.user import User as BoutikaUser
 
@@ -76,6 +78,7 @@ class HealthCheckView(APIView):
 
     permission_classes = [AllowAny]
     authentication_classes = []
+    serializer_class = HealthCheckSerializer
 
     def get(self, request, *args, **kwargs):
         from typing import Any

@@ -17,6 +17,7 @@ from .serializers import PaymentSerializer
 
 
 class CurrencyViewSet(viewsets.ViewSet):
+    serializer_class = CurrencySerializer
     """
     Read-only list of supported currencies.
     """

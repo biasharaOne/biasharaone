@@ -2,7 +2,7 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from apps.billing.models import Plan
+from apps.billing.models import SubscriptionPlan
 from apps.billing.models import Subscription
 from apps.users.tests.factories import UserFactory
 
@@ -12,6 +12,12 @@ class TestReportsAPI:
     def test_dashboard_summary_status(self):
         """Test that any user can see the dashboard summary."""
         # 1. Setup
+        # Ensure plans exist
+        SubscriptionPlan.objects.get_or_create(
+            slug="free",
+            defaults={"name": "Free", "restricted_capabilities": ["reports.financials.view"]},
+        )
+
         user = UserFactory(role="admin")
         client = APIClient()
         client.force_authenticate(user=user)
@@ -28,6 +34,11 @@ class TestReportsAPI:
     def test_financial_reports_restricted_on_free_plan(self):
         """Test that financial reports are blocked on the Free plan."""
         # 1. Setup
+        SubscriptionPlan.objects.get_or_create(
+            slug="free",
+            defaults={"name": "Free", "restricted_capabilities": ["reports.financials.view"]},
+        )
+
         user = UserFactory(role="admin")  # Auto-enrolled in Free
         client = APIClient()
         client.force_authenticate(user=user)
@@ -45,7 +56,10 @@ class TestReportsAPI:
         user = UserFactory(role="admin")
 
         # Upgrade to Pro (ensure plan exists or use the right ID)
-        pro_plan = Plan.objects.get_or_create(id="professional", defaults={"name": "Professional"})[0]
+        pro_plan = SubscriptionPlan.objects.get_or_create(
+            slug="professional",
+            defaults={"name": "Professional", "restricted_capabilities": []},
+        )[0]
         Subscription.objects.filter(tenant=user.tenant).update(plan=pro_plan)
         user.tenant.refresh_from_db()
 
