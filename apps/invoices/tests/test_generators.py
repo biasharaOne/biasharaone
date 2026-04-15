@@ -1,7 +1,10 @@
-import pytest
-from unittest.mock import patch, MagicMock
-from apps.invoices.generators import PDFInvoiceGenerator, ExcelInvoiceGenerator
+from unittest.mock import MagicMock
+from unittest.mock import patch
+
 from apps.invoices.adapters import InvoiceData
+from apps.invoices.generators import ExcelInvoiceGenerator
+from apps.invoices.generators import PDFInvoiceGenerator
+
 
 class TestInvoiceGenerators:
     def test_invoice_data_validation(self):
@@ -16,7 +19,7 @@ class TestInvoiceGenerators:
             total_amount=100.0,
             paid_amount=0,
             balance_due=100,
-            currency="USD"
+            currency="USD",
         )
         assert data.invoice_number == "INV-001"
 
@@ -27,7 +30,7 @@ class TestInvoiceGenerators:
         mock_render.return_value = "<html>Test</html>"
         mock_html = MagicMock()
         mock_html_cls.return_value = mock_html
-        
+
         generator = PDFInvoiceGenerator()
         data = MagicMock(spec=InvoiceData)
         data.tenant_name = "Test Tenant"
@@ -35,10 +38,10 @@ class TestInvoiceGenerators:
         data.date = "2026-04-11"
         data.items = []
         data.total_amount = 100.0
-        
+
         # Test
         generator.generate(data, language="fr", signature="sig-123")
-        
+
         # Verify
         mock_render.assert_called_once()
         args, kwargs = mock_render.call_args
@@ -46,7 +49,7 @@ class TestInvoiceGenerators:
         context = args[1] if len(args) > 1 else kwargs.get("context", {})
         assert context["language"] == "fr"
         assert context["signature"] == "sig-123"
-        
+
         mock_html_cls.assert_called_once_with(string="<html>Test</html>")
         mock_html.write_pdf.assert_called_once()
 
@@ -55,7 +58,7 @@ class TestInvoiceGenerators:
         # Setup
         mock_workbook = MagicMock()
         mock_workbook_cls.return_value = mock_workbook
-        
+
         generator = ExcelInvoiceGenerator()
         data = MagicMock(spec=InvoiceData)
         data.tenant_name = "Test Tenant"
@@ -63,10 +66,10 @@ class TestInvoiceGenerators:
         data.date = "2026-04-11"
         data.items = []
         data.total_amount = 100.0
-        
+
         # Test
         generator.generate(data)
-        
+
         # Verify
         mock_workbook_cls.assert_called_once()
         mock_workbook.add_worksheet.assert_called()

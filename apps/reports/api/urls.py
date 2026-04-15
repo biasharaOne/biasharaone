@@ -1,6 +1,10 @@
-from django.urls import path, include
+from django.urls import include
+from django.urls import path
 from rest_framework.routers import DefaultRouter
-from .views import DashboardViewSet, ExportViewSet, PlatformDashboardViewSet
+
+from .views import DashboardViewSet
+from .views import ExportViewSet
+from .views import PlatformDashboardViewSet
 
 router = DefaultRouter()
 router.register("dashboard", DashboardViewSet, basename="dashboard")

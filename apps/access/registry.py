@@ -5,7 +5,7 @@ from apps.users.models.choices import UserRole
 
 ROLE_CAPABILITIES = {
     UserRole.OWNER: [
-        "*"
+        "*",
     ],
     UserRole.ADMIN: [
         "users.view",
@@ -38,9 +38,11 @@ ROLE_CAPABILITIES = {
     ],
 }
 
+
 def get_capabilities_for_role(role):
     """Returns the list of capabilities assigned to a specific role."""
     return ROLE_CAPABILITIES.get(role, [])
+
 
 def check_capability(role, capability):
     """

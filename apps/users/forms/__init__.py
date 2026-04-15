@@ -1,5 +1,7 @@
-from .admin import UserAdminChangeForm, UserAdminCreationForm
-from .signup import UserSignupForm, UserSocialSignupForm
+from .admin import UserAdminChangeForm
+from .admin import UserAdminCreationForm
+from .signup import UserSignupForm
+from .signup import UserSocialSignupForm
 
 __all__ = [
     "UserAdminChangeForm",

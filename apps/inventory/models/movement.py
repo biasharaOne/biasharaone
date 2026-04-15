@@ -1,13 +1,16 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
 from apps.core.models.base import BaseModel
 from apps.payments.models import Currency
+
 
 class StockMovement(BaseModel):
     """
     Immutable ledger of all inventory transactions.
     Acts as the audit trail for "Who, When, What".
     """
+
     class MovementType(models.TextChoices):
         RECEIPT = "RECEIPT", _("Goods Receipt (Incoming)")
         SHIPMENT = "SHIPMENT", _("Shipment (Outgoing)")
@@ -20,15 +23,15 @@ class StockMovement(BaseModel):
         "tenants.Tenant",
         on_delete=models.CASCADE,
         related_name="stock_movements",
-        verbose_name=_("Tenant")
+        verbose_name=_("Tenant"),
     )
     variant = models.ForeignKey(
         "products.ProductVariant",
         on_delete=models.CASCADE,
         related_name="movements",
-        verbose_name=_("Product Variant")
+        verbose_name=_("Product Variant"),
     )
-    
+
     # Source and Destination (Both null means pure adjustment or external)
     from_warehouse = models.ForeignKey(
         "inventory.Warehouse",
@@ -36,7 +39,7 @@ class StockMovement(BaseModel):
         null=True,
         blank=True,
         related_name="outgoing_movements",
-        verbose_name=_("From Warehouse")
+        verbose_name=_("From Warehouse"),
     )
     to_warehouse = models.ForeignKey(
         "inventory.Warehouse",
@@ -44,48 +47,48 @@ class StockMovement(BaseModel):
         null=True,
         blank=True,
         related_name="incoming_movements",
-        verbose_name=_("To Warehouse")
+        verbose_name=_("To Warehouse"),
     )
-    
+
     quantity = models.DecimalField(_("Quantity Moved"), max_digits=12, decimal_places=3)
     unit_cost = models.DecimalField(
-        _("Unit Cost / Supply Price"), 
-        max_digits=12, 
+        _("Unit Cost / Supply Price"),
+        max_digits=12,
         decimal_places=2,
         null=True,
         blank=True,
-        help_text=_("The cost per unit at the time of movement (e.g. Purchase price)")
+        help_text=_("The cost per unit at the time of movement (e.g. Purchase price)"),
     )
     currency = models.CharField(
         _("Currency"),
         max_length=3,
         choices=Currency.choices,
-        default=Currency.USD
+        default=Currency.USD,
     )
     type = models.CharField(
-        _("Movement Type"), 
-        max_length=20, 
-        choices=MovementType.choices
+        _("Movement Type"),
+        max_length=20,
+        choices=MovementType.choices,
     )
-    
+
     # Audit Traceability
     user = models.ForeignKey(
         "users.User",
         on_delete=models.SET_NULL,
         null=True,
-        verbose_name=_("Performed By")
+        verbose_name=_("Performed By"),
     )
     reference = models.CharField(
-        _("Reference Number"), 
-        max_length=100, 
+        _("Reference Number"),
+        max_length=100,
         blank=True,
-        help_text=_("e.g. Order ID, Adjustment ID, or Invoice Number")
+        help_text=_("e.g. Order ID, Adjustment ID, or Invoice Number"),
     )
     metadata = models.JSONField(
-        _("Metadata"), 
-        default=dict, 
+        _("Metadata"),
+        default=dict,
         blank=True,
-        help_text=_("Future-ready context for AI/Analytics (e.g. Reason, Device ID)")
+        help_text=_("Future-ready context for AI/Analytics (e.g. Reason, Device ID)"),
     )
 
     class Meta:

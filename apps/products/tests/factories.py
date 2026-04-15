@@ -1,9 +1,14 @@
 import factory
 import factory.fuzzy
-from factory import SubFactory, Faker
+from factory import Faker
+from factory import SubFactory
 from factory.django import DjangoModelFactory
-from apps.products.models import Category, Product, ProductVariant
+
+from apps.products.models import Category
+from apps.products.models import Product
+from apps.products.models import ProductVariant
 from apps.users.tests.factories import TenantFactory
+
 
 class CategoryFactory(DjangoModelFactory):
     class Meta:
@@ -14,6 +19,7 @@ class CategoryFactory(DjangoModelFactory):
     name = Faker("word")
     slug = Faker("slug")
 
+
 class ProductFactory(DjangoModelFactory):
     class Meta:
         model = Product
@@ -23,6 +29,7 @@ class ProductFactory(DjangoModelFactory):
     category = SubFactory(CategoryFactory, tenant=factory.SelfAttribute("..tenant"))
     name = Faker("word")
     slug = Faker("slug")
+
 
 class ProductVariantFactory(DjangoModelFactory):
     class Meta:

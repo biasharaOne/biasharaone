@@ -7,7 +7,6 @@ class UsersConfig(AppConfig):
     verbose_name = _("Users")
 
     def ready(self):
-        try:
+        import contextlib
+        with contextlib.suppress(ImportError):
             import apps.users.signals  # noqa: F401
-        except ImportError:
-            pass

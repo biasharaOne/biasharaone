@@ -7,7 +7,6 @@ class NotificationsConfig(AppConfig):
     verbose_name = _("Notifications")
 
     def ready(self):
-        try:
+        import contextlib
+        with contextlib.suppress(ImportError):
             import apps.notifications.signals  # noqa: F401
-        except ImportError:
-            pass

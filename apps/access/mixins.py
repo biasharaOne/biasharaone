@@ -1,10 +1,11 @@
 from apps.access.registry import check_capability
 
+
 class CapabilityMixin:
     """
     Mixin for the User model providing capability-based authorization checks.
     """
-    
+
     def has_capability(self, capability: str) -> bool:
         """
         Main interface to check if a user can perform a specific action.
@@ -12,7 +13,7 @@ class CapabilityMixin:
         """
         if self.is_superuser:
             return True
-            
+
         # Role-based check
         has_role_capability = check_capability(self.role, capability)
         if not has_role_capability:
@@ -21,6 +22,7 @@ class CapabilityMixin:
         # Plan-based restriction check (Capability Mask)
         if self.tenant:
             from apps.billing.services.quota_service import QuotaService
+
             if not QuotaService.can_access_capability(self.tenant, capability):
                 return False
 

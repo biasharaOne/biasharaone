@@ -1,9 +1,8 @@
 from rest_framework.routers import DefaultRouter
-from apps.notifications.api.views import (
-    NotificationViewSet, 
-    NotificationPreferenceViewSet, 
-    DeviceViewSet
-)
+
+from apps.notifications.api.views import DeviceViewSet
+from apps.notifications.api.views import NotificationPreferenceViewSet
+from apps.notifications.api.views import NotificationViewSet
 
 app_name = "notifications"
 

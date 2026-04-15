@@ -1,5 +1,7 @@
 from django.core.management.base import BaseCommand
+
 from apps.billing.models.subscription import SubscriptionPlan
+
 
 class Command(BaseCommand):
     help = "Seed the database with default subscription plans."
@@ -44,7 +46,7 @@ class Command(BaseCommand):
         for plan_data in plans:
             plan, created = SubscriptionPlan.objects.update_or_create(
                 slug=plan_data["slug"],
-                defaults=plan_data
+                defaults=plan_data,
             )
             if created:
                 self.stdout.write(self.style.SUCCESS(f"Created plan: {plan.name}"))

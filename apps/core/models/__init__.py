@@ -1,5 +1,6 @@
-from .base import BaseModel, SoftDeleteModel
-from .tenant import TenantModel
 from .audit import AuditLog
+from .base import BaseModel
+from .base import SoftDeleteModel
+from .tenant import TenantModel
 
-__all__ = ["BaseModel", "SoftDeleteModel", "TenantModel", "AuditLog"]
+__all__ = ["AuditLog", "BaseModel", "SoftDeleteModel", "TenantModel"]

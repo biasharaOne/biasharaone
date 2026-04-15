@@ -27,7 +27,8 @@ django_asgi_app = get_asgi_application()
 
 # Import channels components after django_asgi_app initialization
 from channels.auth import AuthMiddlewareStack
-from channels.routing import ProtocolTypeRouter, URLRouter
+from channels.routing import ProtocolTypeRouter
+from channels.routing import URLRouter
 from channels.security.websocket import AllowedHostsOriginValidator
 
 from apps.notifications.routing import websocket_urlpatterns
@@ -38,9 +39,9 @@ application = ProtocolTypeRouter(
         "websocket": AllowedHostsOriginValidator(
             AuthMiddlewareStack(
                 URLRouter(
-                    websocket_urlpatterns
-                )
-            )
+                    websocket_urlpatterns,
+                ),
+            ),
         ),
-    }
+    },
 )

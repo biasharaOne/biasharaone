@@ -1,5 +1,8 @@
 from django.contrib import admin
-from apps.notifications.models import Notification, NotificationPreference, Device
+
+from apps.notifications.models import Device
+from apps.notifications.models import Notification
+from apps.notifications.models import NotificationPreference
 
 
 @admin.register(Notification)

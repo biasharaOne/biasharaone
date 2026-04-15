@@ -1,5 +1,7 @@
 from django.utils.deprecation import MiddlewareMixin
+
 from apps.core.context import set_audit_context
+
 
 class AuditMiddleware(MiddlewareMixin):
     """
@@ -15,10 +17,7 @@ class AuditMiddleware(MiddlewareMixin):
 
         # Get IP address
         x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-        if x_forwarded_for:
-            ip_address = x_forwarded_for.split(",")[0].strip()
-        else:
-            ip_address = request.META.get("REMOTE_ADDR")
+        ip_address = x_forwarded_for.split(",")[0].strip() if x_forwarded_for else request.META.get("REMOTE_ADDR")
 
         user_agent = request.META.get("HTTP_USER_AGENT", "")[:500]
 
@@ -26,7 +25,7 @@ class AuditMiddleware(MiddlewareMixin):
         set_audit_context(
             user=user,
             ip_address=ip_address,
-            user_agent=user_agent
+            user_agent=user_agent,
         )
 
     def process_response(self, request, response):

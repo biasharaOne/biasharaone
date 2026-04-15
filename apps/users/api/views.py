@@ -1,44 +1,51 @@
-from rest_framework import status, permissions
+from rest_framework import permissions
+from rest_framework import status
 from rest_framework.decorators import action
-from rest_framework.views import APIView
-from rest_framework.mixins import ListModelMixin, RetrieveModelMixin, UpdateModelMixin, CreateModelMixin, DestroyModelMixin
+from rest_framework.mixins import CreateModelMixin
+from rest_framework.mixins import DestroyModelMixin
+from rest_framework.mixins import ListModelMixin
+from rest_framework.mixins import RetrieveModelMixin
+from rest_framework.mixins import UpdateModelMixin
 from rest_framework.response import Response
-from rest_framework.viewsets import GenericViewSet
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.views import APIView
 
-from apps.core.api.views import TenantScopedViewSet
-from apps.core.api.mixins import CapabilityPermissionMixin
-from apps.access.permissions import HasCapabilityPermission
 from apps.billing.api.mixins import QuotaEnforcementMixin
+from apps.core.api.mixins import CapabilityPermissionMixin
+from apps.core.api.views import TenantScopedViewSet
 from apps.users.models import User
-from .serializers import UserSerializer, TenantRegistrationSerializer
+
+from .serializers import TenantRegistrationSerializer
+from .serializers import UserSerializer
 
 
 class TenantRegistrationAPIView(APIView):
-    permission_classes = [] 
+    permission_classes = []
     authentication_classes = []
 
     def post(self, request, *args, **kwargs):
-        serializer = TenantRegistrationSerializer(data=request.data, context={'request': request})
+        serializer = TenantRegistrationSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         result = serializer.save()
         user = result["user"]
         tenant = result["tenant"]
-        
-        return Response({
-            "message": "Tenant registered successfully. Please check your email to verify your account.",
-            "tenant": {
-                "id": tenant.id,
-                "name": tenant.name,
-                "subdomain": tenant.subdomain
+
+        return Response(
+            {
+                "message": "Tenant registered successfully. Please check your email to verify your account.",
+                "tenant": {
+                    "id": tenant.id,
+                    "name": tenant.name,
+                    "subdomain": tenant.subdomain,
+                },
+                "user": {
+                    "id": user.id,
+                    "name": user.name,
+                    "email": user.email,
+                    "role": user.role,
+                },
             },
-            "user": {
-                "id": user.id,
-                "name": user.name,
-                "email": user.email,
-                "role": user.role
-            }
-        }, status=status.HTTP_201_CREATED)
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class UserViewSet(
@@ -49,7 +56,7 @@ class UserViewSet(
     ListModelMixin,
     UpdateModelMixin,
     CreateModelMixin,
-    DestroyModelMixin
+    DestroyModelMixin,
 ):
     serializer_class = UserSerializer
     queryset = User.objects.all()

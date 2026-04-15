@@ -1,7 +1,9 @@
 import pytest
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
+
 from apps.core.exceptions import custom_exception_handler
+
 
 # Direct execution of Custom Exceptions via unit tests bypassing urls routing
 @pytest.mark.django_db
@@ -11,7 +13,7 @@ class TestGlobalExceptionHandler:
         exc = ValidationError({"email": ["Email formatted incorrectly."]})
         context = {"view": None}
         response = custom_exception_handler(exc, context)
-        
+
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         data = response.data
         assert data["success"] is False
@@ -23,7 +25,7 @@ class TestGlobalExceptionHandler:
         exc = Exception("Critical Server Error")
         context = {"view": None}
         response = custom_exception_handler(exc, context)
-        
+
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
         data = response.data
         assert data["success"] is False

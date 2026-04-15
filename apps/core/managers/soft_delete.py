@@ -1,9 +1,11 @@
 from django.db import models
 
+
 class SoftDeleteQuerySet(models.QuerySet):
     """
     QuerySet that handles filter logic for soft-deleted records.
     """
+
     def delete(self):
         """Soft delete multiple records."""
         return self.update(is_deleted=True, deleted_at=models.functions.Now())
@@ -25,6 +27,7 @@ class SoftDeleteManager(models.Manager):
     """
     Manager that automatically filters out soft-deleted records.
     """
+
     def get_queryset(self):
         return SoftDeleteQuerySet(self.model, using=self._db).alive()
 

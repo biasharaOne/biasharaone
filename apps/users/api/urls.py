@@ -1,14 +1,14 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter, SimpleRouter
 from django.conf import settings
+from django.urls import include
+from django.urls import path
+from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .views import UserViewSet, TenantRegistrationAPIView
+from .views import TenantRegistrationAPIView
+from .views import UserViewSet
 
-if settings.DEBUG:
-    router = DefaultRouter()
-else:
-    router = SimpleRouter()
+router = DefaultRouter() if settings.DEBUG else SimpleRouter()
 
 router.register("", UserViewSet, basename="user")
 
@@ -20,7 +20,6 @@ urlpatterns = [
     path("auth/", include("dj_rest_auth.urls")),
     path("auth/registration/", include("dj_rest_auth.registration.urls")),
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    
     # Placeholder for the email confirmation link required by allauth
     path("auth/registration/account-confirm-email/<str:key>/", lambda x: x, name="account_confirm_email"),
 ]

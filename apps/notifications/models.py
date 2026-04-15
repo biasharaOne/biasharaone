@@ -1,13 +1,15 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
-from apps.core.models.base import SoftDeleteModel
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from apps.core.models.base import SoftDeleteModel
 
 
 class Notification(SoftDeleteModel):
     """
     Stores historical notification records for all channels.
     """
+
     class NotificationType(models.TextChoices):
         INFO = "INFO", _("Information")
         SUCCESS = "SUCCESS", _("Success")
@@ -26,29 +28,29 @@ class Notification(SoftDeleteModel):
         related_name="notifications",
         verbose_name=_("Tenant"),
         null=True,
-        blank=True
+        blank=True,
     )
     user = models.ForeignKey(
         "users.User",
         on_delete=models.CASCADE,
         related_name="notifications",
-        verbose_name=_("Recipient")
+        verbose_name=_("Recipient"),
     )
     type = models.CharField(
         _("Type"),
         max_length=20,
         choices=NotificationType.choices,
-        default=NotificationType.INFO
+        default=NotificationType.INFO,
     )
     channel = models.CharField(
         _("Channel"),
         max_length=20,
         choices=Channel.choices,
-        default=Channel.IN_APP
+        default=Channel.IN_APP,
     )
     title = models.CharField(_("Title"), max_length=255)
     body = models.TextField(_("Body"))
-    
+
     metadata = models.JSONField(_("Metadata"), default=dict, blank=True)
     read_at = models.DateTimeField(_("Read At"), null=True, blank=True)
 
@@ -74,21 +76,22 @@ class NotificationPreference(models.Model):
     """
     User-specific preferences for notification delivery.
     """
+
     user = models.ForeignKey(
         "users.User",
         on_delete=models.CASCADE,
         related_name="notification_preferences",
-        verbose_name=_("User")
+        verbose_name=_("User"),
     )
     category = models.CharField(
-        _("Category"), 
+        _("Category"),
         max_length=100,
-        help_text=_("e.g. sale_completed, low_stock, login_alert")
+        help_text=_("e.g. sale_completed, low_stock, login_alert"),
     )
     channel = models.CharField(
         _("Channel"),
         max_length=20,
-        choices=Notification.Channel.choices
+        choices=Notification.Channel.choices,
     )
     is_enabled = models.BooleanField(_("Is Enabled"), default=True)
 
@@ -105,6 +108,7 @@ class Device(SoftDeleteModel):
     """
     Mobile/Web device registration for Push Notifications (FCM).
     """
+
     class DeviceType(models.TextChoices):
         ANDROID = "ANDROID", _("Android")
         IOS = "IOS", _("iOS")
@@ -114,14 +118,14 @@ class Device(SoftDeleteModel):
         "users.User",
         on_delete=models.CASCADE,
         related_name="devices",
-        verbose_name=_("User")
+        verbose_name=_("User"),
     )
     fcm_token = models.TextField(_("FCM Token"), unique=True)
     device_type = models.CharField(
         _("Device Type"),
         max_length=20,
         choices=DeviceType.choices,
-        default=DeviceType.WEB
+        default=DeviceType.WEB,
     )
     is_active = models.BooleanField(_("Is Active"), default=True)
 

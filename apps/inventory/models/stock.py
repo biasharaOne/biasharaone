@@ -1,43 +1,47 @@
 from django.db import models
-from django.db.models import CheckConstraint, Q
+from django.db.models import CheckConstraint
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
-from apps.core.models.base import SoftDeleteModel
+
 from apps.core.managers.tenant import TenantManager
+from apps.core.models.base import SoftDeleteModel
+
 
 class Stock(SoftDeleteModel):
     """
     Real-time inventory snapshot of a Variant in a specific Warehouse.
     """
+
     tenant = models.ForeignKey(
         "tenants.Tenant",
         on_delete=models.CASCADE,
         related_name="inventory_stocks",
-        verbose_name=_("Tenant")
+        verbose_name=_("Tenant"),
     )
     warehouse = models.ForeignKey(
         "inventory.Warehouse",
         on_delete=models.CASCADE,
         related_name="stocks",
-        verbose_name=_("Warehouse")
+        verbose_name=_("Warehouse"),
     )
     variant = models.ForeignKey(
         "products.ProductVariant",
         on_delete=models.CASCADE,
         related_name="stocks",
-        verbose_name=_("Product Variant")
+        verbose_name=_("Product Variant"),
     )
     quantity = models.DecimalField(
-        _("Quantity"), 
-        max_digits=12, 
-        decimal_places=3, 
-        default=0
+        _("Quantity"),
+        max_digits=12,
+        decimal_places=3,
+        default=0,
     )
-    
+
     last_counted_at = models.DateTimeField(
-        _("Last Counted At"), 
-        null=True, 
+        _("Last Counted At"),
+        null=True,
         blank=True,
-        help_text=_("Timestamp of the last physical inventory count")
+        help_text=_("Timestamp of the last physical inventory count"),
     )
 
     objects = TenantManager()
@@ -50,8 +54,8 @@ class Stock(SoftDeleteModel):
         constraints = [
             CheckConstraint(
                 condition=Q(quantity__gte=0),
-                name="inventory_stock_quantity_not_negative"
-            )
+                name="inventory_stock_quantity_not_negative",
+            ),
         ]
         indexes = [
             models.Index(fields=["warehouse", "variant"]),

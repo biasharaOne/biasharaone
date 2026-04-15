@@ -1,20 +1,22 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 
-from apps.core.models.base import SoftDeleteModel
 from apps.core.managers.tenant import TenantManager
+from apps.core.models.base import SoftDeleteModel
+
 
 class Product(SoftDeleteModel):
     """
     Blueprint model for a group of items (e.g., "Classic Cotton T-Shirt").
     Does not hold price or stock directly; those belong to Variants.
     """
+
     tenant = models.ForeignKey(
         "tenants.Tenant",
         on_delete=models.CASCADE,
         related_name="products",
-        verbose_name=_("Tenant")
+        verbose_name=_("Tenant"),
     )
     category = models.ForeignKey(
         "products.Category",
@@ -22,15 +24,15 @@ class Product(SoftDeleteModel):
         null=True,
         blank=True,
         related_name="products",
-        verbose_name=_("Category")
+        verbose_name=_("Category"),
     )
     name = models.CharField(_("Name"), max_length=255)
     slug = models.SlugField(_("Slug"), max_length=300)
     description = models.TextField(_("Description"), blank=True)
-    
+
     # Optional Brand for local/formal categorization
     brand = models.CharField(_("Brand"), max_length=100, blank=True)
-    
+
     is_active = models.BooleanField(_("Is Active"), default=True)
 
     objects = TenantManager()

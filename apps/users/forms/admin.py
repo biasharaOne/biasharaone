@@ -4,15 +4,18 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.users.models import User
 
+
 class UserAdminChangeForm(admin_forms.UserChangeForm):
     class Meta(admin_forms.UserChangeForm.Meta):
         model = User
         field_classes = {"email": EmailField}
 
+
 class UserAdminCreationForm(admin_forms.AdminUserCreationForm):
     """
     Form for User Creation in the Admin Area.
     """
+
     class Meta(admin_forms.UserCreationForm.Meta):
         model = User
         fields = ("email", "tenant", "role")

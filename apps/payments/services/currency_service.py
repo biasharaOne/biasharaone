@@ -1,5 +1,9 @@
-from decimal import Decimal, ROUND_HALF_UP
-from apps.payments.models import Currency, ExchangeRateLog
+from decimal import ROUND_HALF_UP
+from decimal import Decimal
+
+from apps.payments.models import Currency
+from apps.payments.models import ExchangeRateLog
+
 
 class CurrencyService:
     """
@@ -48,13 +52,13 @@ class CurrencyService:
         """
         tenant.current_exchange_rate = Decimal(str(new_rate))
         tenant.save(update_fields=["current_exchange_rate"])
-        
+
         # Log the change
         ExchangeRateLog.objects.create(
             tenant=tenant,
             from_currency=Currency.USD,
             to_currency=Currency.CDF,
             rate=Decimal(str(new_rate)),
-            user=user
+            user=user,
         )
         return tenant.current_exchange_rate

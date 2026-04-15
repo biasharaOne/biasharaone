@@ -1,14 +1,15 @@
+from .attribute import Attribute
+from .attribute import AttributeValue
 from .category import Category
-from .attribute import Attribute, AttributeValue
+from .image import ProductImage
 from .product import Product
 from .variant import ProductVariant
-from .image import ProductImage
 
 __all__ = [
-    "Category",
     "Attribute",
     "AttributeValue",
+    "Category",
     "Product",
-    "ProductVariant",
     "ProductImage",
+    "ProductVariant",
 ]

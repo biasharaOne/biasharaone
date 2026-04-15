@@ -1,10 +1,11 @@
-import sys
-from django.core.management.base import BaseCommand
-from django.db import transaction
-from django.db.models import Sum
-from apps.tenants.models.tenant import Tenant
-from apps.core.signals.media import TRACKED_STORAGE_MODELS
+import contextlib
+
 from django.apps import apps as django_apps
+from django.core.management.base import BaseCommand
+
+from apps.core.signals.media import TRACKED_STORAGE_MODELS
+from apps.tenants.models.tenant import Tenant
+
 
 class Command(BaseCommand):
     help = "Recalculates and synchronizes storage usage for all tenants based on physical file sizes."
@@ -21,7 +22,7 @@ class Command(BaseCommand):
             help="Show what changes would be made without actually updating the database.",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: C901, PLR0912
         tenant_id = options.get("tenant_id")
         dry_run = options.get("dry_run")
 
@@ -37,9 +38,9 @@ class Command(BaseCommand):
 
         for tenant in tenants:
             self.stdout.write(f"Auditing Tenant: {tenant.name} ({tenant.subdomain})")
-            
+
             total_bytes = 0
-            
+
             # Iterate over all tracked models
             for model_name, fields in TRACKED_STORAGE_MODELS.items():
                 model = self.get_model_class(model_name)
@@ -50,14 +51,16 @@ class Command(BaseCommand):
                 # Filter by tenant
                 # Note: We need to handle related fields like product__tenant for ProductImage
                 queryset = model.objects.filter(is_deleted=False)
-                
+
                 # Check how to filter this specific model by tenant
                 if hasattr(model, "tenant"):
                     queryset = queryset.filter(tenant=tenant)
                 elif model_name == "ProductImage":
                     queryset = queryset.filter(product__tenant=tenant)
                 else:
-                    self.stdout.write(self.style.WARNING(f"  - Skipping {model_name}: No direct tenant relation found."))
+                    self.stdout.write(
+                        self.style.WARNING(f"  - Skipping {model_name}: No direct tenant relation found."),
+                    )
                     continue
 
                 model_total = 0
@@ -65,11 +68,9 @@ class Command(BaseCommand):
                     for field_name in fields:
                         file_field = getattr(instance, field_name)
                         if file_field and hasattr(file_field, "size"):
-                            try:
+                            with contextlib.suppress(OSError, ValueError):
                                 model_total += file_field.size
-                            except (OSError, ValueError):
-                                pass
-                
+
                 self.stdout.write(f"  - {model_name}: {model_total} bytes")
                 total_bytes += model_total
 
@@ -80,8 +81,10 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS(f"  => OK: Usage matches ({total_bytes} bytes)"))
             else:
                 style = self.style.WARNING if not dry_run else self.style.NOTICE
-                self.stdout.write(style(f"  => DRIFT DETECTED: DB says {old_bytes}, Actual is {total_bytes} (Delta: {delta})"))
-                
+                self.stdout.write(
+                    style(f"  => DRIFT DETECTED: DB says {old_bytes}, Actual is {total_bytes} (Delta: {delta})"),
+                )
+
                 if not dry_run:
                     tenant.storage_used_bytes = total_bytes
                     tenant.save(update_fields=["storage_used_bytes"])
@@ -93,8 +96,7 @@ class Command(BaseCommand):
         """Helper to find model class across all apps."""
         for app_config in django_apps.get_app_configs():
             try:
-                model = app_config.get_model(model_name)
-                return model
+                return app_config.get_model(model_name)
             except LookupError:
                 continue
         return None

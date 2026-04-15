@@ -1,13 +1,17 @@
-import pytest
-from unittest.mock import patch
 from datetime import timedelta
+from unittest.mock import patch
+
+import pytest
 from django.utils import timezone
-from apps.notifications.tasks import send_email_notification, cleanup_old_notifications
+
+from apps.notifications.models import Notification
+from apps.notifications.tasks import cleanup_old_notifications
+from apps.notifications.tasks import send_email_notification
 from apps.notifications.tests.factories import NotificationFactory
 from apps.users.tests.factories import UserFactory
-from apps.notifications.models import Notification
 
 pytestmark = pytest.mark.django_db
+
 
 class TestNotificationTasks:
     @patch("apps.notifications.tasks.send_mail")
@@ -15,7 +19,7 @@ class TestNotificationTasks:
         user = UserFactory()
         send_email_notification(user.id, "Test Title", "Test Body")
         mock_send_mail.assert_called_once()
-        args, kwargs = mock_send_mail.call_args
+        _args, kwargs = mock_send_mail.call_args
         assert kwargs["subject"] == "Test Title"
         assert kwargs["message"] == "Test Body"
         assert user.email in kwargs["recipient_list"]

@@ -1,10 +1,13 @@
 import pytest
+from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient
-from django.urls import reverse
-from apps.users.tests.factories import UserFactory
-from apps.billing.models.subscription import SubscriptionPlan, Subscription
+
+from apps.billing.models.subscription import Subscription
+from apps.billing.models.subscription import SubscriptionPlan
 from apps.tenants.tests.factories import TenantFactory
+from apps.users.tests.factories import UserFactory
+
 
 @pytest.mark.django_db
 class TestSystemBillingAPI:
@@ -13,10 +16,12 @@ class TestSystemBillingAPI:
         self.super_user = UserFactory(is_superuser=True)
         self.regular_user = UserFactory(is_superuser=False)
         self.tenant = TenantFactory()
-        
+
         # Seed a plan
         self.plan = SubscriptionPlan.objects.create(
-            name="Test Plan", slug="test-plan", price_monthly=99.99
+            name="Test Plan",
+            slug="test-plan",
+            price_monthly=99.99,
         )
         # Update the auto-generated subscription (from signal)
         self.sub = self.tenant.subscription
@@ -51,7 +56,7 @@ class TestSystemBillingAPI:
         url = reverse("api:billing:system-subscriptions-cancel", kwargs={"version": "v1", "pk": self.sub.pk})
         response = self.client.post(url)
         if response.status_code == 500:
-            print(f"DEBUG Response: {response.data}")
+            pass
         assert response.status_code == status.HTTP_200_OK
         self.sub.refresh_from_db()
         assert self.sub.status == Subscription.Status.CANCELED
