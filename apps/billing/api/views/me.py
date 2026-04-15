@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 
 class MySubscriptionViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Subscription.objects.none()
     """
     Tenant-level view of their own subscription and usage.
     """

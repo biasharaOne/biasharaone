@@ -7,5 +7,6 @@ class TenantsConfig(AppConfig):
 
     def ready(self):
         import contextlib
+
         with contextlib.suppress(ImportError):
             import apps.tenants.signals  # noqa: F401

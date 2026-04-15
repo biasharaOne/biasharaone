@@ -8,5 +8,6 @@ class BillingConfig(AppConfig):
 
     def ready(self):
         import contextlib
+
         with contextlib.suppress(ImportError):
             import apps.billing.signals  # noqa: F401

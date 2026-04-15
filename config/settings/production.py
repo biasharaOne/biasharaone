@@ -179,7 +179,7 @@ if SENTRY_DSN:
 # -------------------------------------------------------------------------------
 
 SPECTACULAR_SETTINGS["SERVERS"] = [
-    {"url": "https://api.boutika.local", "description": "Production server"},
-]  # type: ignore[assignment]
+    {"url": "https://api.boutika.local", "description": "Production server"},  # type: ignore[list-item]
+]
 # Your stuff...
 # ------------------------------------------------------------------------------

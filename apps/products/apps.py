@@ -8,5 +8,6 @@ class ProductsConfig(AppConfig):
 
     def ready(self):
         import contextlib
+
         with contextlib.suppress(ImportError):
             import apps.products.signals  # noqa: F401

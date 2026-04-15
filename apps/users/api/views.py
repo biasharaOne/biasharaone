@@ -8,6 +8,7 @@ from rest_framework.mixins import RetrieveModelMixin
 from rest_framework.mixins import UpdateModelMixin
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.billing.api.mixins import QuotaEnforcementMixin
 from apps.core.api.mixins import CapabilityPermissionMixin
@@ -21,6 +22,7 @@ from .serializers import UserSerializer
 class TenantRegistrationAPIView(APIView):
     permission_classes = []
     authentication_classes = []
+    serializer_class = TenantRegistrationSerializer
 
     def post(self, request, *args, **kwargs):
         serializer = TenantRegistrationSerializer(data=request.data, context={"request": request})
@@ -29,9 +31,15 @@ class TenantRegistrationAPIView(APIView):
         user = result["user"]
         tenant = result["tenant"]
 
+        refresh = RefreshToken.for_user(user)
+
         return Response(
             {
                 "message": "Tenant registered successfully. Please check your email to verify your account.",
+                "tokens": {
+                    "refresh": str(refresh),
+                    "access": str(refresh.access_token),
+                },
                 "tenant": {
                     "id": tenant.id,
                     "name": tenant.name,

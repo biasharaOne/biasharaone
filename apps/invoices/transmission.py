@@ -32,7 +32,7 @@ class EmailInvoiceTransmitter(BaseTransmitter):
 
         # Attach the file from URL (simpler for this demo: fetching content)
         # In production, we might send the link instead if the file is large
-        import requests
+        import requests  # type: ignore[import-untyped]
 
         response = requests.get(invoice.file.url, timeout=10)
         content_type = (

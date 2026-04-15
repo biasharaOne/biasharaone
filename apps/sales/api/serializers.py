@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from apps.sales.models import Sale
@@ -69,7 +71,7 @@ class SaleCreateSerializer(serializers.Serializer):
     currency = serializers.CharField(max_length=3, default="USD")
 
     # Payment details
-    paid_amount = serializers.DecimalField(max_digits=12, decimal_places=2, default=0)
+    paid_amount = serializers.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0"))
     paid_amount_currency = serializers.CharField(max_length=3, required=False)  # If different from sale currency
 
     payment_method = serializers.ChoiceField(

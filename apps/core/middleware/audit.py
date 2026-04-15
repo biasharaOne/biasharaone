@@ -29,6 +29,7 @@ class AuditMiddleware(MiddlewareMixin):
         )
 
     def process_response(self, request, response):
-        # We don't necessarily need to clear it as ContextVar is task-local
-        # but it's good practice in some environments.
+        from apps.core.context import clear_audit_context
+
+        clear_audit_context()
         return response

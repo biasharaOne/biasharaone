@@ -51,8 +51,9 @@ class TestProductAPI:
 
         assert response.status_code == status.HTTP_200_OK
         # Should only see Tenant A's products
-        assert len(response.data) == 1
-        assert response.data[0]["name"] == "Tenant A Product"
+        results = response.data.get("results", response.data)
+        assert len(results) == 1
+        assert results[0]["name"] == "Tenant A Product"
 
     def test_create_product_with_variants(self, product_owner, category):
         self.client.force_authenticate(user=product_owner)
@@ -103,5 +104,6 @@ class TestProductAPI:
 
         assert response.status_code == status.HTTP_200_OK
         # Should only see Tenant A's variants
-        assert len(response.data) == 1
-        assert response.data[0]["sku"] == "SKU1"
+        results = response.data.get("results", response.data)
+        assert len(results) == 1
+        assert results[0]["sku"] == "SKU1"

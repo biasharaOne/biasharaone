@@ -15,6 +15,16 @@ def _media_storage(settings, tmpdir) -> None:
     settings.MEDIA_ROOT = tmpdir.strpath
 
 
+@pytest.fixture(autouse=True)
+def _clear_audit_context() -> None:
+    """Ensure audit context is clean before and after every test."""
+    from apps.core.context import clear_audit_context
+
+    clear_audit_context()
+    yield
+    clear_audit_context()
+
+
 @pytest.fixture
 def user(db) -> User:
     return UserFactory.create()

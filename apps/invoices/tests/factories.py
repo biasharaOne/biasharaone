@@ -1,6 +1,5 @@
 import factory
 from django.contrib.contenttypes.models import ContentType
-from factory import Faker
 from factory import SubFactory
 from factory.django import DjangoModelFactory
 
@@ -32,7 +31,6 @@ class InvoiceFactory(DjangoModelFactory):
 
     number = factory.Sequence(lambda n: f"TEST-2026-{n:05d}")
     sequence = factory.Sequence(lambda n: n)
-    file_url = Faker("url")
     file_hash = factory.Faker("sha256")
     signature = factory.Faker("sha256")
     language = "en"

@@ -25,7 +25,8 @@ class ExportService:
         )
 
         variants = ProductVariant.objects.filter(product__tenant=tenant, is_active=True).select_related(
-            "product", "product__category",
+            "product",
+            "product__category",
         )
 
         for v in variants:

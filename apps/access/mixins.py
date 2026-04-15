@@ -11,19 +11,19 @@ class CapabilityMixin:
         Main interface to check if a user can perform a specific action.
         Superusers have bypass logic.
         """
-        if self.is_superuser:
+        if self.is_superuser:  # type: ignore[attr-defined]
             return True
 
         # Role-based check
-        has_role_capability = check_capability(self.role, capability)
+        has_role_capability = check_capability(self.role, capability)  # type: ignore[attr-defined]
         if not has_role_capability:
             return False
 
         # Plan-based restriction check (Capability Mask)
-        if self.tenant:
+        if self.tenant:  # type: ignore[attr-defined]
             from apps.billing.services.quota_service import QuotaService
 
-            if not QuotaService.can_access_capability(self.tenant, capability):
+            if not QuotaService.can_access_capability(self.tenant, capability):  # type: ignore[attr-defined]
                 return False
 
         return True

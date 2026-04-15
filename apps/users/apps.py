@@ -8,5 +8,6 @@ class UsersConfig(AppConfig):
 
     def ready(self):
         import contextlib
+
         with contextlib.suppress(ImportError):
             import apps.users.signals  # noqa: F401
