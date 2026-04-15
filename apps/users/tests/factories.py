@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 from factory import Faker
+from factory import SubFactory
 from factory import post_generation
 from factory.django import DjangoModelFactory
 
+from apps.tenants.tests.factories import TenantFactory
 from apps.users.models import User
 
-
-from factory import SubFactory
-from apps.tenants.tests.factories import TenantFactory
 
 class UserFactory(DjangoModelFactory[User]):
     email = Faker("email")

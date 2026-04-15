@@ -1,4 +1,3 @@
-# ruff: noqa: E501
 import logging
 
 import sentry_sdk
@@ -111,7 +110,7 @@ INSTALLED_APPS += ["anymail"]
 # https://anymail.readthedocs.io/en/stable/installation/#anymail-settings-reference
 # https://anymail.readthedocs.io/en/stable/esps
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-ANYMAIL = {}
+ANYMAIL: dict[str, str] = {}
 
 
 # LOGGING
@@ -178,9 +177,9 @@ if SENTRY_DSN:
 
 # django-rest-framework
 # -------------------------------------------------------------------------------
-# Tools that generate code samples can use SERVERS to point to the correct domain
+
 SPECTACULAR_SETTINGS["SERVERS"] = [
     {"url": "https://api.boutika.local", "description": "Production server"},
-]
+]  # type: ignore[assignment]
 # Your stuff...
 # ------------------------------------------------------------------------------

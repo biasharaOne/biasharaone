@@ -1,0 +1,574 @@
+SLF001 Private member accessed: `_meta`
+  --> apps/billing/api/mixins.py:16:22
+   |
+15 |         # Determine what we are creating and call the appropriate quota check
+16 |         model_name = self.get_queryset().model._meta.model_name
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 |         try:
+   |
+
+B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+  --> apps/billing/api/mixins.py:38:13
+   |
+37 |         except DjangoValidationError as e:
+38 |             raise exceptions.ValidationError(e.message)
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+39 |
+40 |         super().perform_create(serializer)
+   |
+
+SIM105 Use `contextlib.suppress(ImportError)` instead of `try`-`except`-`pass`
+  --> apps/billing/apps.py:10:9
+   |
+ 9 |       def ready(self):
+10 | /         try:
+11 | |             import apps.billing.signals  # noqa: F401
+12 | |         except ImportError:
+13 | |             pass
+   | |________________^
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ImportError): ...`
+
+C901 `handle` is too complex (13 > 10)
+  --> apps/billing/management/commands/audit_storage_quotas.py:25:9
+   |
+23 |         )
+24 |
+25 |     def handle(self, *args, **options):
+   |         ^^^^^^
+26 |         tenant_id = options.get("tenant_id")
+27 |         dry_run = options.get("dry_run")
+   |
+
+PLR0912 Too many branches (14 > 12)
+  --> apps/billing/management/commands/audit_storage_quotas.py:25:9
+   |
+23 |         )
+24 |
+25 |     def handle(self, *args, **options):
+   |         ^^^^^^
+26 |         tenant_id = options.get("tenant_id")
+27 |         dry_run = options.get("dry_run")
+   |
+
+SLF001 Private member accessed: `_state`
+  --> apps/billing/signals.py:15:8
+   |
+13 |     Only checks on creation (instance.pk is None).
+14 |     """
+15 |     if instance._state.adding:
+   |        ^^^^^^^^^^^^^^^
+16 |         QuotaService.check_product_quota(instance.tenant)
+   |
+
+SLF001 Private member accessed: `_state`
+  --> apps/billing/signals.py:24:8
+   |
+22 |     Ensure the tenant is allowed to have product images.
+23 |     """
+24 |     if instance._state.adding:
+   |        ^^^^^^^^^^^^^^^
+25 |         tenant = None
+26 |         # Safely try to get tenant from related objects
+   |
+
+B018 Found useless expression. Either assign it to a variable or remove it.
+  --> apps/billing/tests/test_signals.py:10:9
+   |
+ 8 |     def test_auto_enroll_new_tenant(self, bootstrap_billing_plans):
+ 9 |         # The bootstrap fixture ensures plans exist in the DB
+10 |         bootstrap_billing_plans
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 |         # When a new tenant is created via Factory (which leads to Tenant.save())
+   |
+
+E501 Line too long (121 > 119)
+  --> apps/core/api/views.py:60:120
+   |
+58 |                 # Provide strict developer context for tracking issues
+59 |                 raise PermissionDenied(
+60 |                     "Superusers must supply explicit 'X-Tenant-ID' headers or context subdomains when creating records.",
+   |                                                                                                                        ^^
+61 |                 )
+62 |             serializer.save(tenant=tenant_id)
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> apps/core/api/views.py:95:16
+   |
+93 |                 cursor.execute("SELECT 1")
+94 |             health["checks"]["database"] = "up"
+95 |         except Exception:
+   |                ^^^^^^^^^
+96 |             health["status"] = "degraded"
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> apps/core/api/views.py:103:16
+    |
+101 |             redis_conn.ping()
+102 |             health["checks"]["redis"] = "up"
+103 |         except Exception:
+    |                ^^^^^^^^^
+104 |             health["status"] = "degraded"
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> apps/core/api/views.py:111:16
+    |
+109 |             if cache.get("health_check") == "ok":
+110 |                 health["checks"]["cache"] = "up"
+111 |         except Exception:
+    |                ^^^^^^^^^
+112 |             health["status"] = "degraded"
+    |
+
+PGH004 Use specific rule codes when using `noqa`
+  --> apps/core/apps.py:9:41
+   |
+ 8 |     def ready(self):
+ 9 |         import apps.core.signals.cache  # noqa
+   |                                         ^^^^^^
+10 |         import apps.core.signals.audit
+11 |         import apps.core.signals.media  # noqa
+   |
+
+PGH004 Use specific rule codes when using `noqa`
+  --> apps/core/apps.py:11:41
+   |
+ 9 |         import apps.core.signals.cache  # noqa
+10 |         import apps.core.signals.audit
+11 |         import apps.core.signals.media  # noqa
+   |                                         ^^^^^^
+   |
+
+S324 Probable use of insecure hash functions in `hashlib`: `md5`
+  --> apps/core/cache.py:23:22
+   |
+21 |         # Serialize and hash params to keep the key length manageable
+22 |         param_str = json.dumps(params, sort_keys=True)
+23 |         param_hash = hashlib.md5(param_str.encode()).hexdigest()
+   |                      ^^^^^^^^^^^
+24 |         return f"tenant:{tenant_id}:{resource_name}:{param_hash}"
+   |
+
+B039 Do not use mutable data structures for `ContextVar` defaults
+ --> apps/core/context.py:8:13
+  |
+6 | audit_context: contextvars.ContextVar[dict[str, Any]] = contextvars.ContextVar(
+7 |     "audit_context",
+8 |     default={},
+  |             ^^
+9 | )
+  |
+help: Replace with `None`; initialize with `.set()``
+
+C901 `custom_exception_handler` is too complex (11 > 10)
+  --> apps/core/exceptions.py:13:5
+   |
+13 | def custom_exception_handler(exc, context):
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+14 |     """
+15 |     Global exception format handler for the API platform.
+   |
+
+C901 `process_request` is too complex (11 > 10)
+  --> apps/core/middleware/tenant.py:29:9
+   |
+27 |     """
+28 |
+29 |     def process_request(self, request):
+   |         ^^^^^^^^^^^^^^^
+30 |         # Priority 1: Direct Header Bypass
+31 |         tenant_id = request.headers.get("X-Tenant-ID")
+   |
+
+PLR0912 Too many branches (13 > 12)
+  --> apps/core/middleware/tenant.py:29:9
+   |
+27 |     """
+28 |
+29 |     def process_request(self, request):
+   |         ^^^^^^^^^^^^^^^
+30 |         # Priority 1: Direct Header Bypass
+31 |         tenant_id = request.headers.get("X-Tenant-ID")
+   |
+
+DJ001 Avoid using `null=True` on string-based fields such as `TextField`
+  --> apps/core/models/audit.py:66:18
+   |
+64 |           verbose_name=_("IP Address"),
+65 |       )
+66 |       user_agent = models.TextField(
+   |  __________________^
+67 | |         null=True,
+68 | |         blank=True,
+69 | |         verbose_name=_("User Agent"),
+70 | |     )
+   | |_____^
+71 |
+72 |       class Meta:
+   |
+
+FBT002 Boolean default positional argument in function definition
+  --> apps/core/models/base.py:53:34
+   |
+51 |         abstract = True
+52 |
+53 |     def delete(self, using=None, keep_parents=False):
+   |                                  ^^^^^^^^^^^^
+54 |         """Soft delete the record."""
+55 |         self.is_deleted = True
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+FBT002 Boolean default positional argument in function definition
+  --> apps/core/models/base.py:65:39
+   |
+63 |         self.save(update_fields=["is_deleted", "deleted_at"])
+64 |
+65 |     def hard_delete(self, using=None, keep_parents=False):
+   |                                       ^^^^^^^^^^^^
+66 |         """Actually delete the record from the database."""
+67 |         super().delete(using=using, keep_parents=keep_parents)
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+SLF001 Private member accessed: `_old_snapshot`
+  --> apps/core/signals/audit.py:41:13
+   |
+40 |             old_instance = manager.get(pk=instance.pk)
+41 |             instance._old_snapshot = get_snapshot(old_instance)
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+42 |         except sender.DoesNotExist:
+43 |             instance._old_snapshot = {}
+   |
+
+SLF001 Private member accessed: `_old_snapshot`
+  --> apps/core/signals/audit.py:43:13
+   |
+41 |             instance._old_snapshot = get_snapshot(old_instance)
+42 |         except sender.DoesNotExist:
+43 |             instance._old_snapshot = {}
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+44 |     else:
+45 |         instance._old_snapshot = {}
+   |
+
+SLF001 Private member accessed: `_old_snapshot`
+  --> apps/core/signals/audit.py:45:9
+   |
+43 |             instance._old_snapshot = {}
+44 |     else:
+45 |         instance._old_snapshot = {}
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+   |
+
+SLF001 Private member accessed: `_old_snapshot`
+  --> apps/core/signals/audit.py:58:26
+   |
+56 |     # Handle SoftDeleteModel restore action
+57 |     if not created and hasattr(instance, "is_deleted"):
+58 |         old_is_deleted = instance._old_snapshot.get("is_deleted", False)
+   |                          ^^^^^^^^^^^^^^^^^^^^^^
+59 |         if old_is_deleted and not instance.is_deleted:
+60 |             action = AuditLog.Action.RESTORE
+   |
+
+SLF001 Private member accessed: `_old_snapshot`
+  --> apps/core/signals/audit.py:65:36
+   |
+63 |     if not created:
+64 |         new_snapshot = get_snapshot(instance)
+65 |         change_set = get_changeset(instance._old_snapshot, new_snapshot)
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^
+66 |
+67 |         # If it's an update but no tracked fields changed, skip logging
+   |
+
+G004 Logging statement uses f-string
+   --> apps/core/signals/audit.py:111:28
+    |
+109 |         if not tenant_id:
+110 |             # Failsafe: Log warning but don't orphan the log if it's a Tenant creation/deletion
+111 |             logger.warning(f"Auditing action {action} on {instance} without tenant context.")
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 |             return
+    |
+help: Convert to lazy `%` formatting
+
+G201 Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`
+   --> apps/core/signals/audit.py:126:16
+    |
+124 |     except Exception as e:
+125 |         # Never let audit logging crash the main transaction
+126 |         logger.error(f"Audit log failed: {e}", exc_info=True)
+    |                ^^^^^
+    |
+
+G004 Logging statement uses f-string
+   --> apps/core/signals/audit.py:126:22
+    |
+124 |     except Exception as e:
+125 |         # Never let audit logging crash the main transaction
+126 |         logger.error(f"Audit log failed: {e}", exc_info=True)
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: Convert to lazy `%` formatting
+
+C901 `storage_quota_check` is too complex (11 > 10)
+  --> apps/core/signals/media.py:28:5
+   |
+27 | @receiver(pre_save)
+28 | def storage_quota_check(sender, instance, **kwargs):
+   |     ^^^^^^^^^^^^^^^^^^^
+29 |     """
+30 |     1. Check if the upload fits within the tenant's storage quota.
+   |
+
+SLF001 Private member accessed: `_old_storage_sizes`
+  --> apps/core/signals/media.py:41:5
+   |
+39 |         return
+40 |
+41 |     instance._old_storage_sizes = {}
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |
+43 |     # Try to get existing instance from DB
+   |
+
+SLF001 Private member accessed: `_old_storage_sizes`
+  --> apps/core/signals/media.py:62:9
+   |
+60 |                     old_size = old_field.size
+61 |
+62 |         instance._old_storage_sizes[field_name] = old_size
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+63 |
+64 |         # Quota Check Logic:
+   |
+
+SLF001 Private member accessed: `_committed`
+  --> apps/core/signals/media.py:69:67
+   |
+67 |         if not getattr(instance, "is_deleted", False):
+68 |             delta = 0
+69 |             if file_field and hasattr(file_field, "file") and not file_field._committed:
+   |                                                                   ^^^^^^^^^^^^^^^^^^^^^
+70 |                 # new upload or override
+71 |                 new_size = file_field.size
+   |
+
+SLF001 Private member accessed: `_meta`
+  --> apps/core/utils.py:59:18
+   |
+57 |         tenant_id = "shared"
+58 |
+59 |     model_name = instance._meta.model_name
+   |                  ^^^^^^^^^^^^^^
+60 |     folder_name = f"{model_name}s"
+   |
+
+PTH122 `os.path.splitext()` should be replaced by `Path.suffix`, `Path.stem`, and `Path.parent`
+  --> apps/core/utils.py:63:17
+   |
+62 |     # Sanitize filename to prevent directory traversal and ensure cloud compatibility
+63 |     name, ext = os.path.splitext(filename)
+   |                 ^^^^^^^^^^^^^^^^
+64 |     sanitized_name = slugify(name)
+65 |     sanitized_filename = f"{sanitized_name}{ext.lower()}"
+   |
+
+PLR0913 Too many arguments in function definition (6 > 5)
+  --> apps/customers/services/customer_service.py:19:9
+   |
+17 |     @staticmethod
+18 |     @transaction.atomic
+19 |     def adjust_debt(customer_id, amount, record_type, user, reference="", metadata=None):
+   |         ^^^^^^^^^^^
+20 |         """
+21 |         Increments (borrow) or decrements (pay) a customer's debt.
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+PLR0913 Too many arguments in function definition (7 > 5)
+  --> apps/inventory/services/stock_service.py:19:9
+   |
+17 |     @staticmethod
+18 |     @transaction.atomic
+19 |     def update_stock(variant, warehouse, quantity_change, user, movement_type, reference="", metadata=None):
+   |         ^^^^^^^^^^^^
+20 |         """
+21 |         Increments or decrements stock for a specific variant in a warehouse.
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+PLR0913 Too many arguments in function definition (6 > 5)
+  --> apps/inventory/services/stock_service.py:81:9
+   |
+79 |     @staticmethod
+80 |     @transaction.atomic
+81 |     def transfer_stock(variant, from_warehouse, to_warehouse, quantity, user, reference=""):
+   |         ^^^^^^^^^^^^^^
+82 |         """
+83 |         Moves stock between two physical warehouses atomically.
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+N802 Function name `Workbook` should be lowercase
+  --> apps/invoices/generators.py:19:13
+   |
+17 |     # Minimal mock to allow patching in tests
+18 |     class MockXlsxWriter:
+19 |         def Workbook(self, *args, **kwargs):
+   |             ^^^^^^^^
+20 |             pass
+   |
+help: Consider adding `@typing.override` if this method overrides a method from a superclass
+
+N806 Variable `User` in function should be lowercase
+  --> apps/invoices/tests/test_services.py:55:9
+   |
+53 |         from django.contrib.auth import get_user_model
+54 |
+55 |         User = get_user_model()
+   |         ^^^^
+56 |         user = User(email="test@example.com")
+   |
+
+SIM105 Use `contextlib.suppress(ImportError)` instead of `try`-`except`-`pass`
+  --> apps/notifications/apps.py:10:9
+   |
+ 9 |       def ready(self):
+10 | /         try:
+11 | |             import apps.notifications.signals  # noqa: F401
+12 | |         except ImportError:
+13 | |             pass
+   | |________________^
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ImportError): ...`
+
+DJ001 Avoid using `null=True` on string-based fields such as `CharField`
+  --> apps/payments/models/payment.py:46:25
+   |
+44 |           blank=True,
+45 |       )
+46 |       original_currency = models.CharField(
+   |  _________________________^
+47 | |         _("Original Currency"),
+48 | |         max_length=3,
+49 | |         choices=Currency.choices,
+50 | |         null=True,
+51 | |         blank=True,
+52 | |     )
+   | |_____^
+53 |
+54 |       # Original value in normalized currency (for analytics)
+   |
+
+SIM105 Use `contextlib.suppress(ImportError)` instead of `try`-`except`-`pass`
+  --> apps/products/apps.py:10:9
+   |
+ 9 |       def ready(self):
+10 | /         try:
+11 | |             import apps.products.signals  # noqa: F401
+12 | |         except ImportError:
+13 | |             pass
+   | |________________^
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ImportError): ...`
+
+FBT003 Boolean positional value in function call
+  --> apps/reports/services/backup_service.py:31:69
+   |
+29 |         zip_buffer = io.BytesIO()
+30 |
+31 |         with zipfile.ZipFile(zip_buffer, "a", zipfile.ZIP_DEFLATED, False) as zip_file:
+   |                                                                     ^^^^^
+32 |             # 1. Product Data
+33 |             zip_file.writestr(
+   |
+
+B018 Found useless expression. Either assign it to a variable or remove it.
+  --> apps/reports/tests/test_reports_api.py:13:9
+   |
+11 |     def test_summary_api_accessible_for_free_tenant(self, bootstrap_billing_plans):
+12 |         # 1. Setup
+13 |         bootstrap_billing_plans
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+14 |         user = UserFactory(role="admin")  # Auto-enrolled in Free
+15 |         client = APIClient()
+   |
+
+B018 Found useless expression. Either assign it to a variable or remove it.
+  --> apps/reports/tests/test_reports_api.py:29:9
+   |
+27 |     def test_financials_api_forbidden_for_free_tenant(self, bootstrap_billing_plans):
+28 |         # 1. Setup
+29 |         bootstrap_billing_plans
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+30 |         user = UserFactory(role="admin")  # Auto-enrolled in Free
+31 |         client = APIClient()
+   |
+
+C901 `process_sale` is too complex (11 > 10)
+  --> apps/sales/services/sale_service.py:25:9
+   |
+23 |     @staticmethod
+24 |     @transaction.atomic
+25 |     def process_sale(
+   |         ^^^^^^^^^^^^
+26 |         tenant,
+27 |         user,
+   |
+
+PLR0913 Too many arguments in function definition (10 > 5)
+  --> apps/sales/services/sale_service.py:25:9
+   |
+23 |     @staticmethod
+24 |     @transaction.atomic
+25 |     def process_sale(
+   |         ^^^^^^^^^^^^
+26 |         tenant,
+27 |         user,
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+SIM105 Use `contextlib.suppress(ImportError)` instead of `try`-`except`-`pass`
+  --> apps/tenants/apps.py:9:9
+   |
+ 8 |       def ready(self):
+ 9 | /         try:
+10 | |             import apps.tenants.signals  # noqa: F401
+11 | |         except ImportError:
+12 | |             pass
+   | |________________^
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ImportError): ...`
+
+SIM105 Use `contextlib.suppress(ImportError)` instead of `try`-`except`-`pass`
+  --> apps/users/apps.py:10:9
+   |
+ 9 |       def ready(self):
+10 | /         try:
+11 | |             import apps.users.signals  # noqa: F401
+12 | |         except ImportError:
+13 | |             pass
+   | |________________^
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ImportError): ...`
+
+PGH003 Use specific rule codes when ignoring type issues
+   --> config/settings/production.py:183:4
+    |
+181 | SPECTACULAR_SETTINGS["SERVERS"] = [
+182 |     {"url": "https://api.boutika.local", "description": "Production server"},
+183 | ]  # type: ignore
+    |    ^^^^^^^^^^^^^^
+184 | # Your stuff...
+185 | # ------------------------------------------------------------------------------
+    |
+
+Found 52 errors.

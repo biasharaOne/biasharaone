@@ -1,25 +1,33 @@
 from django.utils.decorators import method_decorator
+from rest_framework.mixins import CreateModelMixin
+from rest_framework.mixins import DestroyModelMixin
+from rest_framework.mixins import ListModelMixin
+from rest_framework.mixins import RetrieveModelMixin
+from rest_framework.mixins import UpdateModelMixin
+
+from apps.billing.api.mixins import QuotaEnforcementMixin
+from apps.core.api.mixins import CapabilityPermissionMixin
+from apps.core.api.views import TenantScopedViewSet
 from apps.core.cache import boutika_cache_page
-from rest_framework import permissions
-from rest_framework.mixins import (
-    CreateModelMixin,
-    DestroyModelMixin,
+from apps.products.api.filters import CategoryFilter
+from apps.products.api.serializers import CategorySerializer
+from apps.products.models import Category
+
+
+class CategoryViewSet(
+    QuotaEnforcementMixin,
+    CapabilityPermissionMixin,
+    TenantScopedViewSet,
     ListModelMixin,
+    CreateModelMixin,
     RetrieveModelMixin,
     UpdateModelMixin,
-)
-from apps.core.api.views import TenantScopedViewSet
-from apps.core.api.mixins import CapabilityPermissionMixin
-from apps.access.permissions import HasCapabilityPermission
-from apps.products.models import Category
-from apps.products.api.serializers import CategorySerializer
-from apps.products.api.filters import CategoryFilter
-from apps.billing.api.mixins import QuotaEnforcementMixin
-
-class CategoryViewSet(QuotaEnforcementMixin, CapabilityPermissionMixin, TenantScopedViewSet, ListModelMixin, CreateModelMixin, RetrieveModelMixin, UpdateModelMixin, DestroyModelMixin):
+    DestroyModelMixin,
+):
     """
     ViewSet for Category model.
     """
+
     queryset = Category.objects.filter(is_active=True)
     serializer_class = CategorySerializer
     filterset_class = CategoryFilter

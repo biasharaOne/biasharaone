@@ -1,14 +1,18 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from apps.core.models.base import SoftDeleteModel
+
 from apps.core.managers.tenant import TenantManager
+from apps.core.models.base import SoftDeleteModel
+
 from .currency import Currency
+
 
 class Payment(SoftDeleteModel):
     """
     Centralized record for every money inflow in the system.
     Supports multi-currency and links to Sales or Customer Debt.
     """
+
     class PaymentStatus(models.TextChoices):
         PENDING = "PENDING", _("Pending")
         SUCCESS = "SUCCESS", _("Success")
@@ -19,53 +23,52 @@ class Payment(SoftDeleteModel):
         "tenants.Tenant",
         on_delete=models.CASCADE,
         related_name="payments",
-        verbose_name=_("Tenant")
+        verbose_name=_("Tenant"),
     )
-    
+
     # Financials
     amount = models.DecimalField(_("Amount"), max_digits=12, decimal_places=2)
     currency = models.CharField(
         _("Currency"),
         max_length=3,
         choices=Currency.choices,
-        default=Currency.USD
+        default=Currency.USD,
     )
-    
+
     # What the customer actually gave
     original_amount = models.DecimalField(
-        _("Original Amount"), 
-        max_digits=12, 
+        _("Original Amount"),
+        max_digits=12,
         decimal_places=2,
         null=True,
-        blank=True
+        blank=True,
     )
     original_currency = models.CharField(
         _("Original Currency"),
         max_length=3,
         choices=Currency.choices,
-        null=True,
-        blank=True
+        blank=True,
     )
-    
+
     # Original value in normalized currency (for analytics)
     exchange_rate = models.DecimalField(
         _("Exchange Rate Used"),
         max_digits=12,
         decimal_places=4,
-        default=1.0
+        default=1.0,
     )
-    
+
     status = models.CharField(
         _("Status"),
         max_length=20,
         choices=PaymentStatus.choices,
-        default=PaymentStatus.SUCCESS
+        default=PaymentStatus.SUCCESS,
     )
-    
+
     payment_method = models.CharField(
         _("Payment Method"),
         max_length=50,
-        help_text=_("e.g. M-PESA, Cash, Bank")
+        help_text=_("e.g. M-PESA, Cash, Bank"),
     )
 
     # Relationships (Optional depending on context)
@@ -75,7 +78,7 @@ class Payment(SoftDeleteModel):
         null=True,
         blank=True,
         related_name="transaction_payments",
-        verbose_name=_("Linked Sale")
+        verbose_name=_("Linked Sale"),
     )
     customer = models.ForeignKey(
         "customers.Customer",
@@ -83,13 +86,13 @@ class Payment(SoftDeleteModel):
         null=True,
         blank=True,
         related_name="payments",
-        verbose_name=_("Customer")
+        verbose_name=_("Customer"),
     )
     user = models.ForeignKey(
         "users.User",
         on_delete=models.SET_NULL,
         null=True,
-        verbose_name=_("Recorded By")
+        verbose_name=_("Recorded By"),
     )
 
     # Audit & Traceability

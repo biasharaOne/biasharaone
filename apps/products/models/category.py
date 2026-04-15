@@ -1,19 +1,21 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 
-from apps.core.models.base import SoftDeleteModel
 from apps.core.managers.tenant import TenantManager
+from apps.core.models.base import SoftDeleteModel
+
 
 class Category(SoftDeleteModel):
     """
     Hierarchical category system for products.
     """
+
     tenant = models.ForeignKey(
         "tenants.Tenant",
         on_delete=models.CASCADE,
         related_name="categories",
-        verbose_name=_("Tenant")
+        verbose_name=_("Tenant"),
     )
     parent = models.ForeignKey(
         "self",
@@ -21,16 +23,16 @@ class Category(SoftDeleteModel):
         null=True,
         blank=True,
         related_name="children",
-        verbose_name=_("Parent Category")
+        verbose_name=_("Parent Category"),
     )
     name = models.CharField(_("Name"), max_length=100)
     slug = models.SlugField(_("Slug"), max_length=120)
     description = models.TextField(_("Description"), blank=True)
-    
+
     # Metadata for local realities (e.g., sorting/display)
     ordering = models.PositiveIntegerField(_("Display Order"), default=0)
     is_active = models.BooleanField(_("Is Active"), default=True)
-    
+
     objects = TenantManager()
     all_objects = models.Manager()  # Failsafe for admin/debugging
 

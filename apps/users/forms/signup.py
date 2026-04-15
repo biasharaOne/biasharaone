@@ -1,6 +1,7 @@
 from allauth.account.forms import SignupForm
 from allauth.socialaccount.forms import SignupForm as SocialSignupForm
 
+
 class UserSignupForm(SignupForm):
     """
     Form that will be rendered on a user sign up section/screen.

@@ -1,15 +1,17 @@
-from django.core.cache import cache
-from django.views.decorators.cache import cache_page
-from functools import wraps
 import hashlib
 import json
+from functools import wraps
+
+from django.core.cache import cache
+from django.views.decorators.cache import cache_page
+
 
 class BoutikaCacheService:
     """
     Centralized service for managing tenant-scoped caching.
     Ensures safe key generation and easy invalidation.
     """
-    
+
     @staticmethod
     def make_tenant_key(tenant_id, resource_name, **params):
         """
@@ -18,7 +20,7 @@ class BoutikaCacheService:
         """
         # Serialize and hash params to keep the key length manageable
         param_str = json.dumps(params, sort_keys=True)
-        param_hash = hashlib.md5(param_str.encode()).hexdigest()
+        param_hash = hashlib.md5(param_str.encode()).hexdigest()  # noqa: S324
         return f"tenant:{tenant_id}:{resource_name}:{param_hash}"
 
     @staticmethod
@@ -28,7 +30,7 @@ class BoutikaCacheService:
         If resource_name is provided, only that resource is cleared.
         Uses Redis 'KEYS' or similar scan pattern.
         """
-        if hasattr(cache, 'delete_pattern'):
+        if hasattr(cache, "delete_pattern"):
             # django-redis specific method
             pattern = f"tenant:{tenant_id}:*"
             if resource_name:
@@ -39,24 +41,29 @@ class BoutikaCacheService:
             # CAUTION: This is a placeholder as we know we use django-redis in production
             pass
 
+
 def tenant_cache_key_constructor(view_instance, view_method, request, args, kwargs):
     """
     Custom key constructor for @cache_page to ensure tenant isolation.
     """
-    tenant_id = getattr(request, 'tenant_id', 'global')
+    tenant_id = getattr(request, "tenant_id", "global")
     path = request.get_full_path()
     return f"tenant:{tenant_id}:api:{path}"
+
 
 def boutika_cache_page(timeout):
     """
     Tenant-aware cache_page decorator.
     Automatically prefixes the cache key with the current tenant ID.
     """
+
     def decorator(view_func):
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
-            tenant_id = getattr(request, 'tenant_id', 'global')
+            tenant_id = getattr(request, "tenant_id", "global")
             # Use a dynamic key_prefix to isolate caches per tenant
             return cache_page(timeout, key_prefix=f"tenant:{tenant_id}")(view_func)(request, *args, **kwargs)
+
         return _wrapped_view
+
     return decorator

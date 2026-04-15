@@ -4,16 +4,18 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.models.base import SoftDeleteModel
 from apps.core.utils import tenant_directory_path
 
+
 class ProductImage(SoftDeleteModel):
     """
-    Multiple images per product. 
+    Multiple images per product.
     Can be assigned to a product blueprint or a specific variant.
     """
+
     product = models.ForeignKey(
         "products.Product",
         on_delete=models.CASCADE,
         related_name="images",
-        verbose_name=_("Product")
+        verbose_name=_("Product"),
     )
     variant = models.ForeignKey(
         "products.ProductVariant",
@@ -21,18 +23,18 @@ class ProductImage(SoftDeleteModel):
         null=True,
         blank=True,
         related_name="images",
-        verbose_name=_("Variant")
+        verbose_name=_("Variant"),
     )
-    
-    # Cloudinary-ready ImageField. 
+
+    # Cloudinary-ready ImageField.
     # DEFAULT_FILE_STORAGE in settings controls where this goes.
     image = models.ImageField(
-        _("Image"), 
+        _("Image"),
         upload_to=tenant_directory_path,
         blank=True,
-        null=True
+        null=True,
     )
-    
+
     alt_text = models.CharField(_("Alt Text"), max_length=255, blank=True)
     is_feature = models.BooleanField(_("Is Feature Image"), default=False)
     order = models.PositiveIntegerField(_("Order"), default=0)
@@ -50,6 +52,6 @@ class ProductImage(SoftDeleteModel):
         """
         Placeholder logic fallback.
         """
-        if self.image and hasattr(self.image, 'url'):
+        if self.image and hasattr(self.image, "url"):
             return self.image.url
         return "https://via.placeholder.com/600x600.png?text=No+Image+Available"

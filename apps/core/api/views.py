@@ -1,17 +1,25 @@
-from rest_framework import viewsets, status
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework.permissions import AllowAny
+from typing import TYPE_CHECKING
+
+from django.core.cache import cache
 from django.db import connection
 from django_redis import get_redis_connection
-from django.core.cache import cache
+from rest_framework import status
+from rest_framework import viewsets
 from rest_framework.exceptions import PermissionDenied
-from django.core.exceptions import ImproperlyConfigured
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+if TYPE_CHECKING:
+    from apps.users.models.user import User as BoutikaUser
+
+
 class TenantScopedViewSet(viewsets.GenericViewSet):
     """
     Strictly filters database queries preventing Tenant cross-contamination.
     Inherit this standard instead of DRF's GenericViewSet.
     """
+
     tenant_id_field = "tenant"
 
     def get_queryset(self):
@@ -19,7 +27,7 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
         Intercepts all Model/Database data extraction routines.
         """
         queryset = super().get_queryset()
-        
+
         # If user is not authenticated reliably, return nothing.
         if getattr(self.request.user, "is_anonymous", True):
             return queryset.none()
@@ -32,11 +40,11 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
                 return queryset.filter(**{self.tenant_id_field: tenant_id})
             # Failsafe: Never return raw untargeted data blocks accidentally!
             return queryset.none()
-            
+
         # STANDARD Context Matrix: Zero-Trust hardcoded lock to the User's embedded tenant config.
         if hasattr(self.request.user, "tenant_id") and self.request.user.tenant_id:
             return queryset.filter(**{self.tenant_id_field: self.request.user.tenant_id})
-            
+
         # Failsafe Catch-all
         return queryset.none()
 
@@ -48,27 +56,36 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
             tenant_id = getattr(self.request, "tenant_id", None)
             if not tenant_id:
                 # Provide strict developer context for tracking issues
-                raise PermissionDenied("Superusers must supply explicit 'X-Tenant-ID' headers or context subdomains when creating records.")
+                raise PermissionDenied(
+                    "Superusers must supply explicit 'X-Tenant-ID' headers or context "
+                    "subdomains when creating records.",
+                )
             serializer.save(tenant=tenant_id)
         else:
             # We use 'tenant' as the keyword which DRF/Django resolves correctly to the FK
-            serializer.save(tenant=self.request.user.tenant)
+            from typing import cast
+
+            user = cast("BoutikaUser", self.request.user)
+            serializer.save(tenant=user.tenant)
+
 
 class HealthCheckView(APIView):
     """
     Lightweight health check for production monitoring (UptimeRobot, K8s Liveness, etc.)
     """
+
     permission_classes = [AllowAny]
     authentication_classes = []
 
     def get(self, request, *args, **kwargs):
-        health = {
+        from typing import Any
+        health: dict[str, Any] = {
             "status": "healthy",
             "checks": {
                 "database": "down",
                 "redis": "down",
-                "cache": "down"
-            }
+                "cache": "down",
+            },
         }
 
         # 1. Check Database
@@ -76,7 +93,7 @@ class HealthCheckView(APIView):
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1")
             health["checks"]["database"] = "up"
-        except Exception:
+        except Exception:  # noqa: BLE001
             health["status"] = "degraded"
 
         # 2. Check Redis (directly)
@@ -84,7 +101,7 @@ class HealthCheckView(APIView):
             redis_conn = get_redis_connection("default")
             redis_conn.ping()
             health["checks"]["redis"] = "up"
-        except Exception:
+        except Exception:  # noqa: BLE001
             health["status"] = "degraded"
 
         # 3. Check Cache (Django Layer)
@@ -92,7 +109,7 @@ class HealthCheckView(APIView):
             cache.set("health_check", "ok", 10)
             if cache.get("health_check") == "ok":
                 health["checks"]["cache"] = "up"
-        except Exception:
+        except Exception:  # noqa: BLE001
             health["status"] = "degraded"
 
         if health["status"] == "healthy":

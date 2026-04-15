@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models.subscription import SubscriptionPlan, Subscription
+
+from .models.subscription import Subscription
+from .models.subscription import SubscriptionPlan
+
 
 @admin.register(SubscriptionPlan)
 class SubscriptionPlanAdmin(admin.ModelAdmin):
@@ -7,6 +10,7 @@ class SubscriptionPlanAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     search_fields = ("name", "slug")
     list_filter = ("allow_images",)
+
 
 @admin.register(Subscription)
 class SubscriptionAdmin(admin.ModelAdmin):

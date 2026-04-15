@@ -1,11 +1,14 @@
 import factory
 import factory.fuzzy
-from factory import SubFactory, Faker
+from factory import SubFactory
 from factory.django import DjangoModelFactory
-from apps.sales.models import Sale, SaleItem
-from apps.tenants.tests.factories import TenantFactory
-from apps.products.tests.factories import ProductVariantFactory
+
 from apps.inventory.tests.factories import WarehouseFactory
+from apps.products.tests.factories import ProductVariantFactory
+from apps.sales.models import Sale
+from apps.sales.models import SaleItem
+from apps.tenants.tests.factories import TenantFactory
+
 
 class SaleFactory(DjangoModelFactory):
     class Meta:
@@ -16,6 +19,7 @@ class SaleFactory(DjangoModelFactory):
     paid_amount = factory.fuzzy.FuzzyDecimal(0, 10000, precision=2)
     debt_amount = factory.LazyAttribute(lambda o: o.total_amount - o.paid_amount)
     status = "COMPLETED"
+
 
 class SaleItemFactory(DjangoModelFactory):
     class Meta:

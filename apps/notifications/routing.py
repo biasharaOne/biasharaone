@@ -1,4 +1,5 @@
 from django.urls import re_path
+
 from apps.notifications.consumers import NotificationConsumer
 
 websocket_urlpatterns = [

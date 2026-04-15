@@ -1,6 +1,13 @@
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
-from .models import Category, Attribute, AttributeValue, Product, ProductVariant, ProductImage
+
+from .models import Attribute
+from .models import AttributeValue
+from .models import Category
+from .models import Product
+from .models import ProductImage
+from .models import ProductVariant
+
 
 @admin.register(Attribute)
 class AttributeAdmin(admin.ModelAdmin):
@@ -9,6 +16,7 @@ class AttributeAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     readonly_fields = ("id", "created_at", "updated_at")
 
+
 @admin.register(AttributeValue)
 class AttributeValueAdmin(admin.ModelAdmin):
     list_display = ("attribute", "value")
@@ -16,12 +24,14 @@ class AttributeValueAdmin(admin.ModelAdmin):
     search_fields = ("value",)
     readonly_fields = ("id", "created_at", "updated_at")
 
+
 class CategoryInline(admin.TabularInline):
     model = Category
     extra = 1
     fk_name = "parent"
     fields = ("name", "slug", "is_active", "ordering")
     prepopulated_fields = {"slug": ("name",)}
+
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -32,14 +42,17 @@ class CategoryAdmin(admin.ModelAdmin):
     readonly_fields = ("id", "created_at", "updated_at")
     inlines = [CategoryInline]
 
+
 class ProductVariantInline(admin.TabularInline):
     model = ProductVariant
     extra = 1
     fields = ("sku", "price", "price_currency", "stock_quantity", "is_active")
 
+
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 1
+
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
@@ -49,19 +62,29 @@ class ProductAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("id", "created_at", "updated_at")
     inlines = [ProductImageInline, ProductVariantInline]
-    
+
     fieldsets = (
-        (_("General Information"), {
-            "fields": ("tenant", "category", "name", "slug", "brand", "description")
-        }),
-        (_("Status"), {
-            "fields": ("is_active",)
-        }),
-        (_("Audit"), {
-            "classes": ("collapse",),
-            "fields": ("id", "created_at", "updated_at")
-        }),
+        (
+            _("General Information"),
+            {
+                "fields": ("tenant", "category", "name", "slug", "brand", "description"),
+            },
+        ),
+        (
+            _("Status"),
+            {
+                "fields": ("is_active",),
+            },
+        ),
+        (
+            _("Audit"),
+            {
+                "classes": ("collapse",),
+                "fields": ("id", "created_at", "updated_at"),
+            },
+        ),
     )
+
 
 @admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):
@@ -70,28 +93,47 @@ class ProductVariantAdmin(admin.ModelAdmin):
     search_fields = ("sku", "barcode", "product__name")
     autocomplete_fields = ["product"]
     readonly_fields = ("id", "created_at", "updated_at")
-    
+
     fieldsets = (
-        (_("Identity"), {
-            "fields": ("product", "sku", "barcode")
-        }),
-        (_("Pricing"), {
-            "fields": (("price", "price_currency"), ("compare_at_price", "cost_price", "cost_price_currency"))
-        }),
-        (_("Inventory"), {
-            "fields": (("stock_quantity", "low_stock_threshold"), "unit_of_measure", "weight")
-        }),
-        (_("Attributes"), {
-            "fields": ("attributes",)
-        }),
-        (_("Configuration"), {
-            "fields": ("is_active",)
-        }),
-        (_("Audit"), {
-            "classes": ("collapse",),
-            "fields": ("id", "created_at", "updated_at")
-        }),
+        (
+            _("Identity"),
+            {
+                "fields": ("product", "sku", "barcode"),
+            },
+        ),
+        (
+            _("Pricing"),
+            {
+                "fields": (("price", "price_currency"), ("compare_at_price", "cost_price", "cost_price_currency")),
+            },
+        ),
+        (
+            _("Inventory"),
+            {
+                "fields": (("stock_quantity", "low_stock_threshold"), "unit_of_measure", "weight"),
+            },
+        ),
+        (
+            _("Attributes"),
+            {
+                "fields": ("attributes",),
+            },
+        ),
+        (
+            _("Configuration"),
+            {
+                "fields": ("is_active",),
+            },
+        ),
+        (
+            _("Audit"),
+            {
+                "classes": ("collapse",),
+                "fields": ("id", "created_at", "updated_at"),
+            },
+        ),
     )
+
 
 @admin.register(ProductImage)
 class ProductImageAdmin(admin.ModelAdmin):

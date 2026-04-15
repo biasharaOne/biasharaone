@@ -1,13 +1,22 @@
 from rest_framework import serializers
-from apps.notifications.models import Notification, NotificationPreference, Device
+
+from apps.notifications.models import Device
+from apps.notifications.models import Notification
+from apps.notifications.models import NotificationPreference
 
 
 class NotificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification
         fields = [
-            "id", "type", "channel", "title", "body", 
-            "metadata", "read_at", "created_at"
+            "id",
+            "type",
+            "channel",
+            "title",
+            "body",
+            "metadata",
+            "read_at",
+            "created_at",
         ]
         read_only_fields = ["id", "type", "channel", "title", "body", "metadata", "created_at"]
 

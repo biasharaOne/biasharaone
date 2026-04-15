@@ -1,8 +1,11 @@
 import factory
-from factory import SubFactory, Faker
+from factory import Faker
+from factory import SubFactory
 from factory.django import DjangoModelFactory
+
 from apps.inventory.models.warehouse import Warehouse
 from apps.tenants.tests.factories import TenantFactory
+
 
 class WarehouseFactory(DjangoModelFactory):
     class Meta:

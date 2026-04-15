@@ -1,4 +1,3 @@
-# ruff: noqa: ERA001, E501
 """Base settings to build other settings files upon."""
 
 import ssl
@@ -29,6 +28,7 @@ TIME_ZONE = "Africa/Kigali"
 LANGUAGE_CODE = "en-us"
 # https://docs.djangoproject.com/en/dev/ref/settings/#languages
 from django.utils.translation import gettext_lazy as _
+
 LANGUAGES = [
     ("en", _("English")),
     ("fr", _("French")),
@@ -385,6 +385,7 @@ REST_FRAMEWORK = {
 }
 
 from datetime import timedelta
+
 # django-rest-framework-simplejwt
 # -------------------------------------------------------------------------------
 SIMPLE_JWT = {

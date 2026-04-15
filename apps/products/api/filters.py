@@ -1,5 +1,9 @@
 from django_filters import rest_framework as filters
-from apps.products.models import Product, Category, ProductVariant
+
+from apps.products.models import Category
+from apps.products.models import Product
+from apps.products.models import ProductVariant
+
 
 class CategoryFilter(filters.FilterSet):
     class Meta:
@@ -9,6 +13,7 @@ class CategoryFilter(filters.FilterSet):
             "is_active": ["exact"],
             "parent": ["exact"],
         }
+
 
 class ProductFilter(filters.FilterSet):
     min_price = filters.NumberFilter(field_name="variants__price", lookup_expr="gte")
@@ -23,6 +28,7 @@ class ProductFilter(filters.FilterSet):
             "is_active": ["exact"],
             "category": ["exact"],
         }
+
 
 class VariantFilter(filters.FilterSet):
     class Meta:

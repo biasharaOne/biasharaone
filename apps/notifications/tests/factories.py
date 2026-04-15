@@ -1,8 +1,12 @@
 import factory
 from factory.django import DjangoModelFactory
-from apps.notifications.models import Notification, NotificationPreference, Device
-from apps.users.tests.factories import UserFactory
+
+from apps.notifications.models import Device
+from apps.notifications.models import Notification
+from apps.notifications.models import NotificationPreference
 from apps.tenants.tests.factories import TenantFactory
+from apps.users.tests.factories import UserFactory
+
 
 class NotificationFactory(DjangoModelFactory):
     tenant = factory.SubFactory(TenantFactory)

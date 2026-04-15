@@ -1,8 +1,12 @@
-from django.db import transaction
-from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
-from apps.customers.models import Customer, DebtRecord
 from decimal import Decimal
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils.translation import gettext_lazy as _
+
+from apps.customers.models import Customer
+from apps.customers.models import DebtRecord
+
 
 class CustomerService:
     """
@@ -12,7 +16,7 @@ class CustomerService:
 
     @staticmethod
     @transaction.atomic
-    def adjust_debt(customer_id, amount, record_type, user, reference="", metadata=None):
+    def adjust_debt(customer_id, amount, record_type, user, reference="", metadata=None):  # noqa: PLR0913
         """
         Increments (borrow) or decrements (pay) a customer's debt.
         Uses select_for_update to handle high-concurrency balance updates.
@@ -30,9 +34,9 @@ class CustomerService:
         # 3. Optional: Validation against credit limit (only for borrowing)
         if change > 0 and customer.credit_limit > 0:
             if new_debt > customer.credit_limit:
-                 # We could raise an error or just log it. 
-                 # For now, we allow it but it's good to have the logic place.
-                 pass
+                # We could raise an error or just log it.
+                # For now, we allow it but it's good to have the logic place.
+                pass
 
         # 4. Update snapshot
         customer.total_debt = new_debt
@@ -46,7 +50,7 @@ class CustomerService:
             type=record_type,
             user=user,
             reference=reference,
-            metadata=metadata
+            metadata=metadata,
         )
 
         return customer, record
@@ -62,9 +66,9 @@ class CustomerService:
 
         return CustomerService.adjust_debt(
             customer_id=customer_id,
-            amount=-amount, # Reduction in debt
+            amount=-amount,  # Reduction in debt
             record_type=DebtRecord.RecordType.PAYMENT,
             user=user,
             reference=reference,
-            metadata={"payment_method": method}
+            metadata={"payment_method": method},
         )

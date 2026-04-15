@@ -130,15 +130,26 @@ lint.select = [
   "W",
   "YTT",
 ]
+line-length = 119
+
 lint.ignore = [
   "RUF012", # Mutable class attributes should be annotated with `typing.ClassVar`
   "S101",   # Use of assert detected https://docs.astral.sh/ruff/rules/assert/
   "SIM102", # sometimes it's better to nest
-  # of types for comparison.
-  # Deactivated because it can make the code slow:
-  # https://github.com/astral-sh/ruff/issues/7871
+  "PLC0415", # allow non-top-level imports for circular dependency mitigation
+  "E402",    # allow module level imports not at top (needed for some django setups)
+  "PLR2004", # allow magic values in comparisons (often okay in tests/small projects)
+  "EM101",   # allow exception string literals (pedantic to assign every message to a var)
+  "TRY003",  # allow specifying messages in exceptions directly
 ]
 lint.isort.force-single-line = true
+
+[tool.ruff.lint.per-file-ignores]
+"scratch/*.py" = ["T201", "INP001"] # Allow prints and missing init in scratch
+"tests/*.py" = ["S101", "D", "ANN"] # Root tests folder
+"apps/*/tests/*.py" = ["PLR2004", "S101", "S105", "S106", "D", "ANN", "ARG"] # App-specific tests
+"config/settings/*.py" = ["E402"] # Allow settings imports logic
+"conftest.py" = ["PLC0415"] # Allow fixtures to import locally
 
 [tool.pyproject-fmt]
 keep_full_version = true

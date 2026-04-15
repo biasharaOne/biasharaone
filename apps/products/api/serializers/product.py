@@ -1,20 +1,27 @@
 from rest_framework import serializers
-from apps.products.models import Product, ProductVariant, ProductImage, AttributeValue
+
+from apps.products.models import Product
+from apps.products.models import ProductImage
+from apps.products.models import ProductVariant
+
 
 class ProductImageSerializer(serializers.ModelSerializer):
     """
     Serializer for product images with placeholder URL support.
     """
+
     url = serializers.ReadOnlyField(source="image_url")
 
     class Meta:
         model = ProductImage
         fields = ["id", "image", "url", "alt_text", "is_feature", "order"]
 
+
 class ProductVariantSerializer(serializers.ModelSerializer):
     """
     Detailed variant serializer including attribute values and specific pricing.
     """
+
     attributes_display = serializers.StringRelatedField(source="attributes", many=True, read_only=True)
     images = ProductImageSerializer(many=True, read_only=True)
 
@@ -37,11 +44,13 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "is_active",
         ]
 
+
 class ProductSerializer(serializers.ModelSerializer):
     """
-    The main product blueprint serializer. 
+    The main product blueprint serializer.
     Nests variants and categories for a complete representation.
     """
+
     variants = ProductVariantSerializer(many=True, read_only=True)
     images = ProductImageSerializer(many=True, read_only=True)
     category_name = serializers.ReadOnlyField(source="category.name")

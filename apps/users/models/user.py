@@ -5,9 +5,9 @@ from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
+from apps.access.mixins import CapabilityMixin
 from apps.core.models.base import SoftDeleteModel
 from apps.users.managers.user import UserManager
-from apps.access.mixins import CapabilityMixin
 
 from .choices import UserRole
 
@@ -22,26 +22,23 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     name = models.CharField(_("Name of User"), blank=True, max_length=255)
     first_name = None  # type: ignore[assignment]
     last_name = None  # type: ignore[assignment]
-    email = models.EmailField(
-        _("email address"),
-        db_index=True,
-        unique=True)
+    email = models.EmailField(_("email address"), db_index=True, unique=True)
     username = None  # type: ignore[assignment]
-    
+
     tenant = models.ForeignKey(
         "tenants.Tenant",
         related_name="users",
         on_delete=models.PROTECT,
         null=True,
         blank=True,
-        verbose_name=_("Tenant")
+        verbose_name=_("Tenant"),
     )
     role = models.CharField(
         _("Role"),
         max_length=50,
         choices=UserRole.choices,
         default=UserRole.STAFF,
-        help_text=_("The user's role within the tenant organization.")
+        help_text=_("The user's role within the tenant organization."),
     )
     phone_number = models.CharField(
         _("Phone Number"),
@@ -51,7 +48,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     is_verified = models.BooleanField(
         _("Is Verified"),
         default=False,
-        help_text=_("Designates whether this user has verified their account.")
+        help_text=_("Designates whether this user has verified their account."),
     )
 
     USERNAME_FIELD = "email"
@@ -94,7 +91,10 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     def clean(self):
         super().clean()
         from django.core.exceptions import ValidationError
+
         if not self.is_superuser and not self.tenant:
-            raise ValidationError({
-                "tenant": _("A tenant is required for non-superusers.")
-            })
+            raise ValidationError(
+                {
+                    "tenant": _("A tenant is required for non-superusers."),
+                },
+            )

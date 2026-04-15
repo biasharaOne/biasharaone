@@ -6,6 +6,6 @@ class CoreConfig(AppConfig):
     verbose_name = "Core Infrastructure"
 
     def ready(self):
-        import apps.core.signals.cache  # noqa
-        import apps.core.signals.audit  # noqa
-        import apps.core.signals.media  # noqa
+        import apps.core.signals.audit
+        import apps.core.signals.cache
+        import apps.core.signals.media  # noqa: F401

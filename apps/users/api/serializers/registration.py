@@ -1,15 +1,16 @@
-from django.db import transaction
 from django.contrib.auth.password_validation import validate_password
+from django.db import transaction
 from rest_framework import serializers
 
 from apps.tenants.models.tenant import Tenant
 from apps.users.models import User
 
+
 class TenantRegistrationSerializer(serializers.Serializer):
     # Tenant fields
     company_name = serializers.CharField(max_length=255)
     subdomain = serializers.CharField(max_length=63)
-    
+
     # User fields
     name = serializers.CharField(max_length=255)
     email = serializers.EmailField()
@@ -20,7 +21,7 @@ class TenantRegistrationSerializer(serializers.Serializer):
         if Tenant.objects.filter(subdomain=value).exists():
             raise serializers.ValidationError("This subdomain is already taken.")
         return value
-    
+
     def validate_email(self, value):
         if User.objects.filter(email=value).exists():
             raise serializers.ValidationError("A user with this email already exists.")
@@ -32,31 +33,31 @@ class TenantRegistrationSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         from allauth.account.models import EmailAddress
-        
+
         with transaction.atomic():
             tenant = Tenant.objects.create(
-                name=validated_data['company_name'],
-                subdomain=validated_data['subdomain'],
+                name=validated_data["company_name"],
+                subdomain=validated_data["subdomain"],
             )
-            
+
             user = User.objects.create_user(
-                email=validated_data['email'],
-                password=validated_data['password'],
-                name=validated_data['name'],
-                role=validated_data['role'],
+                email=validated_data["email"],
+                password=validated_data["password"],
+                name=validated_data["name"],
+                role=validated_data["role"],
                 tenant=tenant,
-                is_active=False  # Required for mandatory verification
+                is_active=False,  # Required for mandatory verification
             )
-            
+
             # Create EmailAddress and send confirmation
             EmailAddress.objects.create(
                 user=user,
                 email=user.email,
                 primary=True,
-                verified=False
-            ).send_confirmation(self.context.get('request'))
-            
+                verified=False,
+            ).send_confirmation(self.context.get("request"))
+
         return {
             "tenant": tenant,
-            "user": user
+            "user": user,
         }

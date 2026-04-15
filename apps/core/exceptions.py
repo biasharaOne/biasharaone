@@ -9,7 +9,8 @@ from rest_framework.views import exception_handler
 
 logger = logging.getLogger(__name__)
 
-def custom_exception_handler(exc, context):
+
+def custom_exception_handler(exc, context):  # noqa: C901
     """
     Global exception format handler for the API platform.
     Converts all Django/DRF errors into a strict JSON contract.
@@ -19,7 +20,7 @@ def custom_exception_handler(exc, context):
 
     # Convert implicit Django ValidationErrors into DRF ValidationErrors
     if isinstance(exc, DjangoValidationError):
-        if hasattr(exc, 'message_dict'):
+        if hasattr(exc, "message_dict"):
             exc = DRFValidationError(detail=exc.message_dict)
         else:
             exc = DRFValidationError(detail={"non_field_errors": exc.messages})
@@ -29,9 +30,9 @@ def custom_exception_handler(exc, context):
     if response is not None:
         custom_data = {
             "success": False,
-            "code": getattr(exc, 'default_code', 'error'),
+            "code": getattr(exc, "default_code", "error"),
             "message": "An error occurred.",
-            "details": {}
+            "details": {},
         }
 
         # Structure standardized messages based on exact HTTP status codes
@@ -53,7 +54,7 @@ def custom_exception_handler(exc, context):
             custom_data["message"] = "The requested resource was not found."
 
         # If it's a generic exception that specifies a detail string, bubble it up.
-        if hasattr(exc, 'detail') and isinstance(exc.detail, str):
+        if hasattr(exc, "detail") and isinstance(exc.detail, str):
             custom_data["message"] = exc.detail
 
         response.data = custom_data
@@ -63,16 +64,16 @@ def custom_exception_handler(exc, context):
         logger.exception("Unhandled Exception Caught by Global API Handler")
         message = "A critical server error occurred."
         details = "Internal Server Error"
-        
+
         # Only leak stack traces into the API payload in non-production environments
         if settings.DEBUG:
             details = str(exc)
-            
+
         data = {
             "success": False,
             "code": "server_error",
             "message": message,
-            "details": {"system": details}
+            "details": {"system": details},
         }
         return Response(data, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 

@@ -1,8 +1,10 @@
 import factory
-from factory import SubFactory, Faker
+from factory import SubFactory
 from factory.django import DjangoModelFactory
+
 from apps.payments.models.payment import Payment
 from apps.tenants.tests.factories import TenantFactory
+
 
 class PaymentFactory(DjangoModelFactory):
     class Meta:

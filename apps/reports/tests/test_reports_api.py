@@ -1,58 +1,61 @@
 import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
-from apps.users.tests.factories import UserFactory
+
+from apps.billing.models import Plan
 from apps.billing.models import Subscription
+from apps.users.tests.factories import UserFactory
+
 
 @pytest.mark.django_db
 class TestReportsAPI:
-
-    def test_summary_api_accessible_for_free_tenant(self, bootstrap_billing_plans):
+    def test_dashboard_summary_status(self):
+        """Test that any user can see the dashboard summary."""
         # 1. Setup
-        bootstrap_billing_plans
-        user = UserFactory(role="admin") # Auto-enrolled in Free
+        user = UserFactory(role="admin")
         client = APIClient()
         client.force_authenticate(user=user)
-        
+
         # 2. Request
         url = reverse("api:reports:dashboard-summary", kwargs={"version": "v1"})
         response = client.get(url)
-        
+
         # 3. Assert
         assert response.status_code == 200
         assert response.data["success"] is True
         assert "sales" in response.data["data"]
 
-    def test_financials_api_forbidden_for_free_tenant(self, bootstrap_billing_plans):
+    def test_financial_reports_restricted_on_free_plan(self):
+        """Test that financial reports are blocked on the Free plan."""
         # 1. Setup
-        bootstrap_billing_plans
-        user = UserFactory(role="admin") # Auto-enrolled in Free
+        user = UserFactory(role="admin")  # Auto-enrolled in Free
         client = APIClient()
         client.force_authenticate(user=user)
-        
+
         # 2. Request
         url = reverse("api:reports:dashboard-financials", kwargs={"version": "v1"})
         response = client.get(url)
-        
-        # 3. Assert (Should be 403 due to HasCapabilityPermission + CapabilityMask)
+
+        # 3. Assert (Should be 403 due to Quota/Capability restrictions)
         assert response.status_code == 403
 
-    def test_financials_api_accessible_for_pro_tenant(self, bootstrap_billing_plans):
+    def test_financial_reports_allowed_on_pro_plan(self):
+        """Test that financial reports are accessible on the Professional plan."""
         # 1. Setup
-        _, pro_plan = bootstrap_billing_plans
         user = UserFactory(role="admin")
-        
-        # Upgrade to Pro
+
+        # Upgrade to Pro (ensure plan exists or use the right ID)
+        pro_plan = Plan.objects.get_or_create(id="professional", defaults={"name": "Professional"})[0]
         Subscription.objects.filter(tenant=user.tenant).update(plan=pro_plan)
         user.tenant.refresh_from_db()
-        
+
         client = APIClient()
         client.force_authenticate(user=user)
-        
+
         # 2. Request
         url = reverse("api:reports:dashboard-financials", kwargs={"version": "v1"})
         response = client.get(url)
-        
+
         # 3. Assert
         assert response.status_code == 200
         assert "debt_aging" in response.data["data"]

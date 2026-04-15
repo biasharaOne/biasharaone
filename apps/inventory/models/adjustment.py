@@ -1,12 +1,15 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from apps.core.models.base import SoftDeleteModel
+
 from apps.core.managers.tenant import TenantManager
+from apps.core.models.base import SoftDeleteModel
+
 
 class InventoryAdjustment(SoftDeleteModel):
     """
     Formal request/record of a stock correction (Damage, Loss, etc.).
     """
+
     class AdjustmentReason(models.TextChoices):
         DAMAGE = "DAMAGE", _("Damaged Goods")
         LOSS = "LOSS", _("Lost / Stolen")
@@ -23,47 +26,47 @@ class InventoryAdjustment(SoftDeleteModel):
         "tenants.Tenant",
         on_delete=models.CASCADE,
         related_name="inventory_adjustments",
-        verbose_name=_("Tenant")
+        verbose_name=_("Tenant"),
     )
     warehouse = models.ForeignKey(
         "inventory.Warehouse",
         on_delete=models.CASCADE,
         related_name="adjustments",
-        verbose_name=_("Warehouse")
+        verbose_name=_("Warehouse"),
     )
     user = models.ForeignKey(
         "users.User",
         on_delete=models.SET_NULL,
         null=True,
-        verbose_name=_("Requested By")
+        verbose_name=_("Requested By"),
     )
-    
+
     reason = models.CharField(
-        _("Reason"), 
-        max_length=20, 
-        choices=AdjustmentReason.choices
+        _("Reason"),
+        max_length=20,
+        choices=AdjustmentReason.choices,
     )
     status = models.CharField(
-        _("Status"), 
-        max_length=20, 
-        choices=Status.choices, 
-        default=Status.PENDING
+        _("Status"),
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
     )
     notes = models.TextField(_("Notes"), blank=True)
-    
-    # These fields store the aggregate request, 
+
+    # These fields store the aggregate request,
     # specific line items could be added if you want multi-item adjustments.
     # For now, we keep it simple: one adjustment per record for better audit.
     variant = models.ForeignKey(
         "products.ProductVariant",
         on_delete=models.CASCADE,
-        related_name="adjustments"
+        related_name="adjustments",
     )
     quantity_change = models.DecimalField(
-        _("Quantity Change"), 
-        max_digits=12, 
+        _("Quantity Change"),
+        max_digits=12,
         decimal_places=3,
-        help_text=_("Negative for loss, positive for correction find")
+        help_text=_("Negative for loss, positive for correction find"),
     )
 
     objects = TenantManager()

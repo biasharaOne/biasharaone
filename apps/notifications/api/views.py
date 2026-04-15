@@ -1,23 +1,35 @@
-from rest_framework import viewsets, permissions, status
+from typing import TYPE_CHECKING
+
+from django.utils import timezone
+from rest_framework import permissions
+from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from apps.notifications.models import Notification, NotificationPreference, Device
-from apps.notifications.api.serializers import (
-    NotificationSerializer, 
-    NotificationPreferenceSerializer, 
-    DeviceSerializer
-)
+
+from apps.notifications.api.serializers import DeviceSerializer
+from apps.notifications.api.serializers import NotificationPreferenceSerializer
+from apps.notifications.api.serializers import NotificationSerializer
+from apps.notifications.models import Device
+from apps.notifications.models import Notification
+from apps.notifications.models import NotificationPreference
+
+if TYPE_CHECKING:
+    from apps.users.models.user import User as BoutikaUser
 
 
 class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
     """
     ViewSet for viewing and managing user notifications.
     """
+
     serializer_class = NotificationSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Notification.objects.filter(user=self.request.user)
+        from typing import cast
+
+        user = cast("BoutikaUser", self.request.user)
+        return Notification.objects.filter(user=user)
 
     @action(detail=True, methods=["patch"], url_path="read")
     def mark_as_read(self, request, pk=None, **kwargs):
@@ -35,25 +47,39 @@ class NotificationPreferenceViewSet(viewsets.ModelViewSet):
     """
     ViewSet for managing notification preferences.
     """
+
     serializer_class = NotificationPreferenceSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return NotificationPreference.objects.filter(user=self.request.user)
+        from typing import cast
+
+        user = cast("BoutikaUser", self.request.user)
+        return NotificationPreference.objects.filter(user=user)
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        from typing import cast
+
+        user = cast("BoutikaUser", self.request.user)
+        serializer.save(user=user)
 
 
 class DeviceViewSet(viewsets.ModelViewSet):
     """
     ViewSet for registering and managing devices for Push Notifications.
     """
+
     serializer_class = DeviceSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Device.objects.filter(user=self.request.user)
+        from typing import cast
+
+        user = cast("BoutikaUser", self.request.user)
+        return Device.objects.filter(user=user)
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        from typing import cast
+
+        user = cast("BoutikaUser", self.request.user)
+        serializer.save(user=user)

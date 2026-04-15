@@ -44,6 +44,7 @@ class UserAdmin(auth_admin.UserAdmin):
 
     def get_queryset(self, request):
         return self.model.objects.with_deleted()
+
     add_fieldsets = (
         (
             None,

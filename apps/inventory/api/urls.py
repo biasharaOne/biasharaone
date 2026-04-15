@@ -1,6 +1,11 @@
-from django.urls import path, include
+from django.urls import include
+from django.urls import path
 from rest_framework.routers import DefaultRouter
-from .views import WarehouseViewSet, StockViewSet, StockMovementViewSet, StockActionViewSet
+
+from .views import StockActionViewSet
+from .views import StockMovementViewSet
+from .views import StockViewSet
+from .views import WarehouseViewSet
 
 router = DefaultRouter()
 router.register("warehouses", WarehouseViewSet, basename="warehouse")

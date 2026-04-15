@@ -1,14 +1,17 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
+from apps.core.managers.tenant import TenantManager
 from apps.core.models.base import SoftDeleteModel
 from apps.payments.models import Currency
-from apps.core.managers.tenant import TenantManager
+
 
 class Sale(SoftDeleteModel):
     """
     Header record for a sell transaction.
     Orchestrates money (Payment vs Debt) and acts as the parent for SaleItems.
     """
+
     class SaleStatus(models.TextChoices):
         COMPLETED = "COMPLETED", _("Completed")
         CANCELLED = "CANCELLED", _("Cancelled")
@@ -28,7 +31,7 @@ class Sale(SoftDeleteModel):
         "tenants.Tenant",
         on_delete=models.CASCADE,
         related_name="sales",
-        verbose_name=_("Tenant")
+        verbose_name=_("Tenant"),
     )
     customer = models.ForeignKey(
         "customers.Customer",
@@ -36,45 +39,45 @@ class Sale(SoftDeleteModel):
         null=True,
         blank=True,
         related_name="purchases",
-        verbose_name=_("Customer")
+        verbose_name=_("Customer"),
     )
     user = models.ForeignKey(
         "users.User",
         on_delete=models.SET_NULL,
         null=True,
-        verbose_name=_("Cashier")
+        verbose_name=_("Cashier"),
     )
 
     # Financials
     total_amount = models.DecimalField(_("Total Amount"), max_digits=12, decimal_places=2)
     paid_amount = models.DecimalField(_("Paid Amount"), max_digits=12, decimal_places=2, default=0)
     debt_amount = models.DecimalField(_("Debt Amount"), max_digits=12, decimal_places=2, default=0)
-    
+
     currency = models.CharField(
         _("Sale Currency"),
         max_length=3,
         choices=Currency.choices,
-        default=Currency.USD
+        default=Currency.USD,
     )
     effective_exchange_rate = models.DecimalField(
         _("Exchange Rate at Sale"),
         max_digits=12,
         decimal_places=4,
         default=1.0,
-        help_text=_("The rate used to convert this sale to the tenant's base currency")
+        help_text=_("The rate used to convert this sale to the tenant's base currency"),
     )
 
     payment_method = models.CharField(
-        _("Payment Method"), 
-        max_length=20, 
+        _("Payment Method"),
+        max_length=20,
         choices=PaymentMethod.choices,
-        default=PaymentMethod.CASH
+        default=PaymentMethod.CASH,
     )
     status = models.CharField(
-        _("Status"), 
-        max_length=20, 
-        choices=SaleStatus.choices, 
-        default=SaleStatus.COMPLETED
+        _("Status"),
+        max_length=20,
+        choices=SaleStatus.choices,
+        default=SaleStatus.COMPLETED,
     )
 
     # Audit & Context

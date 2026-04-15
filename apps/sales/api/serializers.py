@@ -1,7 +1,8 @@
 from rest_framework import serializers
-from apps.sales.models import Sale, SaleItem
-from apps.products.models import ProductVariant
-from apps.inventory.models import Warehouse
+
+from apps.sales.models import Sale
+from apps.sales.models import SaleItem
+
 
 class SaleItemSerializer(serializers.ModelSerializer):
     variant_name = serializers.ReadOnlyField(source="variant.product.name")
@@ -11,10 +12,17 @@ class SaleItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = SaleItem
         fields = [
-            "id", "variant", "variant_name", "sku", 
-            "warehouse", "warehouse_name", "quantity", 
-            "unit_price", "subtotal"
+            "id",
+            "variant",
+            "variant_name",
+            "sku",
+            "warehouse",
+            "warehouse_name",
+            "quantity",
+            "unit_price",
+            "subtotal",
         ]
+
 
 class SaleSerializer(serializers.ModelSerializer):
     items = SaleItemSerializer(many=True, read_only=True)
@@ -24,14 +32,27 @@ class SaleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Sale
         fields = [
-            "id", "customer", "customer_name", "user", "cashier_name",
-            "total_amount", "paid_amount", "debt_amount", 
-            "currency", "effective_exchange_rate",
-            "payment_method", "status", "reference", 
-            "metadata", "created_at", "items"
+            "id",
+            "customer",
+            "customer_name",
+            "user",
+            "cashier_name",
+            "total_amount",
+            "paid_amount",
+            "debt_amount",
+            "currency",
+            "effective_exchange_rate",
+            "payment_method",
+            "status",
+            "reference",
+            "metadata",
+            "created_at",
+            "items",
         ]
 
+
 # --- Checkout Input Serializers ---
+
 
 class SaleItemInputSerializer(serializers.Serializer):
     variant_id = serializers.UUIDField()
@@ -39,20 +60,21 @@ class SaleItemInputSerializer(serializers.Serializer):
     quantity = serializers.DecimalField(max_digits=12, decimal_places=2)
     unit_price = serializers.DecimalField(max_digits=12, decimal_places=2)
 
+
 class SaleCreateSerializer(serializers.Serializer):
     customer_id = serializers.UUIDField(required=False, allow_null=True)
     items = SaleItemInputSerializer(many=True)
-    
+
     # Sale pricing currency
     currency = serializers.CharField(max_length=3, default="USD")
-    
+
     # Payment details
     paid_amount = serializers.DecimalField(max_digits=12, decimal_places=2, default=0)
-    paid_amount_currency = serializers.CharField(max_length=3, required=False) # If different from sale currency
-    
+    paid_amount_currency = serializers.CharField(max_length=3, required=False)  # If different from sale currency
+
     payment_method = serializers.ChoiceField(
-        choices=Sale.PaymentMethod.choices, 
-        default=Sale.PaymentMethod.CASH
+        choices=Sale.PaymentMethod.choices,
+        default=Sale.PaymentMethod.CASH,
     )
     reference = serializers.CharField(required=False, allow_blank=True)
     metadata = serializers.JSONField(required=False, default=dict)

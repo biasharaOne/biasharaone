@@ -1,10 +1,13 @@
 from rest_framework import serializers
+
 from apps.products.models import Category
+
 
 class CategorySerializer(serializers.ModelSerializer):
     """
     Serializer for hierarchical categories.
     """
+
     children = serializers.SerializerMethodField()
 
     class Meta:

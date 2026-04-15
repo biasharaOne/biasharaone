@@ -6,7 +6,6 @@ class TenantsConfig(AppConfig):
     verbose_name = "Tenants"
 
     def ready(self):
-        try:
+        import contextlib
+        with contextlib.suppress(ImportError):
             import apps.tenants.signals  # noqa: F401
-        except ImportError:
-            pass
