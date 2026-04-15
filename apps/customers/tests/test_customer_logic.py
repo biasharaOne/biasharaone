@@ -69,7 +69,10 @@ class TestCustomerLogic:
         """Verify that record_payment correctly reduces debt."""
         user = UserFactory()
         customer = Customer.objects.create(
-            tenant=user.tenant, name="Payer", phone="456", total_debt=Decimal("1000.00"),
+            tenant=user.tenant,
+            name="Payer",
+            phone="456",
+            total_debt=Decimal("1000.00"),
         )
 
         # 2. Pay 400
@@ -94,7 +97,10 @@ class TestCustomerLogic:
         """Explicitly verify partial vs total payment flows."""
         user = UserFactory()
         customer = Customer.objects.create(
-            tenant=user.tenant, name="PartialPayer", phone="789", total_debt=Decimal("100.00"),
+            tenant=user.tenant,
+            name="PartialPayer",
+            phone="789",
+            total_debt=Decimal("100.00"),
         )
 
         # Partial

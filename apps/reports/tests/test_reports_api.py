@@ -2,8 +2,8 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from apps.billing.models import SubscriptionPlan
 from apps.billing.models import Subscription
+from apps.billing.models import SubscriptionPlan
 from apps.users.tests.factories import UserFactory
 
 

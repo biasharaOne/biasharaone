@@ -36,7 +36,7 @@ class TestSystemBillingAPI:
         response = self.client.get(url)
         assert response.status_code == status.HTTP_200_OK
         # Handle pagination
-        results = response.data["results"] if "results" in response.data else response.data
+        results = response.data.get("results", response.data)
         assert len(results) >= 1
 
     def test_list_plans_forbidden_for_regular_user(self):
@@ -51,7 +51,7 @@ class TestSystemBillingAPI:
         response = self.client.get(url)
         assert response.status_code == status.HTTP_200_OK
         # Check if the global overview shows the tenant's subscription
-        results = response.data["results"] if "results" in response.data else response.data
+        results = response.data.get("results", response.data)
         found = any(s["tenant"]["id"] == str(self.tenant.id) for s in results)
         assert found is True
 

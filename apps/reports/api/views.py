@@ -11,17 +11,18 @@ from apps.reports.services.backup_service import TenantBackupService
 from apps.reports.services.dashboard_service import DashboardService
 from apps.reports.services.export_service import ExportService
 from apps.reports.services.platform_service import PlatformDashboardService
+
 from .serializers import DashboardResponseSerializer
 
 
 class ExportSerializer(serializers.Serializer):
     """Placeholder for export endpoints."""
 
-    pass
-
 
 class DashboardViewSet(viewsets.ViewSet):
-    queryset = DashboardResponseSerializer.Meta.model.objects.none() if hasattr(DashboardResponseSerializer, "Meta") else None
+    queryset = (
+        DashboardResponseSerializer.Meta.model.objects.none() if hasattr(DashboardResponseSerializer, "Meta") else None
+    )
     """
     Endpoints for retrieving aggregated business intelligence data.
     """
@@ -185,7 +186,9 @@ class ExportViewSet(viewsets.ViewSet):
 
 
 class PlatformDashboardViewSet(viewsets.ViewSet):
-    queryset = DashboardResponseSerializer.Meta.model.objects.none() if hasattr(DashboardResponseSerializer, "Meta") else None
+    queryset = (
+        DashboardResponseSerializer.Meta.model.objects.none() if hasattr(DashboardResponseSerializer, "Meta") else None
+    )
     """
     Administration-only endpoints for platform-wide metrics.
     """

@@ -46,7 +46,7 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
         ct = get_object_or_404(ContentType, id=serializer.validated_data["source_content_type_id"])
         model_class = ct.model_class()
         if not model_class:
-             return Response({"error": "Invalid content type"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "Invalid content type"}, status=status.HTTP_400_BAD_REQUEST)
 
         obj = get_object_or_404(model_class, id=serializer.validated_data["source_object_id"])
 

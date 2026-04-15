@@ -8,5 +8,6 @@ class NotificationsConfig(AppConfig):
 
     def ready(self):
         import contextlib
+
         with contextlib.suppress(ImportError):
             import apps.notifications.signals  # noqa: F401

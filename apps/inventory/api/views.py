@@ -76,7 +76,9 @@ class StockActionViewSet(TenantScopedViewSet):
 
         variant = get_object_or_404(ProductVariant, id=serializer.validated_data["variant_id"])
         warehouse = get_object_or_404(
-            Warehouse, id=serializer.validated_data["warehouse_id"], tenant=request.user.tenant,
+            Warehouse,
+            id=serializer.validated_data["warehouse_id"],
+            tenant=request.user.tenant,
         )
 
         stock, _movement = InventoryService.update_stock(
@@ -101,10 +103,14 @@ class StockActionViewSet(TenantScopedViewSet):
 
         variant = get_object_or_404(ProductVariant, id=serializer.validated_data["variant_id"])
         from_wh = get_object_or_404(
-            Warehouse, id=serializer.validated_data["from_warehouse_id"], tenant=request.user.tenant,
+            Warehouse,
+            id=serializer.validated_data["from_warehouse_id"],
+            tenant=request.user.tenant,
         )
         to_wh = get_object_or_404(
-            Warehouse, id=serializer.validated_data["to_warehouse_id"], tenant=request.user.tenant,
+            Warehouse,
+            id=serializer.validated_data["to_warehouse_id"],
+            tenant=request.user.tenant,
         )
 
         InventoryService.transfer_stock(

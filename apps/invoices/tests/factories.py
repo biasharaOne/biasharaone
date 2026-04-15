@@ -1,6 +1,5 @@
 import factory
 from django.contrib.contenttypes.models import ContentType
-from factory import Faker
 from factory import SubFactory
 from factory.django import DjangoModelFactory
 

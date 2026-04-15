@@ -82,6 +82,7 @@ class HealthCheckView(APIView):
 
     def get(self, request, *args, **kwargs):
         from typing import Any
+
         health: dict[str, Any] = {
             "status": "healthy",
             "checks": {

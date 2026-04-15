@@ -51,7 +51,7 @@ class TestProductAPI:
 
         assert response.status_code == status.HTTP_200_OK
         # Should only see Tenant A's products
-        results = response.data["results"] if "results" in response.data else response.data
+        results = response.data.get("results", response.data)
         assert len(results) == 1
         assert results[0]["name"] == "Tenant A Product"
 
@@ -104,6 +104,6 @@ class TestProductAPI:
 
         assert response.status_code == status.HTTP_200_OK
         # Should only see Tenant A's variants
-        results = response.data["results"] if "results" in response.data else response.data
+        results = response.data.get("results", response.data)
         assert len(results) == 1
         assert results[0]["sku"] == "SKU1"

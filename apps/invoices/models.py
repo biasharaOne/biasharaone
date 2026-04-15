@@ -29,7 +29,6 @@ class Invoice(BaseModel):
     source_object_id = models.UUIDField()
     source_object = GenericForeignKey("source_content_type", "source_object_id")
 
-
     number = models.CharField(_("Invoice Number"), max_length=100, unique=True)
     sequence = models.PositiveIntegerField(_("Sequence Number"))
 
