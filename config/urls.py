@@ -8,8 +8,10 @@ from django.views.generic import TemplateView
 from drf_spectacular.views import SpectacularAPIView
 from drf_spectacular.views import SpectacularSwaggerView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from apps.core.api.views import HealthCheckView
 
 urlpatterns = [
+    path("api/health/", HealthCheckView.as_view(), name="health"),
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
     path(
         "about/",
