@@ -105,9 +105,9 @@ self = <UserForm bound=True, valid=True, fields=(email;password1;password2;usabl
 
     def _post_clean(self):
         opts = self._meta
-    
+
         exclude = self._get_validation_exclusions()
-    
+
         # Foreign Keys being used to represent inline relationships
         # are excluded from basic field value validation. This is for two
         # reasons: firstly, the value may not be supplied (#12507; the
@@ -118,21 +118,21 @@ self = <UserForm bound=True, valid=True, fields=(email;password1;password2;usabl
         for name, field in self.fields.items():
             if isinstance(field, InlineForeignKeyField):
                 exclude.add(name)
-    
+
         try:
             self.instance = construct_instance(
                 self, self.instance, opts.fields, opts.exclude
             )
         except ValidationError as e:
             self._update_errors(e)
-    
+
         try:
 >           self.instance.full_clean(
                 exclude=exclude, validate_unique=False, validate_constraints=False
             )
 
-.venv/lib/python3.12/site-packages/django/forms/models.py:503: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/django/forms/models.py:503:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 self = <User: new-admin@example.com (staff)>
 exclude = {'created_at', 'date_joined', 'deleted_at', 'id', 'is_active', 'is_deleted', ...}
@@ -149,19 +149,19 @@ validate_unique = False, validate_constraints = False
             exclude = set()
         else:
             exclude = set(exclude)
-    
+
         try:
             self.clean_fields(exclude=exclude)
         except ValidationError as e:
             errors = e.update_error_dict(errors)
-    
+
         # Form.clean() is run even if other validation fails, so do the
         # same with Model.clean() for consistency.
         try:
             self.clean()
         except ValidationError as e:
             errors = e.update_error_dict(errors)
-    
+
         # Run unique checks, but only for fields that passed validation.
         if validate_unique:
             for name in errors:
@@ -171,7 +171,7 @@ validate_unique = False, validate_constraints = False
                 self.validate_unique(exclude=exclude)
             except ValidationError as e:
                 errors = e.update_error_dict(errors)
-    
+
         # Run constraints checks, but only for fields that passed validation.
         if validate_constraints:
             for name in errors:
@@ -181,7 +181,7 @@ validate_unique = False, validate_constraints = False
                 self.validate_constraints(exclude=exclude)
             except ValidationError as e:
                 errors = e.update_error_dict(errors)
-    
+
         if errors:
 >           raise ValidationError(errors)
 E           django.core.exceptions.ValidationError: {'tenant': ['A tenant is required for non-superusers.']}
@@ -195,8 +195,8 @@ admin_client = <django.test.client.Client object at 0x71954a168140>
 
 >   ???
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/test_admin.py:30: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/test_admin.py:30:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 .venv/lib/python3.12/site-packages/django/test/client.py:1153: in post
     response = super().post(
 .venv/lib/python3.12/site-packages/django/test/client.py:499: in post
@@ -281,7 +281,7 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     self._update_errors(e)
 .venv/lib/python3.12/site-packages/django/forms/models.py:477: in _update_errors
     self.add_error(None, errors)
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 self = <UserForm bound=True, valid=True, fields=(email;password1;password2;usable_password)>
 field = 'tenant'
@@ -290,17 +290,17 @@ error = {'tenant': [ValidationError(['A tenant is required for non-superusers.']
     def add_error(self, field, error):
         """
         Update the content of `self._errors`.
-    
+
         The `field` argument is the name of the field to which the errors
         should be added. If it's None, treat the errors as NON_FIELD_ERRORS.
-    
+
         The `error` argument can be a single error, a list of errors, or a
         dictionary that maps field names to lists of errors. An "error" can be
         either a simple string or an instance of ValidationError with its
         message attribute set and a "list or dictionary" can be an actual
         `list` or `dict` or an instance of ValidationError with its
         `error_list` or `error_dict` attribute set.
-    
+
         If `error` is a dictionary, the `field` argument *must* be None and
         errors will be added to the fields that correspond to the keys of the
         dictionary.
@@ -309,7 +309,7 @@ error = {'tenant': [ValidationError(['A tenant is required for non-superusers.']
             # Normalize to ValidationError and let its constructor
             # do the hard work of making sense of the input.
             error = ValidationError(error)
-    
+
         if hasattr(error, "error_dict"):
             if field is not None:
                 raise TypeError(
@@ -320,7 +320,7 @@ error = {'tenant': [ValidationError(['A tenant is required for non-superusers.']
                 error = error.error_dict
         else:
             error = {field or NON_FIELD_ERRORS: error.error_list}
-    
+
         for field, error_list in error.items():
             if field not in self.errors:
                 if field != NON_FIELD_ERRORS and field not in self.fields:
@@ -513,10 +513,10 @@ __________________________ test_soft_delete_mechanics __________________________
         """Mathematically prove deleting users correctly engages the `SoftDeleteModel` parent flag."""
         user = UserFactory()
         user.delete()
-    
+
         assert user.is_deleted is True
         assert user.deleted_at is not None
-    
+
         # Prove they vanish from objects but wait, soft delete models override manager
         # We test querying logic natively!
         assert User.objects.filter(pk=user.pk).exists() is False
@@ -529,12 +529,12 @@ ________________________________ test_user_list ________________________________
 
 >   ???
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_urls.py:20: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_urls.py:20:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 .venv/lib/python3.12/site-packages/django/urls/base.py:98: in reverse
     resolved_url = resolver._reverse_with_prefix(view, prefix, *args, **kwargs)
                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 self = <URLResolver <URLResolver list> (None:None) '^/'>
 lookup_view = 'user-list', _prefix = '/', args = (), kwargs = {}
@@ -543,12 +543,12 @@ possibilities = []
     def _reverse_with_prefix(self, lookup_view, _prefix, *args, **kwargs):
         if args and kwargs:
             raise ValueError("Don't mix *args and **kwargs in call to reverse()!")
-    
+
         if not self._populated:
             self._populate()
-    
+
         possibilities = self.reverse_dict.getlist(lookup_view)
-    
+
         for possibility, pattern, defaults, converters in possibilities:
             for result, params in possibility:
                 if args:
@@ -607,7 +607,7 @@ possibilities = []
             lookup_view_s = "%s.%s" % (m, n)
         else:
             lookup_view_s = lookup_view
-    
+
         patterns = [pattern for (_, pattern, _, _) in possibilities]
         if patterns:
             if args:
@@ -635,12 +635,12 @@ _________________________________ test_user_me _________________________________
 
 >   ???
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_urls.py:25: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_urls.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 .venv/lib/python3.12/site-packages/django/urls/base.py:98: in reverse
     resolved_url = resolver._reverse_with_prefix(view, prefix, *args, **kwargs)
                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 self = <URLResolver <URLResolver list> (None:None) '^/'>
 lookup_view = 'user-me', _prefix = '/', args = (), kwargs = {}
@@ -649,12 +649,12 @@ possibilities = []
     def _reverse_with_prefix(self, lookup_view, _prefix, *args, **kwargs):
         if args and kwargs:
             raise ValueError("Don't mix *args and **kwargs in call to reverse()!")
-    
+
         if not self._populated:
             self._populate()
-    
+
         possibilities = self.reverse_dict.getlist(lookup_view)
-    
+
         for possibility, pattern, defaults, converters in possibilities:
             for result, params in possibility:
                 if args:
@@ -713,7 +713,7 @@ possibilities = []
             lookup_view_s = "%s.%s" % (m, n)
         else:
             lookup_view_s = lookup_view
-    
+
         patterns = [pattern for (_, pattern, _, _) in possibilities]
         if patterns:
             if args:
@@ -759,4 +759,3 @@ ERROR apps/users/tests/api/test_views.py::TestUserViewSet::test_get_queryset
 ERROR apps/users/tests/api/test_views.py::TestUserViewSet::test_me
 ERROR apps/users/tests/test_forms.py::TestUserAdminCreationForm::test_username_validation_error_msg
 ============= 7 failed, 49 passed, 13 warnings, 4 errors in 3.76s ==============
-

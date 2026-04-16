@@ -16,10 +16,10 @@ class AuditMiddleware(MiddlewareMixin):
             user = request.user
 
         # Get IP address
-        x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
+        x_forwarded_for = request.headers.get("x-forwarded-for")
         ip_address = x_forwarded_for.split(",")[0].strip() if x_forwarded_for else request.META.get("REMOTE_ADDR")
 
-        user_agent = request.META.get("HTTP_USER_AGENT", "")[:500]
+        user_agent = request.headers.get("user-agent", "")[:500]
 
         # Set the context
         set_audit_context(
