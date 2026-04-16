@@ -39,18 +39,23 @@ logs *args:
 manage +args:
     @docker compose -f {{compose_file}} run --rm django python ./manage.py {{args}}
 
-# lint: Run pre-commit hooks on all files.
-lint:
-    @uv run pre-commit run --all-files
+# lint: Run pre-commit hooks.
+lint *args:
+    @uv run pre-commit run {{if args == "" { "--all-files" } else { args }}}
+
+# test: Run tests using pytest.
+test *args:
+    @docker compose -f {{compose_file}} run --rm django pytest {{args}}
 
 # typecheck: Run mypy type checking.
-typecheck:
-    @docker compose -f {{compose_file}} run --rm django uv run mypy .
+typecheck *args:
+    @docker compose -f {{compose_file}} run --rm django uv run mypy {{if args == "" { "." } else { args }}}
+
+# type-check: Alias for typecheck.
+alias type-check := typecheck
 
 # ci: Run all CI checks locally (lint, typecheck, tests).
-ci: lint typecheck
-    @echo "Running tests..."
-    @docker compose -f {{compose_file}} run --rm django pytest
+ci: lint typecheck test
 
 # test-cache: Verify tenant-aware cache invalidation logic.
 test-cache:
