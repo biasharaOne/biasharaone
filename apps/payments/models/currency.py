@@ -24,13 +24,13 @@ class ExchangeRateLog(SoftDeleteModel):
     from_currency = models.CharField(
         _("From Currency"),
         max_length=3,
-        choices=Currency.choices,
+        choices=Currency,
         default=Currency.USD,
     )
     to_currency = models.CharField(
         _("To Currency"),
         max_length=3,
-        choices=Currency.choices,
+        choices=Currency,
         default=Currency.CDF,
     )
     rate = models.DecimalField(

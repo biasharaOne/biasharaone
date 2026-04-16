@@ -1,5 +1,5 @@
 [project]
-name = "boutika_api"
+name = "boutika-api"
 version = "0.1.0"
 description = "Multi-tenant SaaS backend for Boutika platform"
 readme = "README.md"
@@ -11,16 +11,22 @@ requires-python = ">=3.12,<3.14"
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
 ]
 dependencies = [
   "argon2-cffi==25.1.0",
   "celery==5.6.3",
+  "channels==4.1.0",
+  "channels-redis==4.2.0",
+  "cloudinary==1.42.2",
   "crispy-bootstrap5==2026.3",
+  "cryptography==44.0.2",
+  "daphne==4.1.2",
+  "dj-rest-auth>=7.2.0",
   "django==6.0.4",
   "django-allauth[mfa]==65.15.1",
   "django-anymail==14.0",
   "django-celery-beat==2.9.0",
-  "cloudinary==1.42.2",
   "django-cloudinary-storage==0.3.0",
   "django-cors-headers==4.9.0",
   "django-crispy-forms==2.6",
@@ -39,14 +45,9 @@ dependencies = [
   "python-slugify==8.0.4",
   "redis==7.4.0",
   "sentry-sdk==2.57.0",
-  "whitenoise==6.12.0",
   "weasyprint==64.1",
-  "XlsxWriter==3.2.2",
-  "cryptography==44.0.2",
-  "daphne==4.1.2",
-  "channels==4.1.0",
-  "channels-redis==4.2.0",
-  "dj-rest-auth>=7.2.0",
+  "whitenoise==6.12.0",
+  "xlsxwriter==3.2.2",
 ]
 
 [dependency-groups]
@@ -74,12 +75,12 @@ dev = [
 ]
 
 [tool.ruff]
+line-length = 119
 # Exclude a variety of commonly ignored directories.
 extend-exclude = [
   "*/migrations/*.py",
   "staticfiles/*",
 ]
-
 lint.select = [
   "A",
   "ASYNC",
@@ -130,49 +131,35 @@ lint.select = [
   "W",
   "YTT",
 ]
-line-length = 119
-
 lint.ignore = [
-  "RUF012", # Mutable class attributes should be annotated with `typing.ClassVar`
-  "S101",   # Use of assert detected https://docs.astral.sh/ruff/rules/assert/
-  "SIM102", # sometimes it's better to nest
-  "PLC0415", # allow non-top-level imports for circular dependency mitigation
   "E402",    # allow module level imports not at top (needed for some django setups)
-  "PLR2004", # allow magic values in comparisons (often okay in tests/small projects)
   "EM101",   # allow exception string literals (pedantic to assign every message to a var)
+  "PLC0415", # allow non-top-level imports for circular dependency mitigation
+  "PLR2004", # allow magic values in comparisons (often okay in tests/small projects)
+  "RUF012",  # Mutable class attributes should be annotated with `typing.ClassVar`
+  "S101",    # Use of assert detected https://docs.astral.sh/ruff/rules/assert/
+  "SIM102",  # sometimes it's better to nest
   "TRY003",  # allow specifying messages in exceptions directly
 ]
+lint.per-file-ignores."apps/*/tests/*.py" = [
+  "ANN",
+  "ARG",
+  "D",
+  "PLR2004",
+  "S101",
+  "S105",
+  "S106"
+]  # App-specific tests
+lint.per-file-ignores."config/settings/*.py" = [ "E402" ]  # Allow settings imports logic
+lint.per-file-ignores."conftest.py" = [ "PLC0415" ]  # Allow fixtures to import locally
+lint.per-file-ignores."scratch/*.py" = [ "INP001", "T201" ]  # Allow prints and missing init in scratch
+lint.per-file-ignores."tests/*.py" = [ "ANN", "D", "S101" ]  # Root tests folder
 lint.isort.force-single-line = true
-
-[tool.ruff.lint.per-file-ignores]
-"scratch/*.py" = ["T201", "INP001"] # Allow prints and missing init in scratch
-"tests/*.py" = ["S101", "D", "ANN"] # Root tests folder
-"apps/*/tests/*.py" = ["PLR2004", "S101", "S105", "S106", "D", "ANN", "ARG"] # App-specific tests
-"config/settings/*.py" = ["E402"] # Allow settings imports logic
-"conftest.py" = ["PLC0415"] # Allow fixtures to import locally
 
 [tool.pyproject-fmt]
 keep_full_version = true
 
-# ==== pytest ====
-
-[tool.pytest.ini_options]
-minversion = "6.0"
-addopts = "--ds=config.settings.test --reuse-db --import-mode=importlib"
-python_files = [
-  "tests.py",
-  "test_*.py",
-]
-
-# ==== Coverage ====
-
-[tool.coverage.run]
-include = [ "boutika_api/**" ]
-omit = [ "*/migrations/*", "*/tests/*" ]
-plugins = [ "django_coverage_plugin" ]
-
 # ==== mypy ====
-
 [tool.mypy]
 python_version = "3.12"
 check_untyped_defs = true
@@ -184,35 +171,44 @@ plugins = [
   "mypy_django_plugin.main",
   "mypy_drf_plugin.main",
 ]
-
-[[tool.mypy.overrides]]
-module = [
-  "*.migrations.*",
-  "*.tests.*",
-  "apps.*.tests.*",
-  "conftest",
+overrides = [
+  { module = [
+    "*.migrations.*",
+    "*.tests.*",
+    "apps.*.tests.*",
+    "conftest",
+  ], ignore_errors = true }
 ]
-ignore_errors = true
 
 [tool.django-stubs]
 django_settings_module = "config.settings.test"
 
-# ==== djLint ====
+[tool.pytest]
+# ==== pytest ====
+ini_options.minversion = "6.0"
+ini_options.addopts = "--ds=config.settings.test --reuse-db --import-mode=importlib"
+ini_options.python_files = [
+  "tests.py",
+  "test_*.py",
+]
 
+[tool.coverage]
+# ==== Coverage ====
+run.include = [ "boutika_api/**" ]
+run.omit = [ "*/migrations/*", "*/tests/*" ]
+run.plugins = [ "django_coverage_plugin" ]
+
+# ==== djLint ====
 [tool.djlint]
 blank_line_after_tag = "load,extends"
 close_void_tags = true
 format_css = true
 format_js = true
 # TODO: remove T002 when fixed https://github.com/djlint/djLint/issues/687
-ignore = "H006,H030,H031,T002"
+ignore = "H006,H021,H030,H031,T002"
 include = "H017,H035"
 indent = 2
 max_line_length = 119
 profile = "django"
-
-[tool.djlint.css]
-indent_size = 2
-
-[tool.djlint.js]
-indent_size = 2
+css.indent_size = 2
+js.indent_size = 2
