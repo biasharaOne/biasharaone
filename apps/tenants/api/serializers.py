@@ -23,5 +23,5 @@ class TenantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Tenant
-        fields = ["id", "name", "subdomain", "is_active", "business_profile"]
+        fields = ["id", "name", "subdomain", "is_active", "base_currency", "current_exchange_rate", "business_profile"]
         read_only_fields = ["id", "subdomain"]
