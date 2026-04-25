@@ -17,6 +17,11 @@ class TenantRegistrationSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
     role = serializers.CharField(max_length=50)
 
+    def validate_role(self, value):
+        if value.lower() != "owner":
+            raise serializers.ValidationError("Only 'owner' role is allowed for new tenant registrations.")
+        return value.lower()
+
     def validate_subdomain(self, value):
         if Tenant.objects.filter(subdomain=value).exists():
             raise serializers.ValidationError("This subdomain is already taken.")
