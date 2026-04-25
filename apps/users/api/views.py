@@ -31,15 +31,9 @@ class TenantRegistrationAPIView(APIView):
         user = result["user"]
         tenant = result["tenant"]
 
-        refresh = RefreshToken.for_user(user)
-
         return Response(
             {
                 "message": "Tenant registered successfully. Please check your email to verify your account.",
-                "tokens": {
-                    "refresh": str(refresh),
-                    "access": str(refresh.access_token),
-                },
                 "tenant": {
                     "id": tenant.id,
                     "name": tenant.name,
@@ -50,6 +44,8 @@ class TenantRegistrationAPIView(APIView):
                     "name": user.name,
                     "email": user.email,
                     "role": user.role,
+                    "is_onboarded": user.is_onboarded,
+                    "is_superuser": user.is_superuser,
                 },
             },
             status=status.HTTP_201_CREATED,
