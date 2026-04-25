@@ -1,0 +1,25 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  {{ block.super }}
+  {% if hard_delete_url %}
+    <li>
+      <a href="{{ hard_delete_url }}"
+         class="button"
+         style="background: #ba2121; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: bold;"
+         onclick="return confirm('⚠️ This will PERMANENTLY delete this user from the database. This action is irreversible. Are you absolutely sure?')">
+        ⚠️ {% trans "Hard Delete" %}
+      </a>
+    </li>
+  {% endif %}
+  {% if is_deleted and restore_url %}
+    <li>
+      <a href="{{ restore_url }}"
+         class="button"
+         style="background: #28a745; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: bold;">
+        ♻️ {% trans "Restore User" %}
+      </a>
+    </li>
+  {% endif %}
+{% endblock %}
