@@ -4,6 +4,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.managers.soft_delete import SoftDeleteManager
+
 
 class BaseModel(models.Model):
     """
@@ -46,6 +48,12 @@ class SoftDeleteModel(BaseModel):
         default=False,
         verbose_name=_("Is deleted"),
     )
+
+    # All models extending SoftDeleteModel get the SoftDeleteManager,
+    # which filters out deleted records by default and provides
+    # with_deleted(), only_deleted() methods.
+    objects = SoftDeleteManager()
+    all_objects = models.Manager()  # Unfiltered fallback
 
     class Meta:
         abstract = True
