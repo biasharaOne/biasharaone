@@ -3,6 +3,8 @@ from typing import TYPE_CHECKING
 from django.core.cache import cache
 from django.db import connection
 from django_redis import get_redis_connection
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.exceptions import PermissionDenied
@@ -11,6 +13,18 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.api.serializers import HealthCheckSerializer
+
+
+@ensure_csrf_cookie
+def csrf_token_view(request, *args, **kwargs):
+    """
+    Sets the CSRF cookie for the client.
+    Frontend calls this before login to obtain a valid CSRF token.
+    """
+    from django.http import JsonResponse
+    from django.middleware.csrf import get_token
+
+    return JsonResponse({"detail": "CSRF cookie set", "csrfToken": get_token(request)})
 
 if TYPE_CHECKING:
     from apps.users.models.user import User as BoutikaUser
