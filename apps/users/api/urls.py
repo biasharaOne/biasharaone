@@ -14,6 +14,11 @@ router.register("", UserViewSet, basename="user")
 
 app_name = "users"
 
+from django.http import JsonResponse
+
+def dummy_view(request, *args, **kwargs):
+    return JsonResponse({"detail": "This is a placeholder endpoint required for internal URL reversing."})
+
 urlpatterns = [
     # Auth endpoints moved from root urls.py
     path("auth/register/", TenantRegistrationAPIView.as_view(), name="tenant-register"),
@@ -21,7 +26,9 @@ urlpatterns = [
     path("auth/registration/", include("dj_rest_auth.registration.urls")),
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # Placeholder for the email confirmation link required by allauth
-    path("auth/registration/account-confirm-email/<str:key>/", lambda x: x, name="account_confirm_email"),
+    path("auth/registration/account-confirm-email/<str:key>/", dummy_view, name="account_confirm_email"),
+    # Placeholder for password reset confirm required by dj-rest-auth
+    path("auth/password/reset/confirm/<str:uidb64>/<str:token>/", dummy_view, name="password_reset_confirm"),
 ]
 
 urlpatterns += router.urls
