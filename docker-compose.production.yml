@@ -51,7 +51,7 @@ services:
       - '0.0.0.0:5555:5555'
 
   redis:
-    image: docker.io/redis:8.6
+    image: docker.io/redis:7-alpine
 
     volumes:
       - production_redis_data:/data
@@ -59,17 +59,17 @@ services:
 
   celeryworker:
     <<: *django
-    image: boutika_api_production_celeryworker
+    image: boutika_api_production_django
     command: /start-celeryworker
 
   celerybeat:
     <<: *django
-    image: boutika_api_production_celerybeat
+    image: boutika_api_production_django
     command: /start-celerybeat
 
   flower:
     <<: *django
-    image: boutika_api_production_flower
+    image: boutika_api_production_django
     command: /start-flower
 
   nginx:
