@@ -43,14 +43,14 @@ services:
       - "8025:8025"
 
   redis:
-    image: docker.io/redis:8.6
+    image: docker.io/redis:7-alpine
     container_name: boutika_api_local_redis
     volumes:
       - boutika_api_local_redis_data:/data
 
   celeryworker:
     <<: *django
-    image: boutika_api_local_celeryworker
+    image: boutika_api_local_django
     container_name: boutika_api_local_celeryworker
     depends_on:
       - redis
@@ -61,7 +61,7 @@ services:
 
   celerybeat:
     <<: *django
-    image: boutika_api_local_celerybeat
+    image: boutika_api_local_django
     container_name: boutika_api_local_celerybeat
     depends_on:
       - redis
@@ -72,7 +72,7 @@ services:
 
   flower:
     <<: *django
-    image: boutika_api_local_flower
+    image: boutika_api_local_django
     container_name: boutika_api_local_flower
     ports:
       - '5555:5555'
