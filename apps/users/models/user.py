@@ -69,24 +69,63 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         return f"{self.email} ({self.role})"
 
     def is_owner(self) -> bool:
+        # This is only for the owner of the tenant, not for the system admin
         return self.role == UserRole.OWNER
 
     def is_admin(self) -> bool:
+        # This is for the admin, they are staff member and can login on the backend admin too, for the system admin
         return self.role == UserRole.ADMIN
 
     def is_staff_member(self) -> bool:
+        # This is only for the staff of the tenant, not for the system admin
         return self.role == UserRole.STAFF
 
     def is_customer(self) -> bool:
+        # This is for the customer, they can't login on the backend admin neither for the frontend admin, we will implement this leter
         return self.role == UserRole.CUSTOMER
 
     def is_system_admin(self) -> bool:
         """System Administrators are SuperUsers who manage the entire platform."""
+        # This can login to the frontend and backend admin
         return self.is_superuser
 
+    @property
+    def is_onboarded(self) -> bool:
+        """
+        Determines if the user has completed the onboarding process.
+        For Owners, this checks if their tenant has a completed business profile.
+        Other roles are considered onboarded by default or follow different flows.
+        """
+        if self.is_superuser or self.role in [UserRole.ADMIN, UserRole.STAFF]:
+            return True
+        if self.role == UserRole.OWNER and self.tenant:
+            tenant = self.tenant
+            profile = getattr(tenant, "business_profile", None)
+            
+            if not profile:
+                return False
+                
+            # Strict check: All business profile fields must be filled
+            # We exclude 'logo' if you want it to be optional, but for now we follow "all entries"
+            required_profile_fields = [
+                profile.address,
+                profile.phone,
+                profile.email,
+                profile.tax_id,
+                profile.commerce_reg,
+                # profile.website, # Optional? Let's keep it strict if you want
+            ]
+            
+            # Check tenant-level onboarding fields
+            if not tenant.base_currency or not tenant.current_exchange_rate:
+                return False
+                
+            return all(required_profile_fields)
+        return False
+
     def get_absolute_url(self) -> str:
-        """Get URL for user's detail view."""
-        return reverse("users:detail", kwargs={"pk": self.id})
+        """Get URL for user's detail view in the admin."""
+        return reverse("admin:users_user_change", kwargs={"object_id": self.id})
 
     def clean(self):
         super().clean()
