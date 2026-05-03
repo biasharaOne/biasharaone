@@ -43,6 +43,7 @@ dependencies = [
   "pillow==12.2.0",
   "psycopg[c]==3.3.3",
   "python-slugify==8.0.4",
+  "psutil==6.1.1",
   "redis==7.4.0",
   "sentry-sdk==2.57.0",
   "weasyprint==64.1",

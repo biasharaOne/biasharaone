@@ -1,9 +1,35 @@
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
+from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
 from allauth.account.signals import email_confirmed
-
 from apps.users.models.choices import UserRole
 from apps.users.models.user import User
+from apps.core.models.audit import AuditLog
+from apps.core.signals.audit import log_audit
+
+@receiver(user_logged_in)
+def audit_user_login(sender, request, user, **kwargs):
+    """Logs successful user logins."""
+    log_audit(user, AuditLog.Action.LOGIN)
+
+
+@receiver(user_logged_out)
+def audit_user_logout(sender, request, user, **kwargs):
+    """Logs user logouts."""
+    if user:
+        log_audit(user, AuditLog.Action.LOGOUT)
+
+
+@receiver(user_login_failed)
+def audit_user_login_failed(sender, credentials, request, **kwargs):
+    """Logs failed login attempts for security auditing."""
+    email = credentials.get("email") or credentials.get("username")
+    if email:
+        user = User.objects.filter(email=email).first()
+        if user:
+            # Log against the targeted user if found
+            log_audit(user, AuditLog.Action.LOGIN_FAILED, change_set={"attempt": [email, "FAILED"]})
+
 
 
 @receiver(pre_save, sender=User)
