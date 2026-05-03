@@ -1,8 +1,14 @@
+import math
+import random
+import time
+import psutil
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from django.core.cache import cache
 from django.db import connection
 from django_redis import get_redis_connection
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
@@ -11,8 +17,11 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from dj_rest_auth.jwt_auth import JWTCookieAuthentication
 
+from apps.access.permissions import IsSystemAdmin
 from apps.core.api.serializers import HealthCheckSerializer
+from apps.core.models import SystemMetric
 
 
 @ensure_csrf_cookie
@@ -133,3 +142,54 @@ class HealthCheckView(APIView):
         if health["status"] == "healthy":
             return Response(health, status=status.HTTP_200_OK)
         return Response(health, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+class SystemMetricsAPIView(APIView):
+    """
+    Simulates real-time system metrics telemetry data.
+    Requires SystemAdmin permissions.
+    """
+
+    permission_classes = [IsSystemAdmin]
+    authentication_classes = [JWTCookieAuthentication]
+
+    def get(self, request, *args, **kwargs):
+        try:
+            hours_param = request.query_params.get("hours", "24")
+            hours = int(hours_param)
+        except ValueError:
+            hours = 24
+
+        lookback = timezone.now() - timedelta(hours=hours)
+        
+        # Query real metrics from DB
+        metrics = SystemMetric.objects.filter(created_at__gte=lookback).order_by('created_at')
+        
+        data_points = []
+        for m in metrics:
+            data_points.append({
+                "time": m.created_at.isoformat(),
+                "latency": m.latency_ms,
+                "memory": m.memory_percent,
+                "cpu": m.cpu_percent
+            })
+
+        # Fallback: If no data yet (e.g. fresh deploy), provide a live snapshot
+        if not data_points:
+            cpu = psutil.cpu_percent()
+            mem = psutil.virtual_memory().percent
+            
+            start = time.time()
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+            lat = int((time.time() - start) * 1000)
+            
+            data_points.append({
+                "time": timezone.now().isoformat(),
+                "latency": lat,
+                "memory": mem,
+                "cpu": cpu
+            })
+
+        return Response({"data": data_points}, status=status.HTTP_200_OK)
+

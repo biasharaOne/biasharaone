@@ -47,6 +47,7 @@ class Payment(SoftDeleteModel):
         _("Original Currency"),
         max_length=3,
         choices=Currency.choices,
+        null=True,
         blank=True,
     )
 

@@ -83,12 +83,13 @@ def audit_post_delete(sender, instance, **kwargs):
     log_audit(instance, AuditLog.Action.DELETE)
 
 
-def log_audit(instance, action, change_set=None):
+def log_audit(instance, action, change_set=None, user=None, ip=None, ua=None):
     """Helper to create the AuditLog entry using context metadata."""
     try:
-        user = getattr_audit_context("user")
-        ip = getattr_audit_context("ip_address")
-        ua = getattr_audit_context("user_agent")
+        # Use provided values or fallback to context metadata
+        user = user or getattr_audit_context("user")
+        ip = ip or getattr_audit_context("ip_address")
+        ua = ua or getattr_audit_context("user_agent")
 
         # Resolve Tenant
         tenant_id = None
