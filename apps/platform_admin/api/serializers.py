@@ -1,0 +1,223 @@
+from rest_framework import serializers
+from apps.core.models.audit import AuditLog
+from apps.tenants.api.serializers import TenantSerializer
+from apps.users.api.serializers.user import UserSerializer
+from apps.tenants.models.tenant import Tenant
+from apps.users.models import User
+from apps.users.models.choices import UserRole
+from apps.billing.models.subscription import Subscription, SubscriptionPlan
+from django.db import transaction
+from django.core.mail import send_mail
+from django.conf import settings
+from allauth.account.forms import default_token_generator
+from allauth.account.utils import user_pk_to_url_str
+from allauth.account.models import EmailAddress
+from apps.tenants.models.profile import TenantBusinessProfile
+import logging
+
+logger = logging.getLogger(__name__)
+
+class AuditLogSerializer(serializers.ModelSerializer):
+    """
+    Serializer for the AuditLog model, providing a rich forensic view
+    with defensive fallbacks for automated system actions.
+    """
+
+    actor = serializers.SerializerMethodField()
+    target = serializers.SerializerMethodField()
+    context = serializers.SerializerMethodField()
+    severity = serializers.SerializerMethodField()
+    timestamp = serializers.DateTimeField(source="created_at", read_only=True)
+
+    class Meta:
+        model = AuditLog
+        fields = [
+            "id",
+            "timestamp",
+            "action",
+            "severity",
+            "actor",
+            "target",
+            "context",
+            "change_set",
+        ]
+        read_only_fields = fields
+
+    def get_context(self, obj):
+        """Returns forensic metadata for the request context."""
+        return {
+            "user_agent": obj.user_agent or "Unknown",
+            "ip": obj.ip_address or "Internal",
+            "request_id": None, # Future enhancement
+        }
+
+
+    def get_severity(self, obj):
+        """Maps actions to visual severity levels for the UI."""
+        critical_actions = [AuditLog.Action.DELETE, AuditLog.Action.LOGIN_FAILED]
+        warning_actions = [AuditLog.Action.RESTORE, AuditLog.Action.SYSTEM]
+
+        if obj.action in critical_actions:
+            return "CRITICAL"
+        if obj.action in warning_actions:
+            return "WARNING"
+        return "INFO"
+
+    def get_actor(self, obj):
+        """Returns the user responsible or a 'System' fallback."""
+        if obj.user:
+            return {
+                "id": str(obj.user.id),
+                "email": obj.user.email,
+                "name": obj.user.name or obj.user.email,
+                "ip": obj.ip_address,
+            }
+        return {
+            "id": "system",
+            "email": "system@boutika.io",
+            "name": "Automated System",
+            "ip": obj.ip_address or "internal",
+        }
+
+    def get_target(self, obj):
+        """Returns the audited object details or a 'Global' fallback."""
+        try:
+            target_obj = obj.content_object
+            if target_obj:
+                return {
+                    "type": obj.content_type.model,
+                    "id": str(obj.object_id),
+                    "name": str(target_obj),
+                    "display_name": f"{obj.content_type.model.title()}: {target_obj}",
+                }
+        except Exception:
+            pass
+
+        # Fallback if target was hard-deleted or is a global event
+        return {
+            "type": "system",
+            "id": "global",
+            "name": "Global Platform",
+            "display_name": "Global System Event",
+        }
+
+
+class TenantCreateSerializer(serializers.Serializer):
+    """
+    Serializer for platform-wide organization onboarding.
+    Handles atomic creation of Tenant, Admin User, and Subscription.
+    """
+    name = serializers.CharField(max_length=255)
+    subdomain = serializers.SlugField()
+    admin_email = serializers.EmailField()
+    admin_name = serializers.CharField(max_length=255)
+    plan = serializers.CharField(max_length=50)
+    base_currency = serializers.CharField(max_length=3, default="USD")
+
+    def validate_subdomain(self, value):
+        if Tenant.objects.filter(subdomain=value.lower()).exists():
+            raise serializers.ValidationError("This subdomain is already taken.")
+        return value.lower()
+
+    def validate_admin_email(self, value):
+        if User.objects.filter(email=value.lower()).exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return value.lower()
+
+    def create(self, validated_data):
+        """
+        Orchestrates the atomic creation of a new organization.
+        Senior-grade implementation ensures that all side-effects (user, profile, subscription)
+        happen inside a single transaction or roll back completely.
+        """
+        try:
+            with transaction.atomic():
+                # 1. Create Tenant
+                tenant = Tenant.objects.create(
+                    name=validated_data["name"],
+                    subdomain=validated_data["subdomain"].lower(),
+                    base_currency=validated_data["base_currency"],
+                    is_active=True
+                )
+
+                # 2. Create Initial Owner User
+                user = User.objects.create_user(
+                    email=validated_data["admin_email"],
+                    password=None,
+                    tenant=tenant,
+                    name=validated_data["admin_name"],
+                    role=UserRole.OWNER,
+                    is_active=True,
+                    is_verified=True
+                )
+
+                # 3. Initialize Business Profile
+                TenantBusinessProfile.objects.create(
+                    tenant=tenant,
+                    email=user.email,
+                )
+
+                # 4. Initialize Subscription
+                plan_slug = validated_data["plan"].lower()
+                plan = SubscriptionPlan.objects.filter(slug=plan_slug).first()
+                if not plan:
+                    plan = SubscriptionPlan.objects.get_or_create(
+                        slug="free",
+                        defaults={"name": "Free Plan", "price_monthly": 0}
+                    )[0]
+
+                Subscription.objects.update_or_create(
+                    tenant=tenant,
+                    defaults={"plan": plan, "status": Subscription.Status.ACTIVE}
+                )
+
+                # 5. Synchronize Allauth Email State
+                EmailAddress.objects.update_or_create(
+                    user=user,
+                    email=user.email,
+                    defaults={"primary": True, "verified": True}
+                )
+
+                # 6. Trigger Onboarding Notification
+                self._send_welcome_invitation(user, tenant)
+
+                return tenant
+
+        except Exception as e:
+            logger.exception(f"Failed to onboard organization: {validated_data.get('name')}")
+            raise serializers.ValidationError({"detail": f"Onboarding failed: {str(e)}"})
+
+    def _send_welcome_invitation(self, user, tenant):
+        """Generates and sends the secure password-set invitation."""
+        uid = user_pk_to_url_str(user)
+        token = default_token_generator.make_token(user)
+        
+        request = self.context.get("request")
+        locale = "en"
+        if request and hasattr(request, "parser_context"):
+            locale = request.parser_context.get("kwargs", {}).get("locale", "en")
+        
+        reset_url = f"{settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
+        
+        subject = f"Welcome to Boutika! Set up your account for {tenant.name}"
+        message = (
+            f"Hello {user.name},\n\n"
+            f"Boutika Platform has created an account for your organization: {tenant.name}.\n\n"
+            f"To get started and set your password, please click the link below:\n"
+            f"{reset_url}\n\n"
+            f"Welcome aboard!\n"
+            f"The Boutika Team"
+        )
+        
+        try:
+            send_mail(
+                subject,
+                message,
+                settings.DEFAULT_FROM_EMAIL,
+                [user.email],
+                fail_silently=False,
+            )
+        except Exception:
+            # We don't roll back the whole transaction if only the email fails,
+            # but we log it for administrative follow-up.
+            logger.error(f"Failed to send welcome email to {user.email}")
