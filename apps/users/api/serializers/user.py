@@ -7,6 +7,7 @@ from apps.tenants.api.serializers import TenantSerializer
 class UserSerializer(serializers.ModelSerializer[User]):
     tenant = TenantSerializer(read_only=True)
     role = serializers.SerializerMethodField()
+    is_onboarded = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -19,6 +20,14 @@ class UserSerializer(serializers.ModelSerializer[User]):
     def get_role(self, obj):
         return obj.role.upper() if obj.role else None
 
+    def get_is_onboarded(self, obj):
+        """Forces is_onboarded to True during impersonation/support sessions."""
+        request = self.context.get("request")
+        if request and hasattr(request, "auth") and isinstance(request.auth, dict):
+            if request.auth.get("is_impersonated"):
+                return True
+        return obj.is_onboarded
+
 
 class UserDetailsSerializer(serializers.ModelSerializer):
     """
@@ -27,12 +36,22 @@ class UserDetailsSerializer(serializers.ModelSerializer):
     """
     tenant = TenantSerializer(read_only=True)
     role = serializers.SerializerMethodField()
+    is_onboarded = serializers.SerializerMethodField()
     id = serializers.UUIDField(source="pk", read_only=True)
 
     class Meta:
         model = User
         fields = ("id", "email", "name", "role", "is_verified", "tenant", "is_onboarded")
-        read_only_fields = ("email", "role", "is_verified", "is_onboarded")
+        read_only_fields = ("email", "role", "is_verified")
 
     def get_role(self, obj):
         return obj.role.upper() if obj.role else None
+
+    def get_is_onboarded(self, obj):
+        """Forces is_onboarded to True during impersonation/support sessions."""
+        request = self.context.get("request")
+        # Handle cases where request.auth is a dict (SimpleJWT)
+        if request and hasattr(request, "auth") and isinstance(request.auth, dict):
+            if request.auth.get("is_impersonated"):
+                return True
+        return obj.is_onboarded

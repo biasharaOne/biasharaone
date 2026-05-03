@@ -5,8 +5,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework.routers import SimpleRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .views import TenantRegistrationAPIView
-from .views import UserViewSet
+from .views import TenantRegistrationAPIView, UserViewSet, ImpersonationExchangeAPIView
 
 router = DefaultRouter() if settings.DEBUG else SimpleRouter()
 
@@ -22,6 +21,7 @@ def dummy_view(request, *args, **kwargs):
 urlpatterns = [
     # Auth endpoints moved from root urls.py
     path("auth/register/", TenantRegistrationAPIView.as_view(), name="tenant-register"),
+    path("auth/impersonate/exchange/", ImpersonationExchangeAPIView.as_view(), name="impersonate-exchange"),
     path("auth/", include("dj_rest_auth.urls")),
     path("auth/registration/", include("dj_rest_auth.registration.urls")),
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
