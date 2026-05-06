@@ -221,3 +221,40 @@ class TenantCreateSerializer(serializers.Serializer):
             # We don't roll back the whole transaction if only the email fails,
             # but we log it for administrative follow-up.
             logger.error(f"Failed to send welcome email to {user.email}")
+
+
+class GlobalTenantSerializer(serializers.ModelSerializer):
+    """Minimal tenant representation for the user management dashboard."""
+    class Meta:
+        model = Tenant
+        fields = ["id", "name", "subdomain"]
+
+
+class GlobalUserSerializer(serializers.ModelSerializer):
+    """
+    Enhanced user serializer for platform-wide management.
+    Includes optimized nested tenant data and login auditing fields.
+    """
+    tenant = GlobalTenantSerializer(read_only=True)
+    role = serializers.SerializerMethodField()
+    last_login = serializers.DateTimeField(read_only=True)
+    date_joined = serializers.DateTimeField(read_only=True)
+
+    class Meta:
+        model = User
+        fields = [
+            "id", 
+            "email", 
+            "name", 
+            "role", 
+            "is_active", 
+            "is_verified", 
+            "must_change_password",
+            "last_login", 
+            "date_joined", 
+            "tenant"
+        ]
+        read_only_fields = fields
+
+    def get_role(self, obj):
+        return obj.role.upper() if obj.role else "USER"
