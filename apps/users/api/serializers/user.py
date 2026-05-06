@@ -11,7 +11,7 @@ class UserSerializer(serializers.ModelSerializer[User]):
 
     class Meta:
         model = User
-        fields = ["id", "name", "email", "role", "phone_number", "is_verified", "tenant", "is_onboarded", "url"]
+        fields = ["id", "name", "email", "role", "phone_number", "is_verified", "must_change_password", "tenant", "is_onboarded", "url"]
 
         extra_kwargs = {
             "url": {"view_name": "api:users:user-detail", "lookup_field": "pk"},
@@ -41,7 +41,7 @@ class UserDetailsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "email", "name", "role", "is_verified", "tenant", "is_onboarded")
+        fields = ("id", "email", "name", "role", "is_verified", "must_change_password", "tenant", "is_onboarded")
         read_only_fields = ("email", "role", "is_verified")
 
     def get_role(self, obj):
