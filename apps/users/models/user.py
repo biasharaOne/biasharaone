@@ -50,6 +50,11 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         default=False,
         help_text=_("Designates whether this user has verified their account."),
     )
+    must_change_password = models.BooleanField(
+        _("Must Change Password"),
+        default=False,
+        help_text=_("If enabled, the user will be forced to change their password on next login."),
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
