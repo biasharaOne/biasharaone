@@ -403,6 +403,8 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
 }
 
 # dj-rest-auth
@@ -413,6 +415,7 @@ REST_AUTH = {
     "JWT_AUTH_REFRESH_COOKIE": "boutika-refresh-token",
     "USER_DETAILS_SERIALIZER": "apps.users.api.serializers.user.UserDetailsSerializer",
     "PASSWORD_RESET_CONFIRM_URL": "auth/password/reset/confirm/{uid}/{token}",
+    "PASSWORD_RESET_CONFIRM_SERIALIZER": "apps.users.api.serializers.auth.CustomPasswordResetConfirmSerializer",
 }
 
 # CLOUDINARY
