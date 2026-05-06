@@ -1,7 +1,7 @@
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
-from allauth.account.signals import email_confirmed
+from allauth.account.signals import email_confirmed, password_changed
 from apps.users.models.choices import UserRole
 from apps.users.models.user import User
 from apps.core.models.audit import AuditLog
@@ -54,3 +54,19 @@ def activate_user_on_email_confirmed(request, email_address, **kwargs):
     user.is_active = True
     user.is_verified = True
     user.save()
+
+
+@receiver(password_changed)
+def clear_must_change_password(sender, request, user, **kwargs):
+    """
+    Automatically clears the must_change_password flag when a user 
+    successfully updates their password.
+    """
+    if user.must_change_password:
+        user.must_change_password = False
+        user.save()
+        log_audit(
+            user, 
+            AuditLog.Action.SYSTEM, 
+            change_set={"must_change_password": [True, False], "reason": "Password changed by user"}
+        )
