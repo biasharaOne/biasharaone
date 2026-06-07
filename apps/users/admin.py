@@ -211,3 +211,10 @@ class UserAdmin(auth_admin.UserAdmin):
     def bulk_deactivate(self, request, queryset):
         count = queryset.update(is_active=False)
         self.message_user(request, _(f"🚫 {count} user(s) deactivated."))
+
+from .models import ImpersonationToken
+
+@admin.register(ImpersonationToken)
+class ImpersonationTokenAdmin(admin.ModelAdmin):
+    pass
+
