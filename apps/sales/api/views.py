@@ -9,7 +9,7 @@ from apps.customers.models import Customer
 from apps.inventory.models import Warehouse
 from apps.products.models import ProductVariant
 from apps.sales.models import Sale
-from apps.sales.services.sale_service import SaleService
+from apps.sales.services.sale_service import SaleContext, SaleService
 
 from .serializers import SaleCreateSerializer
 from .serializers import SaleSerializer
@@ -62,7 +62,7 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
             )
 
         # 2. Call the service to perform the atomic transaction
-        sale = SaleService.process_sale(
+        ctx = SaleContext(
             tenant=request.tenant,
             user=request.user,
             items_data=items_prep,
@@ -74,5 +74,6 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
             reference=data.get("reference", ""),
             metadata=data.get("metadata", {}),
         )
+        sale = SaleService.process_sale(ctx)
 
         return Response(SaleSerializer(sale).data, status=status.HTTP_201_CREATED)

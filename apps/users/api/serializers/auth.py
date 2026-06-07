@@ -1,4 +1,4 @@
-from django.contrib.auth.tokens import default_token_generator
+from allauth.account.forms import default_token_generator
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_str
 from rest_framework import serializers
@@ -31,6 +31,13 @@ class CustomPasswordResetConfirmSerializer(PasswordResetConfirmSerializer):
         # Validate the token against the found user
         if not default_token_generator.check_token(self.user, token):
             raise serializers.ValidationError({'token': ['Invalid value.']})
+
+        # Construct SetPasswordForm instance as required by parent class save() method
+        self.set_password_form = self.set_password_form_class(
+            user=self.user, data=attrs,
+        )
+        if not self.set_password_form.is_valid():
+            raise serializers.ValidationError(self.set_password_form.errors)
 
         return attrs
 

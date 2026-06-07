@@ -28,7 +28,8 @@ class TenantRegistrationAPIView(APIView):
         user = result["user"]
         tenant = result["tenant"]
 
-        return Response(
+        refresh = RefreshToken.for_user(user)
+        response = Response(
             {
                 "message": "Tenant registered successfully. Please check your email to verify your account.",
                 "tenant": {
@@ -44,9 +45,15 @@ class TenantRegistrationAPIView(APIView):
                     "is_onboarded": user.is_onboarded,
                     "is_superuser": user.is_superuser,
                 },
+                "tokens": {
+                    "access": str(refresh.access_token),
+                    "refresh": str(refresh),
+                },
             },
             status=status.HTTP_201_CREATED,
         )
+        set_jwt_cookies(response, str(refresh.access_token), str(refresh))
+        return response
 
 
 class UserViewSet(

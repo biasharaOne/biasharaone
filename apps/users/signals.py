@@ -2,7 +2,6 @@ from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
 from allauth.account.signals import email_confirmed, password_changed
-from apps.users.models.choices import UserRole
 from apps.users.models.user import User
 from apps.core.models.audit import AuditLog
 from apps.core.signals.audit import log_audit

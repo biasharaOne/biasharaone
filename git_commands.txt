@@ -1,0 +1,101 @@
+git add apps/core/api/views.py
+git commit -m "feat(core): update views for platform metrics"
+
+git add apps/core/middleware/tenant.py
+git commit -m "fix(core): refactor tenant middleware resolution logic"
+
+git add apps/core/models/base.py
+git commit -m "fix(core): assign soft delete managers on base abstract classes"
+
+git add apps/tenants/admin.py
+git commit -m "feat(tenants): register hard delete controls in admin panels"
+
+git add apps/tenants/api/permissions.py
+git commit -m "feat(tenants): enforce strict role boundary permissions"
+
+git add apps/tenants/api/serializers.py
+git commit -m "feat(tenants): upgrade currency filters"
+
+git add apps/tenants/api/views.py
+git commit -m "feat(tenants): restrict operational scopes"
+
+git add apps/users/admin.py
+git commit -m "feat(users): synchronize user admin components"
+
+git add apps/users/api/serializers/registration.py
+git commit -m "feat(users): sanitize escalation triggers"
+
+git add apps/users/api/serializers/user.py
+git commit -m "feat(users): sanitize superuser flags"
+
+git add apps/users/api/urls.py
+git commit -m "feat(users): add authentication fallback routings"
+
+git add apps/users/api/views.py
+git commit -m "feat(users): manage onboarding state checks"
+
+git add apps/users/models/user.py
+git commit -m "feat(users): implement strict role definition methods"
+
+git add apps/users/signals.py
+git commit -m "feat(users): register automation parameters"
+
+git add boutika_api/templates/base.html
+git commit -m "style(templates): customize visual frames"
+
+git add compose/local/django/Dockerfile
+git commit -m "ci(compose): fix environment variables"
+
+git add compose/local/django/celery/beat/start
+git commit -m "ci(compose): fix local background worker configurations"
+
+git add compose/local/django/celery/worker/start
+git commit -m "ci(compose): build persistent local memory constraints"
+
+git add compose/local/django/start
+git commit -m "ci(compose): stabilize local deployment"
+
+git add compose/production/django/Dockerfile
+git commit -m "ci(compose): secure deployment guidelines"
+
+git add compose/production/django/celery/beat/start
+git commit -m "ci(compose): support remote pipelines"
+
+git add compose/production/django/celery/worker/start
+git commit -m "ci(compose): support deployment tasks"
+
+git add compose/production/django/entrypoint
+git commit -m "ci(compose): support execution paths"
+
+git add compose/production/django/start
+git commit -m "ci(compose): resolve launch scripts"
+
+git add compose/production/postgres/Dockerfile
+git commit -m "ci(compose): maintain remote backups"
+
+git add config/api_router.py
+git commit -m "feat(config): append unified admin routing capabilities"
+
+git add config/settings/base.py
+git commit -m "feat(config): integrate security thresholds"
+
+git add config/settings/local.py
+git commit -m "feat(config): override sandbox thresholds"
+
+git add config/urls.py
+git commit -m "feat(config): resolve top-level gateways"
+
+git add docker-compose.local.yml
+git commit -m "ci(docker): deploy integrated stacks"
+
+git add docker-compose.production.yml
+git commit -m "ci(docker): manage operational nodes"
+
+git add justfile
+git commit -m "ci(just): implement diagnostic shortcuts"
+
+git add apps/platform_admin/
+git commit -m "feat(platform): implement comprehensive operator modules"
+
+git add boutika_api/templates/admin/
+git commit -m "style(templates): upgrade administration components"

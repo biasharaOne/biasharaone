@@ -8,7 +8,7 @@ from apps.products.models import Category
 from apps.products.models import Product
 from apps.products.models import ProductVariant
 from apps.sales.models import Sale
-from apps.sales.services.sale_service import SaleService
+from apps.sales.services.sale_service import SaleContext, SaleService
 from apps.users.tests.factories import UserFactory
 
 
@@ -55,13 +55,13 @@ class TestSaleCheckout:
             },
         ]
 
-        sale = SaleService.process_sale(
+        sale = SaleService.process_sale(SaleContext(
             tenant=self.tenant,
             user=self.user,
             items_data=items_data,
             paid_amount=5000.00,
             payment_method="CASH",
-        )
+        ))
 
         assert sale.total_amount == 5000.00
         assert sale.paid_amount == 5000.00
@@ -85,14 +85,14 @@ class TestSaleCheckout:
         ]
 
         # 10000 total, 4000 paid, 6000 debt
-        sale = SaleService.process_sale(
+        sale = SaleService.process_sale(SaleContext(
             tenant=self.tenant,
             user=self.user,
             items_data=items_data,
             customer=self.customer,
             paid_amount=4000.00,
             payment_method="MIXED",
-        )
+        ))
 
         assert sale.total_amount == 10000.00
         assert sale.debt_amount == 6000.00
@@ -113,13 +113,13 @@ class TestSaleCheckout:
         ]
 
         with pytest.raises(ValidationError, match="A customer must be specified"):
-            SaleService.process_sale(
+            SaleService.process_sale(SaleContext(
                 tenant=self.tenant,
                 user=self.user,
                 items_data=items_data,
                 paid_amount=0,
                 customer=None,
-            )
+            ))
 
     def test_sale_rollback_on_stock_failure(self):
         self.setup_data()
@@ -136,13 +136,13 @@ class TestSaleCheckout:
         ]
 
         with pytest.raises(ValidationError, match="Insufficient stock"):
-            SaleService.process_sale(
+            SaleService.process_sale(SaleContext(
                 tenant=self.tenant,
                 user=self.user,
                 items_data=items_data,
                 customer=self.customer,
                 paid_amount=0,
-            )
+            ))
 
         # Verify NO Sale was created
         assert Sale.objects.count() == 0

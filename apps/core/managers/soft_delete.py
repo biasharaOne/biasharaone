@@ -9,7 +9,8 @@ class SoftDeleteQuerySet(models.QuerySet):
 
     def delete(self):
         """Soft delete multiple records."""
-        return self.update(is_deleted=True, deleted_at=functions.Now())
+        deleted_count = self.update(is_deleted=True, deleted_at=functions.Now())
+        return deleted_count, {self.model._meta.label: deleted_count}
 
     def hard_delete(self):
         """Hard delete multiple records."""

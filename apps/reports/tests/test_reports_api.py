@@ -13,9 +13,10 @@ class TestReportsAPI:
         """Test that any user can see the dashboard summary."""
         # 1. Setup
         # Ensure plans exist
-        SubscriptionPlan.objects.get_or_create(
+        # Always enforce restricted_capabilities — get_or_create silently skips existing plans
+        SubscriptionPlan.objects.update_or_create(
             slug="free",
-            defaults={"name": "Free", "restricted_capabilities": ["reports.financials.view"]},
+            defaults={"name": "Free", "features": {"restricted_capabilities": ["reports.financials.view"]}},
         )
 
         user = UserFactory(role="admin")

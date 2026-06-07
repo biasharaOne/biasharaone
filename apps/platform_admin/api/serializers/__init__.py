@@ -1,7 +1,5 @@
 from rest_framework import serializers
 from apps.core.models.audit import AuditLog
-from apps.tenants.api.serializers import TenantSerializer
-from apps.users.api.serializers.user import UserSerializer
 from apps.tenants.models.tenant import Tenant
 from apps.users.models import User
 from apps.users.models.choices import UserRole
@@ -9,6 +7,8 @@ from apps.billing.models.subscription import Subscription, SubscriptionPlan
 from django.db import transaction
 from django.core.mail import send_mail
 from django.conf import settings
+from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes
 from allauth.account.forms import default_token_generator
 from allauth.account.utils import user_pk_to_url_str
 from allauth.account.models import EmailAddress
@@ -258,3 +258,87 @@ class GlobalUserSerializer(serializers.ModelSerializer):
 
     def get_role(self, obj):
         return obj.role.upper() if obj.role else "USER"
+
+
+class PlatformEmployeeCreateSerializer(serializers.Serializer):
+    """
+    Serializer for creating Boutika Platform employees (Global Staff).
+    These users have no tenant and manage the whole platform.
+    """
+    email = serializers.EmailField()
+    name = serializers.CharField(max_length=255)
+    role = serializers.ChoiceField(choices=[(UserRole.STAFF, "Staff"), (UserRole.ADMIN, "Admin")], default=UserRole.STAFF)
+
+    def validate_email(self, value):
+        if User.objects.filter(email=value.lower()).exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return value.lower()
+
+    def create(self, validated_data):
+        try:
+            with transaction.atomic():
+                # Create Global Staff User
+                user = User.objects.create_user(
+                    email=validated_data["email"],
+                    password=None,
+                    tenant=None,  # Global
+                    name=validated_data["name"],
+                    role=validated_data["role"],
+                    is_platform_employee=True,
+                    is_active=True,
+                    is_verified=True,
+                    is_staff=True  # Allow access to Django Admin if needed
+                )
+
+                # Synchronize Allauth Email State
+                EmailAddress.objects.update_or_create(
+                    user=user,
+                    email=user.email,
+                    defaults={"primary": True, "verified": True}
+                )
+
+                # Send welcome invitation
+                self._send_employee_invitation(user)
+
+                return user
+
+        except Exception as e:
+            logger.exception(f"Failed to create platform employee: {validated_data.get('email')}")
+            raise serializers.ValidationError({"detail": f"Creation failed: {str(e)}"})
+
+    def _send_employee_invitation(self, user):
+        """Generates and sends the secure password-set invitation for employees."""
+        # Standard dj-rest-auth encoding: base64 encoded bytes of user PK
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+        
+        request = self.context.get("request")
+        locale = "en"
+        if request and hasattr(request, "parser_context"):
+            locale = request.parser_context.get("kwargs", {}).get("locale", "en")
+        
+        # We use 'password/set' as the frontend path, but it points to the 
+        # standard password reset confirm logic under the hood.
+        reset_url = f"{settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
+        
+        subject = "Welcome to the Boutika Platform Team!"
+        message = (
+            f"Hello {user.name},\n\n"
+            f"You have been added as a Platform Employee at Boutika.\n"
+            f"Your role: {user.role.upper()}\n\n"
+            f"To set up your administrative account and password, please click the link below:\n"
+            f"{reset_url}\n\n"
+            f"Welcome to the team!\n"
+            f"Boutika Orchestration System"
+        )
+        
+        try:
+            send_mail(
+                subject,
+                message,
+                settings.DEFAULT_FROM_EMAIL,
+                [user.email],
+                fail_silently=False,
+            )
+        except Exception:
+            logger.error(f"Failed to send employee welcome email to {user.email}")

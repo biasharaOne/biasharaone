@@ -1,0 +1,113 @@
+import logging
+
+from django.core.cache import cache
+from django.conf import settings
+from rest_framework.views import APIView
+from rest_framework.generics import DestroyAPIView
+from rest_framework.response import Response
+from rest_framework import status
+from dj_rest_auth.jwt_auth import JWTCookieAuthentication
+
+from apps.tenants.models.tenant import Tenant
+from apps.users.models import User, ImpersonationToken
+from apps.users.models.choices import UserRole
+from apps.core.models.audit import AuditLog
+from apps.access.permissions import IsSystemAdmin
+from apps.core.signals.audit import log_audit
+
+logger = logging.getLogger(__name__)
+
+
+class TenantToggleStatusAPIView(APIView):
+    """Toggle is_active on a tenant for System Admins."""
+    authentication_classes = [JWTCookieAuthentication]
+    permission_classes = [IsSystemAdmin]
+
+    def patch(self, request, pk, *args, **kwargs):
+        try:
+            tenant = Tenant.objects.get(pk=pk)
+            tenant.is_active = not tenant.is_active
+            tenant.save()
+
+            # Invalidate caches
+            cache.delete("platform_admin_global_overview")
+            cache.delete(f"tenant_overview_{tenant.id}")
+
+            return Response({
+                "message": f"Tenant '{tenant.name}' active state toggled.",
+                "is_active": tenant.is_active
+            }, status=status.HTTP_200_OK)
+        except Tenant.DoesNotExist:
+            return Response({"error": "Tenant not found"}, status=status.HTTP_404_NOT_FOUND)
+
+
+class TenantDestroyAPIView(DestroyAPIView):
+    """
+    Soft-deletes a tenant.
+    Inherits SoftDelete logic from the model.
+    """
+    queryset = Tenant.objects.all()
+    authentication_classes = [JWTCookieAuthentication]
+    permission_classes = [IsSystemAdmin]
+
+    def perform_destroy(self, instance):
+        instance.delete()  # Performs soft-delete
+        log_audit(instance, AuditLog.Action.DELETE)
+
+
+class TenantImpersonateAPIView(APIView):
+    """
+    Generates a secure, short-lived magic token for a target tenant.
+    Allows a System Admin to see the platform as a Tenant Admin/Owner.
+    """
+    authentication_classes = [JWTCookieAuthentication]
+    permission_classes = [IsSystemAdmin]
+
+    def post(self, request, pk, *args, **kwargs):
+        try:
+            tenant = Tenant.objects.get(pk=pk)
+
+            # 1. Prioritize the OWNER of the tenant for the most accurate support view
+            target_user = User.objects.filter(tenant=tenant, role=UserRole.OWNER).first()
+
+            # 2. Fallback to any ADMIN in that tenant
+            if not target_user:
+                target_user = User.objects.filter(tenant=tenant, role=UserRole.ADMIN).first()
+
+            # 3. Final fallback to any user linked to this tenant
+            if not target_user:
+                target_user = User.objects.filter(tenant=tenant).first()
+
+            if not target_user:
+                return Response(
+                    {"error": f"No users found for tenant '{tenant.name}' to impersonate."},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            # 4. Generate a secure, one-time-use Magic Token
+            impersonation = ImpersonationToken.objects.create(
+                admin_user=request.user,
+                target_user=target_user
+            )
+
+            # 5. Build the redirection URL using the standard FRONTEND_URL
+            impersonation_url = f"{settings.FRONTEND_URL}/auth/impersonate?token={impersonation.token}"
+
+            return Response({
+                "message": f"Impersonation URL generated for {tenant.name}.",
+                "impersonation_url": impersonation_url,
+                "expires_at": impersonation.expires_at,
+                "target_user": {
+                    "email": target_user.email,
+                    "tenant_name": tenant.name
+                }
+            }, status=status.HTTP_200_OK)
+
+        except Tenant.DoesNotExist:
+            return Response({"error": "Tenant not found"}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            logger.error(f"Failed to generate impersonation token: {str(e)}")
+            return Response(
+                {"error": "Failed to generate access token."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )

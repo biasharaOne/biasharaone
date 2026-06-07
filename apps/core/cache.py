@@ -20,7 +20,7 @@ class BoutikaCacheService:
         """
         # Serialize and hash params to keep the key length manageable
         param_str = json.dumps(params, sort_keys=True)
-        param_hash = hashlib.md5(param_str.encode()).hexdigest()  # noqa: S324
+        param_hash = hashlib.sha256(param_str.encode()).hexdigest()[:16]
         return f"tenant:{tenant_id}:{resource_name}:{param_hash}"
 
     @staticmethod

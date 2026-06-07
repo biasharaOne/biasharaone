@@ -55,6 +55,11 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         default=False,
         help_text=_("If enabled, the user will be forced to change their password on next login."),
     )
+    is_platform_employee = models.BooleanField(
+        _("Is Platform Employee"),
+        default=False,
+        help_text=_("Designates whether this user is an employee of the Boutika Platform itself."),
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -136,9 +141,9 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         super().clean()
         from django.core.exceptions import ValidationError
 
-        if not self.is_superuser and not self.tenant:
+        if not self.is_superuser and not self.is_platform_employee and not self.tenant:
             raise ValidationError(
                 {
-                    "tenant": _("A tenant is required for non-superusers."),
+                    "tenant": _("A tenant is required for non-platform employees."),
                 },
             )

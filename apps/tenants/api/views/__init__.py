@@ -1,18 +1,16 @@
 import logging
 
 from dj_rest_auth.jwt_auth import JWTCookieAuthentication
-from rest_framework import permissions
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from apps.core.cache import boutika_cache_page
 from apps.tenants.models import Tenant
 from apps.tenants.models import TenantBusinessProfile
 
-from .permissions import IsTenantOwnerOrAdmin, IsTenantOwnerOrSystemAdmin
-from .serializers import TenantBusinessProfileSerializer
-from .serializers import TenantSerializer
+from ..permissions import IsTenantOwnerOrAdmin, IsTenantOwnerOrSystemAdmin
+from ..serializers import TenantBusinessProfileSerializer
+from ..serializers import TenantSerializer
 
 logger = logging.getLogger(__name__)
 

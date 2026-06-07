@@ -24,14 +24,14 @@ class TestCapabilitySystem:
 
 @pytest.mark.django_db
 class TestRoleSignals:
-    def test_owner_becomes_staff(self):
+    def test_owner_is_not_staff(self):
         owner = UserFactory(role=UserRole.OWNER)
-        # Verify signal set is_staff to True
-        assert owner.is_staff is True
+        # Verify signal forces is_staff to False for security
+        assert owner.is_staff is False
 
-    def test_admin_becomes_staff(self):
+    def test_admin_is_not_staff(self):
         admin = UserFactory(role=UserRole.ADMIN)
-        assert admin.is_staff is True
+        assert admin.is_staff is False
 
     def test_customer_is_not_staff(self):
         customer = UserFactory(role=UserRole.CUSTOMER)

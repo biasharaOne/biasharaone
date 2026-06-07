@@ -20,11 +20,15 @@ class StorageQuotaTestCase(TransactionTestCase):
             allow_images=True,
         )
         self.tenant = Tenant.objects.create(name="Storage Test Tenant", subdomain="storage-test")
-        self.subscription = Subscription.objects.create(
+        # The auto_enroll_tenant signal may have already created a Subscription.
+        # Use get_or_create + update to avoid the unique constraint on tenant_id.
+        self.subscription, _ = Subscription.objects.get_or_create(
             tenant=self.tenant,
-            plan=self.plan,
-            status="active",
+            defaults={"plan": self.plan, "status": "active"},
         )
+        if self.subscription.plan != self.plan:
+            self.subscription.plan = self.plan
+            self.subscription.save(update_fields=["plan"])
 
     def test_storage_increment_on_upload(self):
         """Test that uploading an image increases storage_used_bytes."""

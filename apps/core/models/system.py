@@ -17,3 +17,40 @@ class SystemMetric(BaseModel):
 
     def __str__(self):
         return f"Metrics at {self.created_at}: CPU {self.cpu_percent}%, Mem {self.memory_percent}%"
+
+class PlatformSettings(BaseModel):
+    """
+    Singleton model for global platform governance and settings.
+    """
+    # General
+    maintenance_mode = models.BooleanField(default=False, verbose_name=_("Maintenance Mode"))
+    public_registration = models.BooleanField(default=True, verbose_name=_("Public Registration"))
+    default_currency = models.CharField(max_length=10, default="USD", verbose_name=_("Default Currency"))
+    support_email = models.EmailField(default="support@boutika.io", verbose_name=_("Support Email"))
+    
+    # Security
+    force_mfa_admins = models.BooleanField(default=True, verbose_name=_("Force MFA for Admins"))
+    session_ip_locking = models.BooleanField(default=False, verbose_name=_("Session IP Locking"))
+    admin_password_expiry_days = models.IntegerField(default=90, verbose_name=_("Admin Password Expiry (Days)"))
+    
+    # Notifications
+    primary_alert_email = models.EmailField(default="alerts@boutika.io", verbose_name=_("Primary Alert Email"))
+    slack_webhook_url = models.URLField(blank=True, null=True, verbose_name=_("Slack Webhook URL"))
+
+    class Meta:
+        verbose_name = _("Platform Setting")
+        verbose_name_plural = _("Platform Settings")
+
+    def __str__(self):
+        return "Global Platform Settings"
+
+    def save(self, *args, **kwargs):
+        # Ensure only one instance exists
+        if not self.pk and PlatformSettings.objects.exists():
+            return
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def get_settings(cls):
+        settings, _ = cls.objects.get_or_create(pk=1)
+        return settings
