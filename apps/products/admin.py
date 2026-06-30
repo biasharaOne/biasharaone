@@ -35,12 +35,16 @@ class CategoryInline(admin.TabularInline):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("name", "tenant", "parent", "is_active", "ordering")
-    list_filter = ("tenant", "is_active")
+    list_display = ("name", "tenant", "parent", "is_active", "ordering", "deleted_at")
+    list_filter = ("tenant", "is_active", "deleted_at")
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
-    readonly_fields = ("id", "created_at", "updated_at")
+    readonly_fields = ("id", "created_at", "updated_at", "deleted_at")
     inlines = [CategoryInline]
+
+    def get_queryset(self, request):
+        # Override to show soft-deleted categories in the admin interface
+        return self.model.all_objects.get_queryset()
 
 
 class ProductVariantInline(admin.TabularInline):

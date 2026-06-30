@@ -17,11 +17,11 @@ def test_api_docs_accessible_by_admin():
 
 
 @pytest.mark.django_db
-def test_api_docs_not_accessible_by_anonymous_users():
+def test_api_docs_accessible_by_anonymous_users():
     client = APIClient()
     url = reverse("api-docs")
     response = client.get(url)
-    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.status_code == HTTPStatus.OK
 
 
 @pytest.mark.django_db

@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 
 from apps.users.models import User
 from apps.tenants.api.serializers import TenantSerializer
@@ -17,9 +18,11 @@ class UserSerializer(serializers.ModelSerializer[User]):
             "url": {"view_name": "api:users:user-detail", "lookup_field": "pk"},
         }
 
+    @extend_schema_field(str)
     def get_role(self, obj):
         return obj.role.upper() if obj.role else None
 
+    @extend_schema_field(bool)
     def get_is_onboarded(self, obj):
         """Forces is_onboarded to True during impersonation/support sessions."""
         request = self.context.get("request")
@@ -44,9 +47,11 @@ class UserDetailsSerializer(serializers.ModelSerializer):
         fields = ("id", "email", "name", "role", "is_verified", "must_change_password", "tenant", "is_onboarded")
         read_only_fields = ("email", "role", "is_verified")
 
+    @extend_schema_field(str)
     def get_role(self, obj):
         return obj.role.upper() if obj.role else None
 
+    @extend_schema_field(bool)
     def get_is_onboarded(self, obj):
         """Forces is_onboarded to True during impersonation/support sessions."""
         request = self.context.get("request")

@@ -4,9 +4,11 @@ from django.contrib.contenttypes.models import ContentType
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions
 from rest_framework import status
-from rest_framework import viewsets
+from rest_framework import viewsets, mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
+
+from rest_framework.views import APIView
 
 from apps.invoices.models import Invoice
 from apps.invoices.security import InvoiceSecurity
@@ -21,7 +23,7 @@ if TYPE_CHECKING:
     from apps.users.models.user import User as BoutikaUser
 
 
-class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
+class InvoiceViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     """
     API for generating, verifying, and transmitting invoices.
     Restricted to authenticated Merchants and System Admins.
@@ -30,29 +32,32 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Invoice.objects.all()
     serializer_class = InvoiceSerializer
     permission_classes = [permissions.IsAuthenticated]
+    filterset_fields = ["status", "document_type"]
+    search_fields = ["invoice_number", "customer_name", "customer_email"]
+    ordering_fields = ["issue_date", "due_date", "total_amount", "created_at"]
+    ordering = ["-created_at"]
 
     def get_queryset(self):
         # Enforce tenant isolation
         from typing import cast
 
         user = cast("BoutikaUser", self.request.user)
-        return super().get_queryset().filter(tenant=user.tenant)
+        return super().get_queryset().filter(tenant=user.tenant).select_related("source_content_type")
 
-    @action(detail=False, methods=["post"])
-    def generate(self, request, *args, **kwargs):
+    def create(self, request, *args, **kwargs):
         serializer = InvoiceGenerationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         ct = get_object_or_404(ContentType, id=serializer.validated_data["source_content_type_id"])
         model_class = ct.model_class()
         if not model_class:
-            return Response({"error": "Invalid content type"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Invalid content type"}, status=status.HTTP_400_BAD_REQUEST)
 
         obj = get_object_or_404(model_class, id=serializer.validated_data["source_object_id"])
 
         # Verify ownership
         if getattr(obj, "tenant", None) != request.user.tenant:
-            return Response({"error": "Unauthorized"}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"detail": "Unauthorized"}, status=status.HTTP_403_FORBIDDEN)
 
         invoice = InvoiceService.generate_invoice(
             obj,
@@ -62,11 +67,13 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
 
         return Response(InvoiceSerializer(invoice).data, status=status.HTTP_201_CREATED)
 
-    @action(detail=False, methods=["post"])
-    def verify(self, request, *args, **kwargs):
-        """
-        Verifies the authenticity of an uploaded invoice file.
-        """
+class InvoiceVerificationAPIView(APIView):
+    """
+    Verifies the authenticity of an uploaded invoice file.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
         serializer = InvoiceVerificationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -86,10 +93,6 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Optional: Further verify signature
-        # This is redundant if we find the exact hash in our DB,
-        # but good if we want to verify standalone metadata.
-
         return Response(
             {
                 "authentic": True,
@@ -98,23 +101,29 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
             },
         )
 
-    @action(detail=True, methods=["post"])
-    def send(self, request, pk=None, *args, **kwargs):
-        """
-        Sends the invoice via email or WhatsApp.
-        """
-        invoice = self.get_object()
+
+class InvoiceDeliveryAPIView(APIView):
+    """
+    Sends the invoice via email or WhatsApp.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk, *args, **kwargs):
+        from typing import cast
+        user = cast("BoutikaUser", request.user)
+        invoice = get_object_or_404(Invoice, pk=pk, tenant=user.tenant)
+        
         channel = request.data.get("channel", "email")
         recipient = request.data.get("recipient")
 
         if not recipient:
-            return Response({"error": "Recipient required"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Recipient required"}, status=status.HTTP_400_BAD_REQUEST)
 
         if channel == "email":
             EmailInvoiceTransmitter().send(invoice, recipient)
-            return Response({"message": "Email sent successfully"})
+            return Response(status=status.HTTP_204_NO_CONTENT)
         if channel == "whatsapp":
             # Transmission logic...
-            return Response({"message": "WhatsApp delivery initiated (Mock)"})
+            return Response(status=status.HTTP_204_NO_CONTENT)
 
-        return Response({"error": "Invalid channel"}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"detail": "Invalid channel"}, status=status.HTTP_400_BAD_REQUEST)

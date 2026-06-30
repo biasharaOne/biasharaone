@@ -2,10 +2,10 @@ from django.urls import include
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from .views import TenantViewSet
+from .views import TenantViewSet, TenantProfileAPIView, TenantMeAPIView
 from .views.subscription import (
-    SubscriptionCurrentDetailAPIView,
-    SubscriptionUpgradeRequestAPIView
+    TenantSubscriptionAPIView,
+    SubscriptionUpgradeRequestCreationAPIView
 )
 
 router = DefaultRouter()
@@ -13,7 +13,9 @@ router.register("", TenantViewSet, basename="tenant")
 
 app_name = "tenants"
 urlpatterns = [
-    path("subscription/current/", SubscriptionCurrentDetailAPIView.as_view(), name="subscription-current"),
-    path("subscription/upgrade/", SubscriptionUpgradeRequestAPIView.as_view(), name="subscription-upgrade"),
+    path("profile/", TenantProfileAPIView.as_view(), name="tenant-profile"),
+    path("me/", TenantMeAPIView.as_view(), name="tenant-me"),
+    path("subscription/", TenantSubscriptionAPIView.as_view(), name="subscription-current"),
+    path("subscription-upgrade-requests/", SubscriptionUpgradeRequestCreationAPIView.as_view(), name="subscription-upgrade"),
     path("", include(router.urls)),
 ]

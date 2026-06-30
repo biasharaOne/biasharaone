@@ -14,15 +14,19 @@ from apps.users.models.choices import UserRole
 from apps.core.models.audit import AuditLog
 from apps.access.permissions import IsSystemAdmin
 from apps.core.signals.audit import log_audit
+from apps.tenants.api.serializers import TenantSerializer
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 
 logger = logging.getLogger(__name__)
 
 
-class TenantToggleStatusAPIView(APIView):
+class TenantStatusUpdateAPIView(APIView):
     """Toggle is_active on a tenant for System Admins."""
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: TenantSerializer})
     def patch(self, request, pk, *args, **kwargs):
         try:
             tenant = Tenant.objects.get(pk=pk)
@@ -33,12 +37,9 @@ class TenantToggleStatusAPIView(APIView):
             cache.delete("platform_admin_global_overview")
             cache.delete(f"tenant_overview_{tenant.id}")
 
-            return Response({
-                "message": f"Tenant '{tenant.name}' active state toggled.",
-                "is_active": tenant.is_active
-            }, status=status.HTTP_200_OK)
+            return Response(TenantSerializer(tenant).data, status=status.HTTP_200_OK)
         except Tenant.DoesNotExist:
-            return Response({"error": "Tenant not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Tenant not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
 class TenantDestroyAPIView(DestroyAPIView):
@@ -47,6 +48,7 @@ class TenantDestroyAPIView(DestroyAPIView):
     Inherits SoftDelete logic from the model.
     """
     queryset = Tenant.objects.all()
+    serializer_class = TenantSerializer
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
@@ -55,7 +57,7 @@ class TenantDestroyAPIView(DestroyAPIView):
         log_audit(instance, AuditLog.Action.DELETE)
 
 
-class TenantImpersonateAPIView(APIView):
+class TenantImpersonationTokenAPIView(APIView):
     """
     Generates a secure, short-lived magic token for a target tenant.
     Allows a System Admin to see the platform as a Tenant Admin/Owner.
@@ -63,6 +65,7 @@ class TenantImpersonateAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: OpenApiTypes.OBJECT})
     def post(self, request, pk, *args, **kwargs):
         try:
             tenant = Tenant.objects.get(pk=pk)
@@ -80,7 +83,7 @@ class TenantImpersonateAPIView(APIView):
 
             if not target_user:
                 return Response(
-                    {"error": f"No users found for tenant '{tenant.name}' to impersonate."},
+                    {"detail": f"No users found for tenant '{tenant.name}' to impersonate."},
                     status=status.HTTP_404_NOT_FOUND
                 )
 
@@ -104,10 +107,10 @@ class TenantImpersonateAPIView(APIView):
             }, status=status.HTTP_200_OK)
 
         except Tenant.DoesNotExist:
-            return Response({"error": "Tenant not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Tenant not found"}, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
             logger.error(f"Failed to generate impersonation token: {str(e)}")
             return Response(
-                {"error": "Failed to generate access token."},
+                {"detail": "Failed to generate access token."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )

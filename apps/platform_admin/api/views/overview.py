@@ -17,6 +17,8 @@ from apps.core.models.audit import AuditLog
 from ..serializers import TenantCreateSerializer, GlobalUserSerializer
 from apps.access.permissions import IsSystemAdmin
 from apps.core.signals.audit import log_audit
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 
 try:
     from apps.sales.models.sale import Sale
@@ -40,6 +42,7 @@ class PlatformOverviewAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request, *args, **kwargs):
         user = request.user
 
@@ -85,7 +88,7 @@ class PlatformOverviewAPIView(APIView):
             tenant = user.tenant
             if not tenant:
                 return Response(
-                    {"error": "Admin user not associated with any tenant."},
+                    {"detail": "Admin user not associated with any tenant."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -117,7 +120,7 @@ class PlatformOverviewAPIView(APIView):
             return Response(data, status=status.HTTP_200_OK)
 
         return Response(
-            {"error": "You do not have administrative privileges to access this data."},
+            {"detail": "You do not have administrative privileges to access this data."},
             status=status.HTTP_403_FORBIDDEN
         )
 
@@ -128,6 +131,10 @@ class TenantListAPIView(ListAPIView):
     permission_classes = [IsSystemAdmin]
     serializer_class = TenantSerializer
     pagination_class = BoutikaPagination
+    filterset_fields = ["is_active"]
+    search_fields = ["name", "subdomain", "business_profile__email"]
+    ordering_fields = ["name", "created_at"]
+    ordering = ["-created_at"]
 
     def get_queryset(self):
         if not self.request.user.is_superuser:
@@ -202,6 +209,10 @@ class GlobalUserListAPIView(ListAPIView):
     permission_classes = [IsSystemAdmin]
     serializer_class = GlobalUserSerializer
     pagination_class = BoutikaPagination
+    filterset_fields = ["role", "is_active", "tenant_id"]
+    search_fields = ["name", "email"]
+    ordering_fields = ["name", "email", "date_joined"]
+    ordering = ["-date_joined"]
 
     def get_queryset(self):
         if not self.request.user.is_superuser:
@@ -252,6 +263,7 @@ class UserStatsAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request, *args, **kwargs):
         from django.utils import timezone
 

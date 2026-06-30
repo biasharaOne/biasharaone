@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 
 from apps.tenants.models import Tenant
 from apps.tenants.models import TenantBusinessProfile
@@ -34,10 +35,12 @@ class TenantSerializer(serializers.ModelSerializer):
             "storage_used_bytes",
             "subscription",
             "business_profile",
+            "settings",
             "created_at",
         ]
         read_only_fields = ["id", "subdomain", "created_at"]
 
+    @extend_schema_field(TenantBusinessProfileSerializer)
     def get_business_profile(self, obj):
         """Returns the profile or a default object to prevent frontend crashes."""
         try:
@@ -56,6 +59,7 @@ class TenantSerializer(serializers.ModelSerializer):
             "website": "",
         }
 
+    @extend_schema_field(dict)
     def get_subscription(self, obj):
 
         """Returns simplified subscription details if available."""

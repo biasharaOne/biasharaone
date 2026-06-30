@@ -26,7 +26,7 @@ class TestInvoiceAPI:
 
     def test_generate_from_sale(self):
         sale = SaleFactory(tenant=self.tenant)
-        url = reverse("api:invoices:invoice-generate", kwargs={"version": "v1"})
+        url = reverse("api:invoices:invoice-list", kwargs={"version": "v1"})
 
         from django.contrib.contenttypes.models import ContentType
 
@@ -80,5 +80,5 @@ class TestInvoiceAPI:
         mock_send.return_value = True
         response = self.client.post(url, {"channel": "email", "recipient": "test@example.com"})
 
-        assert response.status_code == status.HTTP_200_OK
+        assert response.status_code == status.HTTP_204_NO_CONTENT
         mock_send.assert_called_once()

@@ -1,10 +1,12 @@
 from rest_framework import permissions, status
-from rest_framework.decorators import action
 from rest_framework.mixins import CreateModelMixin, DestroyModelMixin, ListModelMixin, RetrieveModelMixin, UpdateModelMixin
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.generics import GenericAPIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from dj_rest_auth.jwt_auth import set_jwt_cookies
+from dj_rest_auth.views import LoginView, PasswordResetView, PasswordResetConfirmView
+from apps.core.api.throttling import AuthRateThrottle
 
 from apps.billing.api.mixins import QuotaEnforcementMixin
 from apps.core.api.mixins import CapabilityPermissionMixin
@@ -14,9 +16,23 @@ from apps.core.signals.audit import log_audit
 from apps.core.models.audit import AuditLog
 
 from .serializers import TenantRegistrationSerializer, UserSerializer
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 
 
-class TenantRegistrationAPIView(APIView):
+class ThrottledLoginView(LoginView):
+    throttle_classes = [AuthRateThrottle]
+
+
+class ThrottledPasswordResetView(PasswordResetView):
+    throttle_classes = [AuthRateThrottle]
+
+
+class ThrottledPasswordResetConfirmView(PasswordResetConfirmView):
+    throttle_classes = [AuthRateThrottle]
+
+
+class TenantRegistrationCreationAPIView(APIView):
     permission_classes = []
     authentication_classes = []
     serializer_class = TenantRegistrationSerializer
@@ -69,6 +85,10 @@ class UserViewSet(
     serializer_class = UserSerializer
     queryset = User.objects.all()
     lookup_field = "pk"
+    filterset_fields = ["role", "is_onboarded", "is_active", "is_superuser"]
+    search_fields = ["name", "email", "phone_number"]
+    ordering_fields = ["name", "email", "created_at"]
+    ordering = ["-created_at"]
 
     capability_map = {
         "list": "users.view",
@@ -77,21 +97,21 @@ class UserViewSet(
         "update": "users.manage",
         "partial_update": "users.manage",
         "destroy": "users.manage",
-        "me": "authenticated",  # Custom handling in mixin or override
     }
 
-    def get_permissions(self):
-        if self.action == "me":
-            return [permissions.IsAuthenticated()]
-        return super().get_permissions()
+class UserMeAPIView(GenericAPIView):
+    """
+    Get current authenticated user.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = UserSerializer
 
-    @action(detail=False)
-    def me(self, request, **kwargs):
-        serializer = UserSerializer(request.user, context={"request": request})
+    def get(self, request, *args, **kwargs):
+        serializer = self.get_serializer(request.user)
         return Response(status=status.HTTP_200_OK, data=serializer.data)
 
 
-class ImpersonationExchangeAPIView(APIView):
+class ImpersonationSessionCreationAPIView(APIView):
     """
     Exchanges a one-time Magic Token for a full JWT session.
     Used for secure support impersonation.
@@ -99,16 +119,17 @@ class ImpersonationExchangeAPIView(APIView):
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
 
+    @extend_schema(request=None, responses={200: OpenApiTypes.OBJECT})
     def post(self, request, *args, **kwargs):
         token_uuid = request.data.get("token")
         if not token_uuid:
-            return Response({"error": "Token is required."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Token is required."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             impersonation = ImpersonationToken.objects.get(token=token_uuid)
             
             if not impersonation.is_valid:
-                return Response({"error": "Token has expired or already been used."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": "Token has expired or already been used."}, status=status.HTTP_400_BAD_REQUEST)
 
             target_user = impersonation.target_user
             
@@ -151,4 +172,4 @@ class ImpersonationExchangeAPIView(APIView):
             return response
 
         except (ImpersonationToken.DoesNotExist, ValueError):
-            return Response({"error": "Invalid token provided."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Invalid token provided."}, status=status.HTTP_404_NOT_FOUND)

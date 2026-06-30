@@ -6,7 +6,7 @@ from apps.users.models.choices import UserRole
 from apps.billing.models.subscription import Subscription, SubscriptionPlan
 from django.db import transaction
 from django.core.mail import send_mail
-from django.conf import settings
+from django.conf import settings as django_settings
 from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 from allauth.account.forms import default_token_generator
@@ -14,6 +14,7 @@ from allauth.account.utils import user_pk_to_url_str
 from allauth.account.models import EmailAddress
 from apps.tenants.models.profile import TenantBusinessProfile
 import logging
+from drf_spectacular.utils import extend_schema_field
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +44,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    @extend_schema_field(dict)
     def get_context(self, obj):
         """Returns forensic metadata for the request context."""
         return {
@@ -52,6 +54,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
         }
 
 
+    @extend_schema_field(str)
     def get_severity(self, obj):
         """Maps actions to visual severity levels for the UI."""
         critical_actions = [AuditLog.Action.DELETE, AuditLog.Action.LOGIN_FAILED]
@@ -63,6 +66,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
             return "WARNING"
         return "INFO"
 
+    @extend_schema_field(dict)
     def get_actor(self, obj):
         """Returns the user responsible or a 'System' fallback."""
         if obj.user:
@@ -79,6 +83,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "ip": obj.ip_address or "internal",
         }
 
+    @extend_schema_field(dict)
     def get_target(self, obj):
         """Returns the audited object details or a 'Global' fallback."""
         try:
@@ -197,7 +202,7 @@ class TenantCreateSerializer(serializers.Serializer):
         if request and hasattr(request, "parser_context"):
             locale = request.parser_context.get("kwargs", {}).get("locale", "en")
         
-        reset_url = f"{settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
+        reset_url = f"{django_settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
         
         subject = f"Welcome to Boutika! Set up your account for {tenant.name}"
         message = (
@@ -213,7 +218,7 @@ class TenantCreateSerializer(serializers.Serializer):
             send_mail(
                 subject,
                 message,
-                settings.DEFAULT_FROM_EMAIL,
+                django_settings.DEFAULT_FROM_EMAIL,
                 [user.email],
                 fail_silently=False,
             )
@@ -256,6 +261,7 @@ class GlobalUserSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    @extend_schema_field(str)
     def get_role(self, obj):
         return obj.role.upper() if obj.role else "USER"
 
@@ -319,7 +325,7 @@ class PlatformEmployeeCreateSerializer(serializers.Serializer):
         
         # We use 'password/set' as the frontend path, but it points to the 
         # standard password reset confirm logic under the hood.
-        reset_url = f"{settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
+        reset_url = f"{django_settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
         
         subject = "Welcome to the Boutika Platform Team!"
         message = (
@@ -336,7 +342,7 @@ class PlatformEmployeeCreateSerializer(serializers.Serializer):
             send_mail(
                 subject,
                 message,
-                settings.DEFAULT_FROM_EMAIL,
+                django_settings.DEFAULT_FROM_EMAIL,
                 [user.email],
                 fail_silently=False,
             )

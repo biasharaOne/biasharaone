@@ -5,6 +5,7 @@ from apps.invoices.models import Invoice
 
 class InvoiceSerializer(serializers.ModelSerializer):
     source_model = serializers.CharField(source="source_content_type.model", read_only=True)
+    file_url = serializers.CharField(read_only=True)
 
     class Meta:
         model = Invoice

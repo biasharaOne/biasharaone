@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from apps.billing.models.subscription import SubscriptionPlan, Subscription
+from drf_spectacular.utils import extend_schema_field
 
 
 class SubscriptionPlanSerializer(serializers.ModelSerializer):
@@ -11,6 +12,7 @@ class SubscriptionPlanSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SubscriptionPlan
+        ref_name = "AdminSubscriptionPlan"
         fields = [
             "id", "name", "slug", "description", 
             "price_monthly", "price_yearly", "currency",
@@ -20,6 +22,7 @@ class SubscriptionPlanSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at"]
 
+    @extend_schema_field(int)
     def get_active_subscriptions_count(self, obj):
         """
         Returns the number of non-deleted subscriptions currently tied to this plan.

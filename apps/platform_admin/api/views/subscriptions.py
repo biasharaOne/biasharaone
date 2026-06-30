@@ -17,6 +17,9 @@ from ..serializers.subscriptions import (
     SubscriptionPaymentSerializer
 )
 
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+
 from apps.tenants.models.tenant import Tenant
 from datetime import timedelta
 
@@ -28,6 +31,7 @@ class SubscriptionStatsAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request, *args, **kwargs):
         now = timezone.now()
         thirty_days_ago = now - timedelta(days=30)
@@ -123,6 +127,10 @@ class SubscriptionListAPIView(ListAPIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
     serializer_class = SubscriptionSerializer
+    filterset_fields = ["status", "plan"]
+    search_fields = ["tenant__name", "plan__name"]
+    ordering_fields = ["start_date", "current_period_end", "created_at"]
+    ordering = ["-start_date"]
 
     def get_queryset(self):
         queryset = Subscription.objects.all().select_related('tenant', 'plan').order_by('-start_date')
@@ -144,11 +152,12 @@ class SubscriptionListAPIView(ListAPIView):
             
         return queryset
 
-class SubscriptionValidateAPIView(APIView):
+class SubscriptionValidationAPIView(APIView):
     """Manually validate/activate a subscription and record payment."""
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: SubscriptionSerializer})
     def post(self, request, pk, *args, **kwargs):
         try:
             subscription = Subscription.objects.get(pk=pk)
@@ -158,12 +167,11 @@ class SubscriptionValidateAPIView(APIView):
             days = int(request.data.get('days', 30))
             
             if not amount or not method:
-                return Response({"error": "Amount and method are required."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": "Amount and method are required."}, status=status.HTTP_400_BAD_REQUEST)
 
             # 1. Security Check: Idempotency (Duplicate Transaction ID)
             if reference and SubscriptionPayment.objects.filter(reference=reference).exists():
                 return Response({
-                    "error": "Duplicate Transaction Reference",
                     "detail": f"A payment with reference '{reference}' already exists in the system."
                 }, status=status.HTTP_409_CONFLICT)
 
@@ -208,33 +216,32 @@ class SubscriptionValidateAPIView(APIView):
                     }
                 )
 
-            stacking_msg = " (Consecutive month added)" if base_date > timezone.now() else ""
-            return Response({
-                "message": f"Subscription validated successfully{stacking_msg}.",
-                "new_expiry": subscription.current_period_end,
-                "payment_id": payment.id,
-                "is_stacking": base_date > timezone.now()
-            })
+            return Response(SubscriptionSerializer(subscription).data, status=status.HTTP_200_OK)
         except Subscription.DoesNotExist:
-            return Response({"error": "Subscription not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Subscription not found"}, status=status.HTTP_404_NOT_FOUND)
 
 class SubscriptionRequestListAPIView(ListAPIView):
     """List pending plan upgrade requests."""
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
     serializer_class = SubscriptionChangeRequestSerializer
+    filterset_fields = ["status", "plan"]
+    search_fields = ["tenant__name", "plan__name"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
 
     def get_queryset(self):
         return SubscriptionChangeRequest.objects.all().select_related(
             'tenant', 'plan', 'requested_by'
         ).order_by('-created_at')
 
-class SubscriptionRequestActionAPIView(APIView):
+class SubscriptionRequestStatusAPIView(APIView):
     """Approve or Reject a subscription change request."""
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
-    def post(self, request, pk, *args, **kwargs):
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={200: SubscriptionChangeRequestSerializer})
+    def patch(self, request, pk, *args, **kwargs):
         action = request.data.get('action') # 'APPROVE' or 'REJECT'
         notes = request.data.get('notes', '')
         
@@ -242,7 +249,7 @@ class SubscriptionRequestActionAPIView(APIView):
             change_request = SubscriptionChangeRequest.objects.get(pk=pk)
             
             if change_request.status != SubscriptionChangeRequest.Status.PENDING:
-                return Response({"error": "Request is already processed."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": "Request is already processed."}, status=status.HTTP_400_BAD_REQUEST)
 
             with transaction.atomic():
                 if action == 'APPROVE':
@@ -269,8 +276,7 @@ class SubscriptionRequestActionAPIView(APIView):
                             "to_plan": change_request.plan.slug
                         }
                     )
-                    
-                    return Response({"message": f"Upgrade to {change_request.plan.name} approved and active."})
+                    return Response(SubscriptionChangeRequestSerializer(change_request).data, status=status.HTTP_200_OK)
 
                 elif action == 'REJECT':
                     change_request.status = SubscriptionChangeRequest.Status.REJECTED
@@ -278,30 +284,35 @@ class SubscriptionRequestActionAPIView(APIView):
                     change_request.admin_notes = notes
                     change_request.save()
                     
-                    return Response({"message": "Request rejected."})
+                    return Response(SubscriptionChangeRequestSerializer(change_request).data, status=status.HTTP_200_OK)
                 
                 else:
-                    return Response({"error": "Invalid action."}, status=status.HTTP_400_BAD_REQUEST)
+                    return Response({"detail": "Invalid action."}, status=status.HTTP_400_BAD_REQUEST)
 
         except SubscriptionChangeRequest.DoesNotExist:
-            return Response({"error": "Request not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Request not found"}, status=status.HTTP_404_NOT_FOUND)
 
 class SubscriptionPaymentHistoryAPIView(ListAPIView):
     """List payment history for a specific subscription."""
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
     serializer_class = SubscriptionPaymentSerializer
+    filterset_fields = ["status", "method"]
+    search_fields = ["reference", "notes"]
+    ordering_fields = ["amount", "created_at"]
+    ordering = ["-created_at"]
 
     def get_queryset(self):
         subscription_id = self.kwargs.get('subscription_id')
         return SubscriptionPayment.objects.filter(subscription_id=subscription_id).order_by('-created_at')
 
-class SubscriptionToggleBlockAPIView(APIView):
+class SubscriptionStatusUpdateAPIView(APIView):
     """Suspend or reactivate a tenant subscription."""
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
-    def post(self, request, pk, *args, **kwargs):
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={200: SubscriptionSerializer})
+    def patch(self, request, pk, *args, **kwargs):
         try:
             subscription = Subscription.objects.get(pk=pk)
             subscription.is_blocked = not subscription.is_blocked
@@ -314,10 +325,6 @@ class SubscriptionToggleBlockAPIView(APIView):
                 user=request.user, 
                 change_set={"is_blocked": subscription.is_blocked}
             )
-            
-            return Response({
-                "message": f"Subscription successfully {status_text}.",
-                "is_blocked": subscription.is_blocked
-            })
+            return Response(SubscriptionSerializer(subscription).data, status=status.HTTP_200_OK)
         except Subscription.DoesNotExist:
-            return Response({"error": "Subscription not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Subscription not found"}, status=status.HTTP_404_NOT_FOUND)

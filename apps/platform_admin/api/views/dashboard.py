@@ -5,6 +5,8 @@ from dj_rest_auth.jwt_auth import JWTCookieAuthentication
 from apps.access.permissions import IsSystemAdmin
 from apps.billing.models.subscription import SubscriptionChangeRequest, SubscriptionPayment
 from apps.tenants.models.tenant import Tenant
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 
 class PlatformPulseAPIView(APIView):
     """
@@ -14,6 +16,7 @@ class PlatformPulseAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request, *args, **kwargs):
         pulse_events = []
         

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from django.core.cache import cache
 from django.db import connection
 from django_redis import get_redis_connection
+import json
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
@@ -19,6 +20,8 @@ from dj_rest_auth.jwt_auth import JWTCookieAuthentication
 from apps.access.permissions import IsSystemAdmin
 from apps.core.api.serializers import HealthCheckSerializer
 from apps.core.models import SystemMetric
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 
 
 @ensure_csrf_cookie
@@ -150,6 +153,7 @@ class SystemMetricsAPIView(APIView):
     permission_classes = [IsSystemAdmin]
     authentication_classes = [JWTCookieAuthentication]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request, *args, **kwargs):
         try:
             hours_param = request.query_params.get("hours", "24")
@@ -187,6 +191,20 @@ class SystemMetricsAPIView(APIView):
                 "memory": mem,
                 "cpu": cpu
             })
+            
+        # Fetch the last 100 API requests from Redis Buffer for real-time visibility
+        recent_requests = []
+        try:
+            redis_conn = get_redis_connection("default")
+            raw_logs = redis_conn.lrange("api_monitoring_logs", 0, 99)
+            recent_requests = [json.loads(log.decode('utf-8')) for log in raw_logs if log]
+        except Exception:
+            pass
 
-        return Response({"data": data_points}, status=status.HTTP_200_OK)
+        response_data = {
+            "system_metrics": data_points,
+            "recent_api_requests": recent_requests
+        }
+
+        return Response(response_data, status=status.HTTP_200_OK)
 

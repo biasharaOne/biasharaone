@@ -69,8 +69,8 @@ def boutika_cache_page(timeout):
 
             tenant_id = str(tenant_id) if tenant_id else "global"
 
-            # Use a dynamic key_prefix to isolate caches per tenant
-            return cache_page(timeout, key_prefix=f"tenant:{tenant_id}")(view_func)(request, *args, **kwargs)
+            # Use a dynamic key_prefix to isolate caches per tenant and namespace by 'api'
+            return cache_page(timeout, key_prefix=f"tenant:{tenant_id}:api")(view_func)(request, *args, **kwargs)
 
         return _wrapped_view
 

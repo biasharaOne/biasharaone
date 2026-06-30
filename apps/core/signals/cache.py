@@ -7,6 +7,10 @@ from apps.products.models.category import Category
 from apps.products.models.product import Product
 from apps.products.models.variant import ProductVariant
 from apps.tenants.models.profile import TenantBusinessProfile
+from apps.inventory.models import Warehouse, Stock
+from apps.customers.models import Customer
+from apps.billing.models.subscription import SubscriptionPlan
+from apps.payments.models import ExchangeRateLog
 
 
 @receiver([post_save, post_delete], sender=Product)
@@ -31,4 +35,34 @@ def invalidate_category_cache(sender, instance, **kwargs):
 @receiver([post_save, post_delete], sender=TenantBusinessProfile)
 def invalidate_profile_cache(sender, instance, **kwargs):
     """Clear tenant profile API cache when business profile details change."""
+    BoutikaCacheService.clear_tenant_cache(instance.tenant_id, "api")
+
+
+@receiver([post_save, post_delete], sender=Warehouse)
+def invalidate_warehouse_cache(sender, instance, **kwargs):
+    """Clear API cache when a warehouse is modified."""
+    BoutikaCacheService.clear_tenant_cache(instance.tenant_id, "api")
+
+
+@receiver([post_save, post_delete], sender=Stock)
+def invalidate_stock_cache(sender, instance, **kwargs):
+    """Clear API cache when stock is modified."""
+    BoutikaCacheService.clear_tenant_cache(instance.warehouse.tenant_id, "api")
+
+
+@receiver([post_save, post_delete], sender=Customer)
+def invalidate_customer_cache(sender, instance, **kwargs):
+    """Clear API cache when a customer is modified."""
+    BoutikaCacheService.clear_tenant_cache(instance.tenant_id, "api")
+
+
+@receiver([post_save, post_delete], sender=SubscriptionPlan)
+def invalidate_subscription_plan_cache(sender, instance, **kwargs):
+    """Clear API cache when a subscription plan is modified."""
+    BoutikaCacheService.clear_tenant_cache("global", "api")
+
+
+@receiver([post_save, post_delete], sender=ExchangeRateLog)
+def invalidate_exchange_rate_cache(sender, instance, **kwargs):
+    """Clear API cache when an exchange rate is updated."""
     BoutikaCacheService.clear_tenant_cache(instance.tenant_id, "api")

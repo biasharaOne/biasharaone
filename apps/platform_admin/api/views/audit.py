@@ -18,6 +18,10 @@ class AuditLogListAPIView(ListAPIView):
     permission_classes = [IsSystemAdmin]
     serializer_class = AuditLogSerializer
     pagination_class = BoutikaPagination
+    filterset_fields = ["action", "user", "tenant"]
+    search_fields = ["user__email", "user__name", "tenant__name"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
 
     def get_queryset(self):
         from django.db.models import Q

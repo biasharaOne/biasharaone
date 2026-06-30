@@ -29,8 +29,7 @@ class TestReportsAPI:
 
         # 3. Assert
         assert response.status_code == 200
-        assert response.data["success"] is True
-        assert "sales" in response.data["data"]
+        assert "sales" in response.data
 
     def test_financial_reports_restricted_on_free_plan(self):
         """Test that financial reports are blocked on the Free plan."""
@@ -73,4 +72,4 @@ class TestReportsAPI:
 
         # 3. Assert
         assert response.status_code == 200
-        assert "debt_aging" in response.data["data"]
+        assert "debt_aging" in response.data

@@ -6,7 +6,7 @@ from apps.tenants.api.permissions import IsTenantOwnerOrAdmin
 from apps.billing.models.subscription import SubscriptionChangeRequest
 from apps.platform_admin.api.serializers.subscriptions import SubscriptionSerializer, SubscriptionChangeRequestSerializer
 
-class SubscriptionUpgradeRequestAPIView(CreateAPIView):
+class SubscriptionUpgradeRequestCreationAPIView(CreateAPIView):
     """Allow Business Owners to submit an upgrade request."""
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsTenantOwnerOrAdmin]
@@ -19,7 +19,7 @@ class SubscriptionUpgradeRequestAPIView(CreateAPIView):
             status=SubscriptionChangeRequest.Status.PENDING
         )
 
-class SubscriptionCurrentDetailAPIView(RetrieveAPIView):
+class TenantSubscriptionAPIView(RetrieveAPIView):
     """View current subscription status for the logged-in tenant."""
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsTenantOwnerOrAdmin]
@@ -32,6 +32,6 @@ class SubscriptionCurrentDetailAPIView(RetrieveAPIView):
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         if not instance:
-            return Response({"error": "No active subscription found."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "No active subscription found."}, status=status.HTTP_404_NOT_FOUND)
         serializer = self.get_serializer(instance)
         return Response(serializer.data)

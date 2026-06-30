@@ -35,9 +35,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -59,9 +59,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -76,9 +76,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -118,9 +118,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -146,9 +146,9 @@ paths:
               $ref: '#/components/schemas/SubscriptionPlan'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -165,13 +165,14 @@ paths:
         name: slug
         schema:
           type: string
+          description: Unique identifier used for API and logic.
         required: true
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -187,6 +188,7 @@ paths:
         name: slug
         schema:
           type: string
+          description: Unique identifier used for API and logic.
         required: true
       tags:
       - v1
@@ -203,9 +205,9 @@ paths:
               $ref: '#/components/schemas/SubscriptionPlan'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -221,6 +223,7 @@ paths:
         name: slug
         schema:
           type: string
+          description: Unique identifier used for API and logic.
         required: true
       tags:
       - v1
@@ -236,9 +239,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedSubscriptionPlan'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -254,13 +257,14 @@ paths:
         name: slug
         schema:
           type: string
+          description: Unique identifier used for API and logic.
         required: true
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
@@ -296,9 +300,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -321,9 +325,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -331,9 +335,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/SubscriptionOverview'
           description: ''
-  /api/v1/billing/system/subscriptions/{id}/cancel/:
+  /api/v1/billing/system/subscriptions/{id}/cancellation/:
     post:
-      operationId: v1_billing_system_subscriptions_cancel_create
+      operationId: v1_billing_system_subscriptions_cancellation_create
       description: Overview of all tenant subscriptions for System Admins.
       parameters:
       - in: path
@@ -357,9 +361,9 @@ paths:
             schema:
               $ref: '#/components/schemas/SubscriptionOverview'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -424,9 +428,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -449,9 +453,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -493,9 +497,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -523,9 +527,9 @@ paths:
               $ref: '#/components/schemas/Customer'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -550,9 +554,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -588,9 +592,9 @@ paths:
               $ref: '#/components/schemas/Customer'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -625,9 +629,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedCustomer'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -651,9 +655,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
@@ -672,9 +676,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -682,9 +686,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Customer'
           description: ''
-  /api/v1/customers/profiles/{id}/pay/:
+  /api/v1/customers/profiles/{id}/payments/:
     post:
-      operationId: v1_customers_profiles_pay_create
+      operationId: v1_customers_profiles_payments_create
       description: Record a payment against a customer's debt.
       parameters:
       - in: path
@@ -709,9 +713,9 @@ paths:
               $ref: '#/components/schemas/Customer'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -719,9 +723,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/Customer'
           description: ''
-  /api/v1/inventory/actions/receive/:
+  /api/v1/health/:
+    get:
+      operationId: v1_health_retrieve
+      description: Lightweight health check for production monitoring (UptimeRobot,
+        K8s Liveness, etc.)
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheck'
+          description: ''
+  /api/v1/health/metrics/:
+    get:
+      operationId: v1_health_metrics_retrieve
+      description: |-
+        Simulates real-time system metrics telemetry data.
+        Requires SystemAdmin permissions.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/inventory/actions/receipts/:
     post:
-      operationId: v1_inventory_actions_receive_create
+      operationId: v1_inventory_actions_receipts_create
       description: Record incoming goods into a warehouse.
       tags:
       - v1
@@ -738,9 +777,9 @@ paths:
               $ref: '#/components/schemas/StockAction'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -748,9 +787,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/StockAction'
           description: ''
-  /api/v1/inventory/actions/transfer/:
+  /api/v1/inventory/actions/transfers/:
     post:
-      operationId: v1_inventory_actions_transfer_create
+      operationId: v1_inventory_actions_transfers_create
       description: Move stock between warehouses.
       tags:
       - v1
@@ -758,24 +797,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StockAction'
+              $ref: '#/components/schemas/StockTransfer'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/StockAction'
+              $ref: '#/components/schemas/StockTransfer'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/StockAction'
+              $ref: '#/components/schemas/StockTransfer'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockAction'
+                $ref: '#/components/schemas/StockTransfer'
           description: ''
   /api/v1/inventory/movements/:
     get:
@@ -838,9 +877,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -863,9 +902,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -919,9 +958,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -944,9 +983,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -988,9 +1027,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1018,9 +1057,9 @@ paths:
               $ref: '#/components/schemas/Warehouse'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -1045,9 +1084,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1083,9 +1122,9 @@ paths:
               $ref: '#/components/schemas/Warehouse'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1120,9 +1159,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedWarehouse'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1146,9 +1185,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
@@ -1186,15 +1225,45 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedInvoiceList'
+          description: ''
+    post:
+      operationId: v1_invoices_create
+      description: |-
+        API for generating, verifying, and transmitting invoices.
+        Restricted to authenticated Merchants and System Admins.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
           description: ''
   /api/v1/invoices/{id}/:
     get:
@@ -1213,9 +1282,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1223,9 +1292,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Invoice'
           description: ''
-  /api/v1/invoices/{id}/send/:
+  /api/v1/invoices/{id}/deliveries/:
     post:
-      operationId: v1_invoices_send_create
+      operationId: v1_invoices_deliveries_create
       description: Sends the invoice via email or WhatsApp.
       parameters:
       - in: path
@@ -1250,9 +1319,9 @@ paths:
               $ref: '#/components/schemas/Invoice'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1260,40 +1329,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Invoice'
           description: ''
-  /api/v1/invoices/generate/:
+  /api/v1/invoices/verifications/:
     post:
-      operationId: v1_invoices_generate_create
-      description: |-
-        API for generating, verifying, and transmitting invoices.
-        Restricted to authenticated Merchants and System Admins.
-      tags:
-      - v1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Invoice'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/Invoice'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/Invoice'
-        required: true
-      security:
-      - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Invoice'
-          description: ''
-  /api/v1/invoices/verify/:
-    post:
-      operationId: v1_invoices_verify_create
+      operationId: v1_invoices_verifications_create
       description: Verifies the authenticity of an uploaded invoice file.
       tags:
       - v1
@@ -1310,9 +1348,9 @@ paths:
               $ref: '#/components/schemas/Invoice'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1351,9 +1389,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1378,9 +1416,9 @@ paths:
               $ref: '#/components/schemas/Device'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -1402,9 +1440,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1437,9 +1475,9 @@ paths:
               $ref: '#/components/schemas/Device'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1471,9 +1509,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedDevice'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1494,9 +1532,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
@@ -1531,9 +1569,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1555,9 +1593,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1565,9 +1603,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Notification'
           description: ''
-  /api/v1/notifications/notifications/{id}/read/:
+  /api/v1/notifications/notifications/{id}/read-status/:
     patch:
-      operationId: v1_notifications_notifications_read_partial_update
+      operationId: v1_notifications_notifications_read_status_partial_update
       parameters:
       - in: path
         name: id
@@ -1590,9 +1628,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedNotification'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1600,9 +1638,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Notification'
           description: ''
-  /api/v1/notifications/notifications/read-all/:
+  /api/v1/notifications/notifications/bulk-read-status/:
     patch:
-      operationId: v1_notifications_notifications_read_all_partial_update
+      operationId: v1_notifications_notifications_bulk_read_status_partial_update
       tags:
       - v1
       requestBody:
@@ -1617,9 +1655,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedNotification'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1658,9 +1696,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1685,9 +1723,9 @@ paths:
               $ref: '#/components/schemas/NotificationPreference'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -1708,9 +1746,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1742,9 +1780,9 @@ paths:
               $ref: '#/components/schemas/NotificationPreference'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1775,9 +1813,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedNotificationPreference'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1797,21 +1835,22 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
   /api/v1/payments/currencies/:
     get:
       operationId: v1_payments_currencies_list
+      description: Read-only list of supported currencies.
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1824,13 +1863,13 @@ paths:
   /api/v1/payments/exchange-rates/current/:
     get:
       operationId: v1_payments_exchange_rates_current_retrieve
-      description: Get the current USD -> CDF rate for the tenant.
+      description: Get or update the current USD -> CDF rate for the tenant.
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1838,10 +1877,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExchangeRateLog'
           description: ''
-  /api/v1/payments/exchange-rates/update_rate/:
     post:
-      operationId: v1_payments_exchange_rates_update_rate_create
-      description: Update the current exchange rate and log it.
+      operationId: v1_payments_exchange_rates_current_create
+      description: Get or update the current USD -> CDF rate for the tenant.
       tags:
       - v1
       requestBody:
@@ -1857,9 +1895,9 @@ paths:
               $ref: '#/components/schemas/ExchangeRateLog'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1901,9 +1939,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -1928,15 +1966,1048 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/platform-admin/audit-logs/:
+    get:
+      operationId: v1_platform_admin_audit_logs_list
+      description: |-
+        Paginated view of all platform audit logs for System Admins.
+        Supports filtering by tenant, action, user, and content type.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/platform-admin/dashboard/pulse/:
+    get:
+      operationId: v1_platform_admin_dashboard_pulse_retrieve
+      description: |-
+        Unified system event stream with priority ranking (P0, P1, P2).
+        Aggregates upgrades, alerts, and revenue events.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/platform-admin/overview/:
+    get:
+      operationId: v1_platform_admin_overview_retrieve
+      description: |-
+        Unified Endpoint providing high-level system overview data.
+        Provides full access to System Admins and restrictive access to Tenant Admins.
+        Includes caching for optimal performance.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/platform-admin/plans/:
+    get:
+      operationId: v1_platform_admin_plans_list
+      description: List all subscription plans or create a new one.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminSubscriptionPlanList'
+          description: ''
+    post:
+      operationId: v1_platform_admin_plans_create
+      description: List all subscription plans or create a new one.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSubscriptionPlan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminSubscriptionPlan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminSubscriptionPlan'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSubscriptionPlan'
+          description: ''
+  /api/v1/platform-admin/plans/{id}/:
+    get:
+      operationId: v1_platform_admin_plans_retrieve
+      description: Retrieve, update or delete a specific subscription plan.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSubscriptionPlan'
+          description: ''
+    put:
+      operationId: v1_platform_admin_plans_update
+      description: Retrieve, update or delete a specific subscription plan.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSubscriptionPlan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminSubscriptionPlan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminSubscriptionPlan'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSubscriptionPlan'
+          description: ''
+    patch:
+      operationId: v1_platform_admin_plans_partial_update
+      description: Retrieve, update or delete a specific subscription plan.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSubscriptionPlan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSubscriptionPlan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSubscriptionPlan'
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSubscriptionPlan'
+          description: ''
+    delete:
+      operationId: v1_platform_admin_plans_destroy
+      description: Retrieve, update or delete a specific subscription plan.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/platform-admin/plans/{id}/restoration/:
+    post:
+      operationId: v1_platform_admin_plans_restoration_create
+      description: Restore a soft-deleted subscription plan.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/platform-admin/settings/:
+    get:
+      operationId: v1_platform_admin_settings_retrieve
+      description: |-
+        Retrieve or update global platform settings.
+        This is a singleton endpoint.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformSettings'
+          description: ''
+    put:
+      operationId: v1_platform_admin_settings_update
+      description: |-
+        Retrieve or update global platform settings.
+        This is a singleton endpoint.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformSettings'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlatformSettings'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlatformSettings'
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformSettings'
+          description: ''
+    patch:
+      operationId: v1_platform_admin_settings_partial_update
+      description: |-
+        Retrieve or update global platform settings.
+        This is a singleton endpoint.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettings'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettings'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettings'
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformSettings'
+          description: ''
+  /api/v1/platform-admin/subscriptions/:
+    get:
+      operationId: v1_platform_admin_subscriptions_list
+      description: List all tenant subscriptions with filtering.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubscriptionList'
+          description: ''
+  /api/v1/platform-admin/subscriptions/{id}/status/:
+    patch:
+      operationId: v1_platform_admin_subscriptions_status_partial_update
+      description: Suspend or reactivate a tenant subscription.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/platform-admin/subscriptions/{id}/validation/:
+    post:
+      operationId: v1_platform_admin_subscriptions_validation_create
+      description: Manually validate/activate a subscription and record payment.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/platform-admin/subscriptions/{subscription_id}/payments/:
+    get:
+      operationId: v1_platform_admin_subscriptions_payments_list
+      description: List payment history for a specific subscription.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: path
+        name: subscription_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubscriptionPaymentList'
+          description: ''
+  /api/v1/platform-admin/subscriptions/requests/:
+    get:
+      operationId: v1_platform_admin_subscriptions_requests_list
+      description: List pending plan upgrade requests.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubscriptionChangeRequestList'
+          description: ''
+  /api/v1/platform-admin/subscriptions/requests/{id}/status/:
+    patch:
+      operationId: v1_platform_admin_subscriptions_requests_status_partial_update
+      description: Approve or Reject a subscription change request.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionChangeRequest'
+          description: ''
+  /api/v1/platform-admin/subscriptions/stats/:
+    get:
+      operationId: v1_platform_admin_subscriptions_stats_retrieve
+      description: |-
+        Enhanced KPIs and Analytics for the Global Loom Dashboard.
+        Provides growth metrics, history arrays, and platform health telemetry.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/platform-admin/tenants/:
+    get:
+      operationId: v1_platform_admin_tenants_list
+      description: Paginated view of all tenants for System Admins with filtering
+        capabilities.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTenantList'
+          description: ''
+    post:
+      operationId: v1_platform_admin_tenants_create
+      description: Onboard a new organization.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+  /api/v1/platform-admin/tenants/{id}/:
+    delete:
+      operationId: v1_platform_admin_tenants_destroy
+      description: |-
+        Soft-deletes a tenant.
+        Inherits SoftDelete logic from the model.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/platform-admin/tenants/{id}/impersonation-token/:
+    post:
+      operationId: v1_platform_admin_tenants_impersonation_token_create
+      description: |-
+        Generates a secure, short-lived magic token for a target tenant.
+        Allows a System Admin to see the platform as a Tenant Admin/Owner.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/platform-admin/tenants/{id}/status/:
+    patch:
+      operationId: v1_platform_admin_tenants_status_partial_update
+      description: Toggle is_active on a tenant for System Admins.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+  /api/v1/platform-admin/users/:
+    get:
+      operationId: v1_platform_admin_users_list
+      description: Paginated view of all users for System Admins with filtering capabilities.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGlobalUserList'
+          description: ''
+  /api/v1/platform-admin/users/{id}/impersonation-token/:
+    post:
+      operationId: v1_platform_admin_users_impersonation_token_create
+      description: |-
+        Directly impersonate a specific user ID.
+        Reuses the ImpersonationToken handshake system.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/platform-admin/users/{id}/password-change-requirement/:
+    post:
+      operationId: v1_platform_admin_users_password_change_requirement_create
+      description: Toggle the 'must_change_password' flag for a user.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/platform-admin/users/{id}/password-reset-email/:
+    post:
+      operationId: v1_platform_admin_users_password_reset_email_create
+      description: |-
+        Triggers a standard password reset email for a user.
+        Uses dj_rest_auth/allauth infrastructure.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/platform-admin/users/{id}/role/:
+    patch:
+      operationId: v1_platform_admin_users_role_partial_update
+      description: |-
+        Change a user's role globally.
+        STRICT SECURITY: Locked to Superusers only.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/platform-admin/users/{id}/sessions/:
+    delete:
+      operationId: v1_platform_admin_users_sessions_destroy
+      description: |-
+        Full account revocation: blacklists all active JWT sessions AND deactivates the user account.
+        - Blacklisting tokens forces immediate logout across all active devices.
+        - Setting is_active=False prevents any new logins until an admin re-activates the account.
+        Self-revocation is blocked to prevent accidental lockout.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/platform-admin/users/{id}/status/:
+    patch:
+      operationId: v1_platform_admin_users_status_partial_update
+      description: |-
+        Toggle is_active on a specific user.
+        Prevents self-deactivation for security.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/platform-admin/users/{id}/verification/:
+    post:
+      operationId: v1_platform_admin_users_verification_create
+      description: |-
+        Manually mark a user as verified.
+        Synchronizes both User.is_verified and Allauth EmailAddress.verified.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/platform-admin/users/employees/:
+    post:
+      operationId: v1_platform_admin_users_employees_create
+      description: |-
+        Dedicated endpoint for System Admins to create Boutika Platform Employees.
+        These users operate globally and are not linked to any specific tenant.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformEmployeeCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlatformEmployeeCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlatformEmployeeCreate'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformEmployeeCreate'
+          description: ''
+  /api/v1/platform-admin/users/export/:
+    get:
+      operationId: v1_platform_admin_users_export_retrieve
+      description: |-
+        Exports the user list to CSV format using a streaming response.
+        Supports the same filtering as the GlobalUserListAPIView.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/platform-admin/users/stats/:
+    get:
+      operationId: v1_platform_admin_users_stats_retrieve
+      description: Provides high-level metrics for the global user management dashboard.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/products/:
     get:
@@ -2003,9 +3074,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2031,9 +3102,9 @@ paths:
               $ref: '#/components/schemas/Product'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -2056,9 +3127,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2092,9 +3163,9 @@ paths:
               $ref: '#/components/schemas/Product'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2127,9 +3198,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedProduct'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2151,9 +3222,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
@@ -2202,9 +3273,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2230,9 +3301,9 @@ paths:
               $ref: '#/components/schemas/Category'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -2255,9 +3326,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2291,9 +3362,9 @@ paths:
               $ref: '#/components/schemas/Category'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2326,9 +3397,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedCategory'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2350,9 +3421,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
@@ -2420,9 +3491,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2448,9 +3519,9 @@ paths:
               $ref: '#/components/schemas/ProductVariant'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -2473,9 +3544,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2509,9 +3580,9 @@ paths:
               $ref: '#/components/schemas/ProductVariant'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2544,9 +3615,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedProductVariant'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2568,9 +3639,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
@@ -2581,9 +3652,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2600,9 +3671,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2617,9 +3688,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2634,9 +3705,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2651,9 +3722,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2668,9 +3739,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2685,12 +3756,17 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/reports/export/debt/:
     get:
       operationId: v1_reports_export_debt_retrieve
@@ -2698,12 +3774,17 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/reports/export/inventory/:
     get:
       operationId: v1_reports_export_inventory_retrieve
@@ -2711,12 +3792,17 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/reports/export/sales/:
     get:
       operationId: v1_reports_export_sales_retrieve
@@ -2724,12 +3810,17 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/reports/platform/:
     get:
       operationId: v1_reports_platform_list
@@ -2737,9 +3828,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2756,9 +3847,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2773,9 +3864,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2817,9 +3908,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2845,9 +3936,9 @@ paths:
               $ref: '#/components/schemas/Sale'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -2872,9 +3963,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2910,9 +4001,9 @@ paths:
               $ref: '#/components/schemas/Sale'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2947,9 +4038,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedSale'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -2973,12 +4064,377 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
+  /api/v1/tenants/:
+    get:
+      operationId: v1_tenants_list
+      description: Management API for Tenants.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTenantList'
+          description: ''
+    post:
+      operationId: v1_tenants_create
+      description: Management API for Tenants.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+  /api/v1/tenants/{id}/:
+    get:
+      operationId: v1_tenants_retrieve
+      description: Management API for Tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Tenant.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+    put:
+      operationId: v1_tenants_update
+      description: Management API for Tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Tenant.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+    patch:
+      operationId: v1_tenants_partial_update
+      description: Management API for Tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Tenant.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+    delete:
+      operationId: v1_tenants_destroy
+      description: Management API for Tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Tenant.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/tenants/me/:
+    get:
+      operationId: v1_tenants_me_retrieve
+      description: Endpoint to manage the current user's Tenant settings (currency,
+        exchange rate).
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+    put:
+      operationId: v1_tenants_me_update
+      description: Endpoint to manage the current user's Tenant settings (currency,
+        exchange rate).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+    patch:
+      operationId: v1_tenants_me_partial_update
+      description: Endpoint to manage the current user's Tenant settings (currency,
+        exchange rate).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+  /api/v1/tenants/profile/:
+    get:
+      operationId: v1_tenants_profile_retrieve
+      description: Endpoint to manage the TenantBusinessProfile.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+    put:
+      operationId: v1_tenants_profile_update
+      description: Endpoint to manage the TenantBusinessProfile.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tenant'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+    patch:
+      operationId: v1_tenants_profile_partial_update
+      description: Endpoint to manage the TenantBusinessProfile.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTenant'
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+  /api/v1/tenants/subscription/:
+    get:
+      operationId: v1_tenants_subscription_retrieve
+      description: View current subscription status for the logged-in tenant.
+      tags:
+      - v1
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/tenants/subscription-upgrade-requests/:
+    post:
+      operationId: v1_tenants_subscription_upgrade_requests_create
+      description: Allow Business Owners to submit an upgrade request.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubscriptionChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubscriptionChangeRequest'
+        required: true
+      security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionChangeRequest'
+          description: ''
   /api/v1/users/:
     get:
       operationId: v1_users_list
@@ -3011,9 +4467,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -3039,9 +4495,9 @@ paths:
               $ref: '#/components/schemas/User'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '201':
           content:
@@ -3064,9 +4520,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -3100,9 +4556,9 @@ paths:
               $ref: '#/components/schemas/User'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -3135,9 +4591,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedUser'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -3159,12 +4615,30 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '204':
           description: No response body
+  /api/v1/users/auth/impersonation-sessions/:
+    post:
+      operationId: v1_users_auth_impersonation_sessions_create
+      description: |-
+        Exchanges a one-time Magic Token for a full JWT session.
+        Used for secure support impersonation.
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/users/auth/login/:
     post:
       operationId: v1_users_auth_login_create
@@ -3191,16 +4665,16 @@ paths:
               $ref: '#/components/schemas/Login'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       - {}
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/JWT'
+                $ref: '#/components/schemas/CustomJWT'
           description: ''
   /api/v1/users/auth/logout/:
     post:
@@ -3213,9 +4687,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       - {}
       responses:
         '200':
@@ -3247,9 +4721,9 @@ paths:
               $ref: '#/components/schemas/PasswordChange'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -3280,9 +4754,9 @@ paths:
               $ref: '#/components/schemas/PasswordReset'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       - {}
       responses:
         '200':
@@ -3307,18 +4781,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PasswordResetConfirm'
+              $ref: '#/components/schemas/CustomPasswordResetConfirm'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PasswordResetConfirm'
+              $ref: '#/components/schemas/CustomPasswordResetConfirm'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PasswordResetConfirm'
+              $ref: '#/components/schemas/CustomPasswordResetConfirm'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       - {}
       responses:
         '200':
@@ -3326,30 +4800,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RestAuthDetail'
-          description: ''
-  /api/v1/users/auth/register/:
-    post:
-      operationId: v1_users_auth_register_create
-      tags:
-      - v1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TenantRegistration'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/TenantRegistration'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/TenantRegistration'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TenantRegistration'
           description: ''
   /api/v1/users/auth/registration/:
     post:
@@ -3373,9 +4823,9 @@ paths:
               $ref: '#/components/schemas/Register'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       - {}
       responses:
         '201':
@@ -3406,9 +4856,9 @@ paths:
               $ref: '#/components/schemas/ResendEmailVerification'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       - {}
       responses:
         '201':
@@ -3439,9 +4889,9 @@ paths:
               $ref: '#/components/schemas/VerifyEmail'
         required: true
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       - {}
       responses:
         '200':
@@ -3449,6 +4899,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RestAuthDetail'
+          description: ''
+  /api/v1/users/auth/tenant-registrations/:
+    post:
+      operationId: v1_users_auth_tenant_registrations_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantRegistration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TenantRegistration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TenantRegistration'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantRegistration'
           description: ''
   /api/v1/users/auth/token/refresh/:
     post:
@@ -3519,9 +4993,9 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -3554,9 +5028,9 @@ paths:
             schema:
               $ref: '#/components/schemas/UserDetails'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -3589,9 +5063,9 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedUserDetails'
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
@@ -3606,31 +5080,15 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
       responses:
         '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-          description: ''
-  /api/health/:
-    get:
-      operationId: health_retrieve
-      description: Lightweight health check for production monitoring (UptimeRobot,
-        K8s Liveness, etc.)
-      tags:
-      - health
-      security:
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HealthCheck'
           description: ''
   /api/v1/schema/:
     get:
@@ -3660,9 +5118,10 @@ paths:
       tags:
       - v1
       security:
+      - jwtHeaderAuth: []
+      - jwtCookieAuth: []
       - jwtAuth: []
-      - cookieAuth: []
-      - tokenAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -3685,6 +5144,137 @@ paths:
           description: ''
 components:
   schemas:
+    ActionEnum:
+      enum:
+      - CREATE
+      - UPDATE
+      - DELETE
+      - RESTORE
+      - SYSTEM
+      - LOGIN
+      - LOGOUT
+      - LOGIN_FAILED
+      type: string
+      description: |-
+        * `CREATE` - Create
+        * `UPDATE` - Update
+        * `DELETE` - Delete
+        * `RESTORE` - Restore
+        * `SYSTEM` - System Action
+        * `LOGIN` - User Login
+        * `LOGOUT` - User Logout
+        * `LOGIN_FAILED` - Login Failed
+    AdminSubscriptionPlan:
+      type: object
+      description: |-
+        Serializer for managing Subscription Plans from the platform admin perspective.
+        Includes forensic count of active subscribers.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Plan Name
+          maxLength: 100
+        slug:
+          type: string
+          description: Unique identifier used for API and logic.
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        price_monthly:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Monthly Price
+        price_yearly:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Yearly Price
+        currency:
+          type: string
+          maxLength: 3
+        is_active:
+          type: boolean
+          description: If false, hidden from new registrations.
+        is_public:
+          type: boolean
+          description: If false, only available via manual admin assignment.
+        trial_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        quotas:
+          description: Numeric limits (e.g. max_users, max_products, storage_mb).
+        features:
+          description: Boolean feature flags (e.g. pos_enabled, custom_domain).
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        active_subscriptions_count:
+          type: integer
+          description: Returns the number of non-deleted subscriptions currently tied
+            to this plan.
+          readOnly: true
+      required:
+      - active_subscriptions_count
+      - created_at
+      - id
+      - name
+      - slug
+    AuditLog:
+      type: object
+      description: |-
+        Serializer for the AuditLog model, providing a rich forensic view
+        with defensive fallbacks for automated system actions.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+        action:
+          allOf:
+          - $ref: '#/components/schemas/ActionEnum'
+          readOnly: true
+        severity:
+          type: string
+          description: Maps actions to visual severity levels for the UI.
+          readOnly: true
+        actor:
+          type: object
+          additionalProperties: {}
+          description: Returns the user responsible or a 'System' fallback.
+          readOnly: true
+        target:
+          type: object
+          additionalProperties: {}
+          description: Returns the audited object details or a 'Global' fallback.
+          readOnly: true
+        context:
+          type: object
+          additionalProperties: {}
+          description: Returns forensic metadata for the request context.
+          readOnly: true
+        change_set:
+          readOnly: true
+      required:
+      - action
+      - actor
+      - change_set
+      - context
+      - id
+      - severity
+      - target
+      - timestamp
     BlankEnum:
       enum:
       - ''
@@ -3712,8 +5302,9 @@ components:
           title: Parent Category
         children:
           type: array
-          items: {}
-          description: Recursively serialize child categories.
+          items:
+            type: object
+            additionalProperties: {}
           readOnly: true
         ordering:
           type: integer
@@ -3762,6 +5353,41 @@ components:
       description: |-
         * `USD` - US Dollar
         * `CDF` - Congolese Franc
+    CustomJWT:
+      type: object
+      description: Serializer for JWT authentication.
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserDetails'
+      required:
+      - access
+      - refresh
+      - user
+    CustomPasswordResetConfirm:
+      type: object
+      description: |-
+        Custom serializer to handle both Base64 and Hexadecimal UIDs.
+        This fixes the mismatch between Allauth (Hex) and Dj-Rest-Auth (Base64).
+      properties:
+        new_password1:
+          type: string
+          maxLength: 128
+        new_password2:
+          type: string
+          maxLength: 128
+        uid:
+          type: string
+        token:
+          type: string
+      required:
+      - new_password1
+      - new_password2
+      - token
+      - uid
     Customer:
       type: object
       properties:
@@ -3952,6 +5578,86 @@ components:
       - id
       - rate
       - user_name
+    GlobalTenant:
+      type: object
+      description: Minimal tenant representation for the user management dashboard.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Company Name
+          maxLength: 255
+        subdomain:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - id
+      - name
+      - subdomain
+    GlobalUser:
+      type: object
+      description: |-
+        Enhanced user serializer for platform-wide management.
+        Includes optimized nested tenant data and login auditing fields.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        name:
+          type: string
+          readOnly: true
+          title: Name of User
+        role:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        is_verified:
+          type: boolean
+          readOnly: true
+          description: Designates whether this user has verified their account.
+        must_change_password:
+          type: boolean
+          readOnly: true
+          description: If enabled, the user will be forced to change their password
+            on next login.
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        tenant:
+          allOf:
+          - $ref: '#/components/schemas/GlobalTenant'
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - id
+      - is_active
+      - is_verified
+      - last_login
+      - must_change_password
+      - name
+      - role
+      - tenant
     HealthCheck:
       type: object
       properties:
@@ -3998,7 +5704,6 @@ components:
           format: uuid
         file_url:
           type: string
-          description: Backward compatibility for when this was a field.
           readOnly: true
         file_hash:
           type: string
@@ -4029,20 +5734,6 @@ components:
       - signature
       - source_model
       - source_object_id
-    JWT:
-      type: object
-      description: Serializer for JWT authentication.
-      properties:
-        access:
-          type: string
-        refresh:
-          type: string
-        user:
-          $ref: '#/components/schemas/UserDetails'
-      required:
-      - access
-      - refresh
-      - user
     Login:
       type: object
       properties:
@@ -4055,6 +5746,18 @@ components:
           type: string
       required:
       - password
+    MethodEnum:
+      enum:
+      - BANK_TRANSFER
+      - CASH
+      - MOBILE_MONEY
+      - OTHER
+      type: string
+      description: |-
+        * `BANK_TRANSFER` - Bank Transfer
+        * `CASH` - Cash
+        * `MOBILE_MONEY` - Mobile Money
+        * `OTHER` - Other
     Notification:
       type: object
       properties:
@@ -4124,6 +5827,55 @@ components:
         * `SUCCESS` - Success
         * `WARNING` - Warning
         * `CRITICAL` - Critical
+    NullEnum:
+      enum:
+      - null
+    PaginatedAdminSubscriptionPlanList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSubscriptionPlan'
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
     PaginatedCategoryList:
       type: object
       required:
@@ -4216,6 +5968,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Device'
+    PaginatedGlobalUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GlobalUser'
     PaginatedInvoiceList:
       type: object
       required:
@@ -4423,6 +6198,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StockMovement'
+    PaginatedSubscriptionChangeRequestList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionChangeRequest'
+    PaginatedSubscriptionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
     PaginatedSubscriptionOverviewList:
       type: object
       required:
@@ -4446,6 +6267,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SubscriptionOverview'
+    PaginatedSubscriptionPaymentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionPayment'
     PaginatedSubscriptionPlanList:
       type: object
       required:
@@ -4469,6 +6313,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SubscriptionPlan'
+    PaginatedTenantList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tenant'
     PaginatedUserList:
       type: object
       required:
@@ -4536,25 +6403,63 @@ components:
           format: email
       required:
       - email
-    PasswordResetConfirm:
+    PatchedAdminSubscriptionPlan:
       type: object
-      description: Serializer for confirming a password reset attempt.
+      description: |-
+        Serializer for managing Subscription Plans from the platform admin perspective.
+        Includes forensic count of active subscribers.
       properties:
-        new_password1:
+        id:
           type: string
-          maxLength: 128
-        new_password2:
+          format: uuid
+          readOnly: true
+        name:
           type: string
-          maxLength: 128
-        uid:
+          title: Plan Name
+          maxLength: 100
+        slug:
           type: string
-        token:
+          description: Unique identifier used for API and logic.
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
           type: string
-      required:
-      - new_password1
-      - new_password2
-      - token
-      - uid
+        price_monthly:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Monthly Price
+        price_yearly:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Yearly Price
+        currency:
+          type: string
+          maxLength: 3
+        is_active:
+          type: boolean
+          description: If false, hidden from new registrations.
+        is_public:
+          type: boolean
+          description: If false, only available via manual admin assignment.
+        trial_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        quotas:
+          description: Numeric limits (e.g. max_users, max_products, storage_mb).
+        features:
+          description: Boolean feature flags (e.g. pos_enabled, custom_domain).
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        active_subscriptions_count:
+          type: integer
+          description: Returns the number of non-deleted subscriptions currently tied
+            to this plan.
+          readOnly: true
     PatchedCategory:
       type: object
       description: Serializer for hierarchical categories.
@@ -4579,8 +6484,9 @@ components:
           title: Parent Category
         children:
           type: array
-          items: {}
-          description: Recursively serialize child categories.
+          items:
+            type: object
+            additionalProperties: {}
           readOnly: true
         ordering:
           type: integer
@@ -4692,6 +6598,39 @@ components:
           $ref: '#/components/schemas/ChannelEnum'
         is_enabled:
           type: boolean
+    PatchedPlatformSettings:
+      type: object
+      properties:
+        maintenance_mode:
+          type: boolean
+        public_registration:
+          type: boolean
+        default_currency:
+          type: string
+          maxLength: 10
+        support_email:
+          type: string
+          format: email
+          maxLength: 254
+        force_mfa_admins:
+          type: boolean
+          title: Force MFA for Admins
+        session_ip_locking:
+          type: boolean
+        admin_password_expiry_days:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          title: Admin Password Expiry (Days)
+        primary_alert_email:
+          type: string
+          format: email
+          maxLength: 254
+        slack_webhook_url:
+          type: string
+          format: uri
+          nullable: true
+          maxLength: 200
     PatchedProduct:
       type: object
       description: |-
@@ -4880,6 +6819,7 @@ components:
           maxLength: 100
         slug:
           type: string
+          description: Unique identifier used for API and logic.
           maxLength: 100
           pattern: ^[-a-zA-Z0-9_]+$
         description:
@@ -4891,20 +6831,74 @@ components:
           title: Monthly Price
         max_products:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 0 for unlimited
+          readOnly: true
         allow_images:
           type: boolean
-          title: Allow Product Images
+          readOnly: true
         restricted_capabilities:
-          description: List of capability names (e.g. 'reports.financials.view') that
-            this plan explicitly FORBIDS.
+          type: array
+          items:
+            type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
           readOnly: true
         updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedTenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Company Name
+          maxLength: 255
+        subdomain:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        is_active:
+          type: boolean
+        base_currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Management Currency
+          description: |-
+            The primary currency for accounting and analytics
+
+            * `USD` - US Dollar
+            * `CDF` - Congolese Franc
+        current_exchange_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Taux de change (USD -> CDF)
+          description: 1 USD = ??? CDF
+        storage_used_bytes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          title: Storage Used (Bytes)
+          description: Calculated total of all uploaded media files
+        subscription:
+          type: object
+          additionalProperties: {}
+          description: Returns simplified subscription details if available.
+          readOnly: true
+        business_profile:
+          allOf:
+          - $ref: '#/components/schemas/TenantBusinessProfile'
+          readOnly: true
+        settings:
+          title: Tenant Settings
+        created_at:
           type: string
           format: date-time
           readOnly: true
@@ -4925,25 +6919,26 @@ components:
           title: Email address
           maxLength: 254
         role:
-          allOf:
-          - $ref: '#/components/schemas/RoleEnum'
-          description: |-
-            The user's role within the tenant organization.
-
-            * `owner` - Owner
-            * `admin` - Admin
-            * `staff` - Staff
-            * `customer` - Customer
+          type: string
+          readOnly: true
         phone_number:
           type: string
           maxLength: 20
         is_verified:
           type: boolean
           description: Designates whether this user has verified their account.
+        must_change_password:
+          type: boolean
+          description: If enabled, the user will be forced to change their password
+            on next login.
         tenant:
-          type: string
-          format: uuid
-          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/Tenant'
+          readOnly: true
+        is_onboarded:
+          type: boolean
+          description: Forces is_onboarded to True during impersonation/support sessions.
+          readOnly: true
         url:
           type: string
           format: uri
@@ -4954,11 +6949,10 @@ components:
         Custom UserDetailsSerializer to handle our specific user fields.
         Replaces the default dj-rest-auth one which expects first_name/last_name.
       properties:
-        pk:
+        id:
           type: string
           format: uuid
           readOnly: true
-          title: ID
         email:
           type: string
           format: email
@@ -4969,20 +6963,24 @@ components:
           title: Name of User
           maxLength: 255
         role:
-          allOf:
-          - $ref: '#/components/schemas/RoleEnum'
+          type: string
           readOnly: true
-          description: |-
-            The user's role within the tenant organization.
-
-            * `owner` - Owner
-            * `admin` - Admin
-            * `staff` - Staff
-            * `customer` - Customer
         is_verified:
           type: boolean
           readOnly: true
           description: Designates whether this user has verified their account.
+        must_change_password:
+          type: boolean
+          description: If enabled, the user will be forced to change their password
+            on next login.
+        tenant:
+          allOf:
+          - $ref: '#/components/schemas/Tenant'
+          readOnly: true
+        is_onboarded:
+          type: boolean
+          description: Forces is_onboarded to True during impersonation/support sessions.
+          readOnly: true
     PatchedWarehouse:
       type: object
       properties:
@@ -5024,9 +7022,11 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           nullable: true
         original_currency:
+          nullable: true
           oneOf:
           - $ref: '#/components/schemas/CurrencyEnum'
           - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
         exchange_rate:
           type: string
           format: decimal
@@ -5113,6 +7113,58 @@ components:
         * `SUCCESS` - Success
         * `FAILED` - Failed
         * `REFUNDED` - Refunded
+    PlatformEmployeeCreate:
+      type: object
+      description: |-
+        Serializer for creating Boutika Platform employees (Global Staff).
+        These users have no tenant and manage the whole platform.
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+          maxLength: 255
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          default: staff
+      required:
+      - email
+      - name
+    PlatformSettings:
+      type: object
+      properties:
+        maintenance_mode:
+          type: boolean
+        public_registration:
+          type: boolean
+        default_currency:
+          type: string
+          maxLength: 10
+        support_email:
+          type: string
+          format: email
+          maxLength: 254
+        force_mfa_admins:
+          type: boolean
+          title: Force MFA for Admins
+        session_ip_locking:
+          type: boolean
+        admin_password_expiry_days:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          title: Admin Password Expiry (Days)
+        primary_alert_email:
+          type: string
+          format: email
+          maxLength: 254
+        slack_webhook_url:
+          type: string
+          format: uri
+          nullable: true
+          maxLength: 200
     Product:
       type: object
       description: |-
@@ -5180,7 +7232,6 @@ components:
           nullable: true
         url:
           type: string
-          description: Placeholder logic fallback.
           readOnly: true
         alt_text:
           type: string
@@ -5306,16 +7357,12 @@ components:
       - detail
     RoleEnum:
       enum:
-      - owner
-      - admin
       - staff
-      - customer
+      - admin
       type: string
       description: |-
-        * `owner` - Owner
-        * `admin` - Admin
         * `staff` - Staff
-        * `customer` - Customer
+        * `admin` - Admin
     Sale:
       type: object
       properties:
@@ -5442,6 +7489,53 @@ components:
         * `COMPLETED` - Completed
         * `CANCELLED` - Cancelled
         * `DRAFT` - Draft
+    SimplePlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Plan Name
+          maxLength: 100
+        slug:
+          type: string
+          description: Unique identifier used for API and logic.
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        price_monthly:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Monthly Price
+        currency:
+          type: string
+          maxLength: 3
+      required:
+      - id
+      - name
+      - slug
+    SimpleTenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Company Name
+          maxLength: 255
+        subdomain:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - id
+      - name
+      - subdomain
     Stock:
       type: object
       properties:
@@ -5572,6 +7666,136 @@ components:
         * `ADJUSTMENT` - Inventory Adjustment
         * `RETURN` - Customer Return
         * `SALE` - Sales Deduction
+    StockTransfer:
+      type: object
+      properties:
+        variant_id:
+          type: string
+          format: uuid
+        from_warehouse_id:
+          type: string
+          format: uuid
+        to_warehouse_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        reference:
+          type: string
+      required:
+      - from_warehouse_id
+      - quantity
+      - to_warehouse_id
+      - variant_id
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tenant:
+          allOf:
+          - $ref: '#/components/schemas/SimpleTenant'
+          readOnly: true
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/SimplePlan'
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SubscriptionStatusEnum'
+        is_blocked:
+          type: boolean
+          description: If true, all tenant access is suspended regardless of plan
+            status.
+        start_date:
+          type: string
+          format: date-time
+          readOnly: true
+        current_period_end:
+          type: string
+          format: date-time
+          nullable: true
+        cancel_at_period_end:
+          type: boolean
+      required:
+      - id
+      - plan
+      - start_date
+      - tenant
+    SubscriptionChangeRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tenant:
+          allOf:
+          - $ref: '#/components/schemas/SimpleTenant'
+          readOnly: true
+        plan:
+          type: string
+          format: uuid
+          title: Target Plan
+        plan_detail:
+          allOf:
+          - $ref: '#/components/schemas/SimplePlan'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SubscriptionChangeRequestStatusEnum'
+          readOnly: true
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        requested_by_detail:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          readOnly: true
+        approved_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        approved_by_detail:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          readOnly: true
+        admin_notes:
+          type: string
+          description: Forensic notes on financial verification.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - approved_by
+      - approved_by_detail
+      - created_at
+      - id
+      - plan
+      - plan_detail
+      - requested_by
+      - requested_by_detail
+      - status
+      - tenant
+    SubscriptionChangeRequestStatusEnum:
+      enum:
+      - PENDING
+      - APPROVED
+      - REJECTED
+      - CANCELED
+      type: string
+      description: |-
+        * `PENDING` - Pending Approval
+        * `APPROVED` - Approved
+        * `REJECTED` - Rejected
+        * `CANCELED` - Canceled by User
     SubscriptionOverview:
       type: object
       properties:
@@ -5604,6 +7828,49 @@ components:
       - plan
       - start_date
       - tenant
+    SubscriptionPayment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subscription:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        reference:
+          type: string
+          title: 'Reference #'
+          maxLength: 100
+        billing_period_start:
+          type: string
+          format: date-time
+        billing_period_end:
+          type: string
+          format: date-time
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - billing_period_end
+      - billing_period_start
+      - created_at
+      - id
+      - method
+      - subscription
     SubscriptionPlan:
       type: object
       properties:
@@ -5617,6 +7884,7 @@ components:
           maxLength: 100
         slug:
           type: string
+          description: Unique identifier used for API and logic.
           maxLength: 100
           pattern: ^[-a-zA-Z0-9_]+$
         description:
@@ -5628,15 +7896,15 @@ components:
           title: Monthly Price
         max_products:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 0 for unlimited
+          readOnly: true
         allow_images:
           type: boolean
-          title: Allow Product Images
+          readOnly: true
         restricted_capabilities:
-          description: List of capability names (e.g. 'reports.financials.view') that
-            this plan explicitly FORBIDS.
+          type: array
+          items:
+            type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -5646,9 +7914,12 @@ components:
           format: date-time
           readOnly: true
       required:
+      - allow_images
       - created_at
       - id
+      - max_products
       - name
+      - restricted_capabilities
       - slug
       - updated_at
     SubscriptionStatusEnum:
@@ -5667,6 +7938,101 @@ components:
         * `SUSPENDED` - Suspended
         * `CANCELED` - Canceled
         * `DELETED` - Deleted
+    Tenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Company Name
+          maxLength: 255
+        subdomain:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        is_active:
+          type: boolean
+        base_currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Management Currency
+          description: |-
+            The primary currency for accounting and analytics
+
+            * `USD` - US Dollar
+            * `CDF` - Congolese Franc
+        current_exchange_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Taux de change (USD -> CDF)
+          description: 1 USD = ??? CDF
+        storage_used_bytes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          title: Storage Used (Bytes)
+          description: Calculated total of all uploaded media files
+        subscription:
+          type: object
+          additionalProperties: {}
+          description: Returns simplified subscription details if available.
+          readOnly: true
+        business_profile:
+          allOf:
+          - $ref: '#/components/schemas/TenantBusinessProfile'
+          readOnly: true
+        settings:
+          title: Tenant Settings
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - business_profile
+      - created_at
+      - id
+      - name
+      - subdomain
+      - subscription
+    TenantBusinessProfile:
+      type: object
+      properties:
+        address:
+          type: string
+          title: Business Address
+        phone:
+          type: string
+          title: Contact Phone
+          maxLength: 20
+        email:
+          type: string
+          format: email
+          title: Contact Email
+          maxLength: 254
+        tax_id:
+          type: string
+          title: Tax ID / NIF
+          description: Numéro d'Identification Fiscale
+          maxLength: 50
+        commerce_reg:
+          type: string
+          title: Commerce Registry / RCCM
+          description: Registre du Commerce et du Crédit Mobilier
+          maxLength: 50
+        logo:
+          type: string
+          format: uri
+          nullable: true
+          title: Business Logo
+        website:
+          type: string
+          format: uri
+          maxLength: 200
     TenantMin:
       type: object
       properties:
@@ -5750,25 +8116,26 @@ components:
           title: Email address
           maxLength: 254
         role:
-          allOf:
-          - $ref: '#/components/schemas/RoleEnum'
-          description: |-
-            The user's role within the tenant organization.
-
-            * `owner` - Owner
-            * `admin` - Admin
-            * `staff` - Staff
-            * `customer` - Customer
+          type: string
+          readOnly: true
         phone_number:
           type: string
           maxLength: 20
         is_verified:
           type: boolean
           description: Designates whether this user has verified their account.
+        must_change_password:
+          type: boolean
+          description: If enabled, the user will be forced to change their password
+            on next login.
         tenant:
-          type: string
-          format: uuid
-          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/Tenant'
+          readOnly: true
+        is_onboarded:
+          type: boolean
+          description: Forces is_onboarded to True during impersonation/support sessions.
+          readOnly: true
         url:
           type: string
           format: uri
@@ -5776,6 +8143,9 @@ components:
       required:
       - email
       - id
+      - is_onboarded
+      - role
+      - tenant
       - url
     UserDetails:
       type: object
@@ -5783,11 +8153,10 @@ components:
         Custom UserDetailsSerializer to handle our specific user fields.
         Replaces the default dj-rest-auth one which expects first_name/last_name.
       properties:
-        pk:
+        id:
           type: string
           format: uuid
           readOnly: true
-          title: ID
         email:
           type: string
           format: email
@@ -5798,25 +8167,31 @@ components:
           title: Name of User
           maxLength: 255
         role:
-          allOf:
-          - $ref: '#/components/schemas/RoleEnum'
+          type: string
           readOnly: true
-          description: |-
-            The user's role within the tenant organization.
-
-            * `owner` - Owner
-            * `admin` - Admin
-            * `staff` - Staff
-            * `customer` - Customer
         is_verified:
           type: boolean
           readOnly: true
           description: Designates whether this user has verified their account.
+        must_change_password:
+          type: boolean
+          description: If enabled, the user will be forced to change their password
+            on next login.
+        tenant:
+          allOf:
+          - $ref: '#/components/schemas/Tenant'
+          readOnly: true
+        is_onboarded:
+          type: boolean
+          description: Forces is_onboarded to True during impersonation/support sessions.
+          readOnly: true
       required:
       - email
+      - id
+      - is_onboarded
       - is_verified
-      - pk
       - role
+      - tenant
     VerifyEmail:
       type: object
       properties:
@@ -5852,16 +8227,15 @@ components:
       - id
       - name
   securitySchemes:
-    cookieAuth:
-      type: apiKey
-      in: cookie
-      name: sessionid
     jwtAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    tokenAuth:
+    jwtCookieAuth:
       type: apiKey
-      in: header
-      name: Authorization
-      description: Token-based authentication with required prefix "Token"
+      in: cookie
+      name: boutika-auth
+    jwtHeaderAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

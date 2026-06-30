@@ -5,6 +5,11 @@ from rest_framework import serializers
 from dj_rest_auth.serializers import PasswordResetConfirmSerializer
 from apps.users.models import User
 import uuid
+from dj_rest_auth.serializers import JWTSerializer as DefaultJWTSerializer
+from .user import UserDetailsSerializer
+
+class CustomJWTSerializer(DefaultJWTSerializer):
+    user = UserDetailsSerializer()
 
 class CustomPasswordResetConfirmSerializer(PasswordResetConfirmSerializer):
     """

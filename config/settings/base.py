@@ -161,6 +161,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "apps.core.middleware.monitoring.APIMonitoringMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.core.middleware.audit.AuditMiddleware",
@@ -393,6 +394,19 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.BoutikaPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ),
+    "DEFAULT_RENDERER_CLASSES": (
+        "apps.core.api.renderers.CentralResponseRenderer",
+        "rest_framework.renderers.BrowsableAPIRenderer",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "30/minute",
+        "user": "150/minute",
+        "auth": "5/minute",
+    },
 }
 
 from datetime import timedelta
@@ -413,6 +427,7 @@ REST_AUTH = {
     "USE_JWT": True,
     "JWT_AUTH_COOKIE": "boutika-auth",
     "JWT_AUTH_REFRESH_COOKIE": "boutika-refresh-token",
+    "JWT_SERIALIZER": "apps.users.api.serializers.auth.CustomJWTSerializer",
     "USER_DETAILS_SERIALIZER": "apps.users.api.serializers.user.UserDetailsSerializer",
     "PASSWORD_RESET_CONFIRM_URL": "auth/password/reset/confirm/{uid}/{token}",
     "PASSWORD_RESET_CONFIRM_SERIALIZER": "apps.users.api.serializers.auth.CustomPasswordResetConfirmSerializer",
@@ -442,7 +457,7 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Boutika Platform API API",
     "DESCRIPTION": "Documentation of API endpoints of Boutika Platform API",
     "VERSION": "1.0.0",
-    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAdminUser"],
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
     "SCHEMA_PATH_PREFIX": "/api/",
     "ENUM_NAME_OVERRIDES": {
         "SaleStatusEnum": "apps.sales.models.sale.Sale.SaleStatus",

@@ -12,6 +12,9 @@ from apps.core.models.audit import AuditLog
 from apps.access.permissions import IsSystemAdmin
 from apps.core.signals.audit import log_audit
 from ..serializers import PlatformEmployeeCreateSerializer
+from apps.users.api.serializers.user import UserSerializer
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +26,7 @@ class GlobalEmployeeCreateAPIView(APIView):
     """
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
+    serializer_class = PlatformEmployeeCreateSerializer
 
     def post(self, request, *args, **kwargs):
         serializer = PlatformEmployeeCreateSerializer(data=request.data, context={"request": request})
@@ -42,7 +46,7 @@ class GlobalEmployeeCreateAPIView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class UserToggleStatusAPIView(APIView):
+class UserStatusUpdateAPIView(APIView):
     """
     Toggle is_active on a specific user.
     Prevents self-deactivation for security.
@@ -50,13 +54,14 @@ class UserToggleStatusAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: UserSerializer})
     def patch(self, request, pk, *args, **kwargs):
         try:
             user = User.objects.get(pk=pk)
 
             if user == request.user:
                 return Response(
-                    {"error": "You cannot deactivate your own account."},
+                    {"detail": "You cannot deactivate your own account."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -65,15 +70,12 @@ class UserToggleStatusAPIView(APIView):
 
             log_audit(user, AuditLog.Action.SYSTEM, user=request.user, change_set={"is_active": user.is_active})
 
-            return Response({
-                "message": f"User '{user.email}' status updated.",
-                "is_active": user.is_active
-            }, status=status.HTTP_200_OK)
+            return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "User not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
-class UserManualVerifyAPIView(APIView):
+class UserVerificationAPIView(APIView):
     """
     Manually mark a user as verified.
     Synchronizes both User.is_verified and Allauth EmailAddress.verified.
@@ -81,6 +83,7 @@ class UserManualVerifyAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: UserSerializer})
     def post(self, request, pk, *args, **kwargs):
         from allauth.account.models import EmailAddress
         try:
@@ -97,15 +100,12 @@ class UserManualVerifyAPIView(APIView):
 
             log_audit(user, AuditLog.Action.SYSTEM, user=request.user, change_set={"is_verified": True})
 
-            return Response(
-                {"message": f"User '{user.email}' has been manually verified."},
-                status=status.HTTP_200_OK
-            )
+            return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "User not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
-class UserResetPasswordAPIView(APIView):
+class UserPasswordResetEmailAPIView(APIView):
     """
     Triggers a standard password reset email for a user.
     Uses dj_rest_auth/allauth infrastructure.
@@ -113,6 +113,7 @@ class UserResetPasswordAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={204: None})
     def post(self, request, pk, *args, **kwargs):
         from dj_rest_auth.forms import AllAuthPasswordResetForm
         try:
@@ -130,18 +131,15 @@ class UserResetPasswordAPIView(APIView):
                     change_set={"action": "password_reset_triggered"}
                 )
 
-                return Response(
-                    {"message": f"Password reset email sent to '{user.email}'."},
-                    status=status.HTTP_200_OK
-                )
+                return Response(status=status.HTTP_204_NO_CONTENT)
 
-            return Response({"error": "Failed to generate reset link."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Failed to generate reset link."}, status=status.HTTP_400_BAD_REQUEST)
 
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "User not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
-class UserImpersonateAPIView(APIView):
+class UserImpersonationTokenAPIView(APIView):
     """
     Directly impersonate a specific user ID.
     Reuses the ImpersonationToken handshake system.
@@ -149,6 +147,7 @@ class UserImpersonateAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: OpenApiTypes.OBJECT})
     def post(self, request, pk, *args, **kwargs):
         try:
             target_user = User.objects.get(pk=pk)
@@ -168,16 +167,17 @@ class UserImpersonateAPIView(APIView):
             }, status=status.HTTP_200_OK)
 
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "User not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
-class UserForcePasswordChangeAPIView(APIView):
+class UserPasswordChangeRequirementAPIView(APIView):
     """
     Toggle the 'must_change_password' flag for a user.
     """
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: UserSerializer})
     def post(self, request, pk, *args, **kwargs):
         try:
             user = User.objects.get(pk=pk)
@@ -191,12 +191,9 @@ class UserForcePasswordChangeAPIView(APIView):
                 change_set={"must_change_password": user.must_change_password}
             )
 
-            return Response({
-                "message": f"User '{user.email}' forced password change status: {user.must_change_password}",
-                "must_change_password": user.must_change_password
-            }, status=status.HTTP_200_OK)
+            return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "User not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
 class UserChangeRoleAPIView(APIView):
@@ -207,11 +204,12 @@ class UserChangeRoleAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={200: UserSerializer})
     def patch(self, request, pk, *args, **kwargs):
         # 1. Strict Superuser Check
         if not request.user.is_superuser:
             return Response(
-                {"error": "Unauthorized. Only a Superuser can perform role migrations."},
+                {"detail": "Unauthorized. Only a Superuser can perform role migrations."},
                 status=status.HTTP_403_FORBIDDEN
             )
 
@@ -221,7 +219,7 @@ class UserChangeRoleAPIView(APIView):
 
             if not new_role or new_role.lower() not in [r.lower() for r, _ in UserRole.choices]:
                 return Response(
-                    {"error": f"Invalid role. Choices are: {[r for r, _ in UserRole.choices]}"},
+                    {"detail": f"Invalid role. Choices are: {[r for r, _ in UserRole.choices]}"},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -236,12 +234,9 @@ class UserChangeRoleAPIView(APIView):
                 change_set={"role": {"from": old_role, "to": user.role}}
             )
 
-            return Response({
-                "message": f"User '{user.email}' role migrated from {old_role} to {user.role}.",
-                "role": user.role
-            }, status=status.HTTP_200_OK)
+            return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "User not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
 class UserRevokeSessionsAPIView(APIView):
@@ -254,6 +249,7 @@ class UserRevokeSessionsAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: UserSerializer})
     def delete(self, request, pk, *args, **kwargs):
         from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
         try:
@@ -262,7 +258,7 @@ class UserRevokeSessionsAPIView(APIView):
             # Prevent admins from revoking their own account
             if user == request.user:
                 return Response(
-                    {"error": "You cannot revoke your own account."},
+                    {"detail": "You cannot revoke your own account."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -290,17 +286,10 @@ class UserRevokeSessionsAPIView(APIView):
                 }
             )
 
-            return Response({
-                "message": (
-                    f"User '{user.email}' has been fully revoked: "
-                    f"{revoked_count} active session(s) terminated and account deactivated."
-                ),
-                "sessions_revoked": revoked_count,
-                "is_active": False,
-            }, status=status.HTTP_200_OK)
+            return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
 
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "User not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
 class UserExportCSVAPIView(APIView):
@@ -311,6 +300,7 @@ class UserExportCSVAPIView(APIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(responses={200: OpenApiTypes.BINARY})
     def get(self, request, *args, **kwargs):
         import csv
         from django.http import StreamingHttpResponse

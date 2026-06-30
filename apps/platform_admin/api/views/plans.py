@@ -10,6 +10,8 @@ from apps.billing.models.subscription import SubscriptionPlan, Subscription
 from apps.core.models.audit import AuditLog
 from apps.core.signals.audit import log_audit
 from ..serializers.plans import SubscriptionPlanSerializer
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 
 
 class SubscriptionPlanListCreateAPIView(ListCreateAPIView):
@@ -24,6 +26,10 @@ class SubscriptionPlanListCreateAPIView(ListCreateAPIView):
         return [IsSystemAdmin()]
 
     serializer_class = SubscriptionPlanSerializer
+    filterset_fields = ["is_active", "is_public", "is_deleted"]
+    search_fields = ["name", "slug", "description"]
+    ordering_fields = ["name", "price_monthly", "price_yearly", "created_at"]
+    ordering = ["-created_at"]
 
     def get_queryset(self):
         # Default to all objects for System Admins
@@ -96,7 +102,7 @@ class SubscriptionPlanDetailAPIView(RetrieveUpdateDestroyAPIView):
             active_count = instance.subscriptions.filter(status=Subscription.Status.ACTIVE).count()
             if active_count > 0:
                 return Response(
-                    {"error": "Cannot change the slug of a plan with active subscriptions."},
+                    {"detail": "Cannot change the slug of a plan with active subscriptions."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
         
@@ -127,19 +133,20 @@ class SubscriptionPlanDetailAPIView(RetrieveUpdateDestroyAPIView):
         )
 
 
-class SubscriptionPlanRestoreAPIView(APIView):
+class SubscriptionPlanRestorationAPIView(APIView):
     """
     Restore a soft-deleted subscription plan.
     """
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
 
+    @extend_schema(request=None, responses={200: OpenApiTypes.OBJECT})
     def post(self, request, pk, *args, **kwargs):
         try:
             # We must use all_objects to find a deleted plan
             plan = SubscriptionPlan.all_objects.get(pk=pk)
             if not plan.is_deleted:
-                return Response({"message": "Plan is already active."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": "Plan is already active."}, status=status.HTTP_400_BAD_REQUEST)
             
             plan.restore()
             plan.is_active = True # Also reactivate it for UI
@@ -147,10 +154,6 @@ class SubscriptionPlanRestoreAPIView(APIView):
             
             log_audit(plan, AuditLog.Action.RESTORE, user=request.user)
             
-            return Response({
-                "message": f"Plan '{plan.name}' has been restored successfully.",
-                "is_active": plan.is_active,
-                "is_deleted": plan.is_deleted
-            }, status=status.HTTP_200_OK)
+            return Response(SubscriptionPlanSerializer(plan).data, status=status.HTTP_200_OK)
         except SubscriptionPlan.DoesNotExist:
-            return Response({"error": "Plan not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Plan not found"}, status=status.HTTP_404_NOT_FOUND)

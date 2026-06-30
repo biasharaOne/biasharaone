@@ -10,7 +10,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
     Serializer for product images with placeholder URL support.
     """
 
-    url = serializers.ReadOnlyField(source="image_url")
+    url = serializers.CharField(source="image_url", read_only=True)
 
     class Meta:
         model = ProductImage
