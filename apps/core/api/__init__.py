@@ -1,3 +1,1 @@
-from .views import TenantScopedViewSet
-
-__all__ = ["TenantScopedViewSet"]
+# Empty init to prevent circular imports
