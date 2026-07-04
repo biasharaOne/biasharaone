@@ -23,7 +23,7 @@ def update_variant_cost_on_receipt(sender, instance, created, **kwargs):
         target_currency = variant.cost_price_currency
 
         if supply_currency != target_currency:
-            rate = CurrencyService.get_tenant_rate(tenant)
+            rate = CurrencyService.get_exchange_rate(tenant, supply_currency, target_currency)
             supply_cost = CurrencyService.convert_amount(
                 amount=supply_cost,
                 from_currency=supply_currency,

@@ -39,8 +39,7 @@ class Tenant(SoftDeleteModel):
     base_currency = models.CharField(
         _("Management Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
         help_text=_("The primary currency for accounting and analytics"),
     )
     storage_used_bytes = models.BigIntegerField(

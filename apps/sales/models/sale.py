@@ -56,8 +56,7 @@ class Sale(SoftDeleteModel):
     currency = models.CharField(
         _("Sale Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
     )
     effective_exchange_rate = models.DecimalField(
         _("Exchange Rate at Sale"),

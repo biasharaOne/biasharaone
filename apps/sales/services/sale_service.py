@@ -79,7 +79,7 @@ class SaleService:
 
         # 2. Financial & Currency Logic
         paid_amount = Decimal(str(ctx.paid_amount))
-        rate = CurrencyService.get_tenant_rate(ctx.tenant)
+        rate = CurrencyService.get_exchange_rate(ctx.tenant, ctx.paid_amount_currency, ctx.currency)
 
         # Normalize paid_amount to Sale Currency for debt calculation
         paid_amount_in_sale_currency = CurrencyService.convert_amount(

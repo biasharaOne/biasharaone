@@ -31,8 +31,7 @@ class Payment(SoftDeleteModel):
     currency = models.CharField(
         _("Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
     )
 
     # What the customer actually gave
@@ -46,7 +45,6 @@ class Payment(SoftDeleteModel):
     original_currency = models.CharField(
         _("Original Currency"),
         max_length=3,
-        choices=Currency.choices,
         null=True,
         blank=True,
     )

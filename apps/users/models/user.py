@@ -130,7 +130,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
                 return False
             
             # Check tenant-level onboarding fields
-            if not tenant.base_currency or not tenant.current_exchange_rate:
+            if not tenant.base_currency:
                 return False
                 
             return True

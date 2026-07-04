@@ -62,8 +62,7 @@ class StockMovement(BaseModel):
     currency = models.CharField(
         _("Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
     )
     type = models.CharField(
         _("Movement Type"),

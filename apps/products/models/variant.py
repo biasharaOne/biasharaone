@@ -40,8 +40,7 @@ class ProductVariant(SoftDeleteModel):
     price_currency = models.CharField(
         _("Price Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
     )
     compare_at_price = models.DecimalField(
         _("Compare at Price"),
@@ -61,8 +60,7 @@ class ProductVariant(SoftDeleteModel):
     cost_price_currency = models.CharField(
         _("Cost Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
     )
 
     # Inventory
