@@ -4,7 +4,7 @@ import pytest
 from django.db import IntegrityError
 
 from apps.customers.models import Customer
-from apps.customers.models import DebtRecord
+from apps.finance.models import DebtRecord
 from apps.customers.services.customer_service import CustomerService
 from apps.users.tests.factories import UserFactory
 

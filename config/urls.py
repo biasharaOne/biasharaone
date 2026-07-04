@@ -38,6 +38,8 @@ urlpatterns = [
 # API URLS
 urlpatterns += [
     # API base url with versioning
+    #
+    # Utility / Others
     path("api/<str:version>/", include("config.api_router")),
     path("api/v1/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path(

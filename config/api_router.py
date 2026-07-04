@@ -23,4 +23,8 @@ urlpatterns = [
     path("invoices/", include("apps.invoices.api.urls")),
     path("platform-admin/", include("apps.platform_admin.api.urls")),
     path("notifications/", include("apps.notifications.api.urls")),
+    path("finance/", include("apps.finance.api.urls")),
+    path("purchases/", include("apps.purchases.api.urls")),
+    path("devices/", include("apps.devices.api.urls")),
+    path("sync/", include("apps.sync.api.urls")),
 ]

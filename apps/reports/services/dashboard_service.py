@@ -7,7 +7,7 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from apps.customers.models import Customer
-from apps.customers.models import DebtRecord
+from apps.finance.models import DebtRecord
 from apps.payments.models import Payment
 from apps.products.models import Category
 from apps.products.models import ProductVariant

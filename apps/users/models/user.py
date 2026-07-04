@@ -22,9 +22,15 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     name = models.CharField(_("Name of User"), blank=True, max_length=255)
     first_name = None  # type: ignore[assignment]
     last_name = None  # type: ignore[assignment]
-    email = models.EmailField(_("email address"), db_index=True, unique=True)
-    username = None  # type: ignore[assignment]
-
+    email = models.EmailField(_("email address"), db_index=True, unique=True, null=True, blank=True)
+    username = models.CharField(
+        _("Username"),
+        max_length=150,
+        unique=True,
+        null=True,
+        blank=True,
+        help_text=_("Required for POS staff. Optional for owners using email."),
+    )
     tenant = models.ForeignKey(
         "tenants.Tenant",
         related_name="users",
@@ -115,22 +121,19 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
             if not profile:
                 return False
                 
-            # Strict check: All business profile fields must be filled
-            # We exclude 'logo' if you want it to be optional, but for now we follow "all entries"
-            required_profile_fields = [
-                profile.address,
-                profile.phone,
-                profile.email,
-                profile.tax_id,
-                profile.commerce_reg,
-                # profile.website, # Optional? Let's keep it strict if you want
-            ]
+            # Address is strictly required
+            if not profile.address:
+                return False
+                
+            # At least one contact method is required
+            if not profile.phone and not profile.email:
+                return False
             
             # Check tenant-level onboarding fields
             if not tenant.base_currency or not tenant.current_exchange_rate:
                 return False
                 
-            return all(required_profile_fields)
+            return True
         return False
 
     def get_absolute_url(self) -> str:

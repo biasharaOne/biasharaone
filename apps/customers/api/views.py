@@ -12,12 +12,12 @@ from apps.access.permissions import HasCapabilityPermission
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
 from apps.customers.models import Customer
-from apps.customers.models import DebtRecord
 from apps.customers.services.customer_service import CustomerService
+from apps.finance.models import DebtRecord
+from apps.finance.api.serializers import DebtPaymentSerializer
+from apps.finance.api.serializers import DebtRecordSerializer
 
 from .serializers import CustomerSerializer
-from .serializers import DebtPaymentSerializer
-from .serializers import DebtRecordSerializer
 
 
 class CustomerViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.ModelViewSet):
@@ -91,14 +91,4 @@ class CustomerPaymentAPIView(GenericAPIView):
         return Response(CustomerSerializer(updated_customer).data, status=status.HTTP_200_OK)
 
 
-class DebtRecordViewSet(TenantScopedViewSet, viewsets.ReadOnlyModelViewSet):
-    """
-    Audit view of all debt transactions across all customers.
-    """
 
-    serializer_class = DebtRecordSerializer
-    queryset = DebtRecord.objects.all().select_related("customer", "user")
-    filterset_fields = ["customer", "type", "user"]
-    search_fields = ["customer__name", "reference", "notes"]
-    ordering_fields = ["amount", "created_at"]
-    ordering = ["-created_at"]

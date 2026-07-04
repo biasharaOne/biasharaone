@@ -5,7 +5,7 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from apps.customers.models import Customer
-from apps.customers.models import DebtRecord
+from apps.finance.models import DebtRecord
 
 
 class CustomerService:

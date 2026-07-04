@@ -5,7 +5,7 @@ import zipfile
 from django.utils import timezone
 
 from apps.customers.models import Customer
-from apps.customers.models import DebtRecord
+from apps.finance.models import DebtRecord
 from apps.invoices.models import Invoice
 from apps.payments.models import Payment
 from apps.products.models import Category

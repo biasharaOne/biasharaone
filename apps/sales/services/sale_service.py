@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from apps.customers.models import DebtRecord
+from apps.finance.models import DebtRecord
 from apps.customers.services.customer_service import CustomerService
 from apps.inventory.models import StockMovement
 from apps.inventory.services.stock_service import InventoryService

@@ -1,7 +1,7 @@
 import csv
 import io
 
-from apps.customers.models import DebtRecord
+from apps.finance.models import DebtRecord
 from apps.products.models import ProductVariant
 from apps.sales.models import Sale
 
