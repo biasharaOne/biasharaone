@@ -1,6 +1,6 @@
-# Set the default environment to local. Pass `env=production` to override.
-env := "local"
-compose_file := if env == "production" { "docker-compose.production.yml" } else { "docker-compose.local.yml" }
+# Set the default environment to lite. Pass `env=production` or `env=local` to override.
+env := "lite"
+compose_file := if env == "production" { "docker-compose.production.yml" } else if env == "local" { "docker-compose.local.yml" } else { "docker-compose.lite.yml" }
 
 ## Just does not yet manage signals for subprocesses reliably, which can lead to unexpected behavior.
 ## Exercise caution before expanding its usage in production environments.
