@@ -44,6 +44,14 @@ logs *args:
 manage +args:
     @docker compose -f {{compose_file}} run --rm django uv run python ./manage.py {{args}}
 
+# makemigrations: Generate database migrations
+makemigrations *args:
+    @docker compose -f {{compose_file}} run --rm django uv run python ./manage.py makemigrations {{args}}
+
+# migrate: Apply database migrations
+migrate *args:
+    @docker compose -f {{compose_file}} run --rm django uv run python ./manage.py migrate {{args}}
+
 # lint: Run pre-commit hooks.
 lint *args:
     @uv run pre-commit run {{if args == "" { "--all-files" } else { args }}}

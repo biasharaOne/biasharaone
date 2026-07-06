@@ -36,6 +36,12 @@ class Stock(SoftDeleteModel):
         decimal_places=3,
         default=0,
     )
+    allocated_quantity = models.DecimalField(
+        _("Allocated Quantity"),
+        max_digits=12,
+        decimal_places=3,
+        default=0,
+    )
 
     last_counted_at = models.DateTimeField(
         _("Last Counted At"),

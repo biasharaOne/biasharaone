@@ -1,28 +1,10 @@
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 
-from .models import Attribute
-from .models import AttributeValue
 from .models import Category
 from .models import Product
 from .models import ProductImage
 from .models import ProductVariant
-
-
-@admin.register(Attribute)
-class AttributeAdmin(admin.ModelAdmin):
-    list_display = ("name", "tenant", "created_at")
-    list_filter = ("tenant",)
-    search_fields = ("name",)
-    readonly_fields = ("id", "created_at", "updated_at")
-
-
-@admin.register(AttributeValue)
-class AttributeValueAdmin(admin.ModelAdmin):
-    list_display = ("attribute", "value")
-    list_filter = ("attribute__tenant", "attribute")
-    search_fields = ("value",)
-    readonly_fields = ("id", "created_at", "updated_at")
 
 
 class CategoryInline(admin.TabularInline):

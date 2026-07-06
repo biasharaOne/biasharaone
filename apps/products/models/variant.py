@@ -77,11 +77,11 @@ class ProductVariant(SoftDeleteModel):
     weight = models.DecimalField(_("Weight"), max_digits=8, decimal_places=2, null=True, blank=True)
 
     # Attribute Mapping
-    attributes = models.ManyToManyField(
-        "products.AttributeValue",
-        related_name="variants",
-        verbose_name=_("Attribute Values"),
+    attributes = models.JSONField(
+        _("Attributes"),
+        default=dict,
         blank=True,
+        help_text=_("Dynamic JSON attributes e.g. {'color': 'red', 'size': 'XL'}"),
     )
 
     is_active = models.BooleanField(_("Is Active"), default=True)
@@ -102,7 +102,7 @@ class ProductVariant(SoftDeleteModel):
         # because the Tenant FK is on the Product, not the Variant.
 
     def __str__(self):
-        attribute_summary = ", ".join([str(val) for val in self.attributes.all()])
+        attribute_summary = ", ".join([f"{k}: {v}" for k, v in self.attributes.items()]) if self.attributes else ""
         return f"{self.product.name} - {self.sku} ({attribute_summary})"
 
     def clean(self):

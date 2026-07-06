@@ -6,6 +6,8 @@ from apps.core.models.base import SoftDeleteModel
 from apps.payments.models import Currency
 
 
+from django_fsm import FSMField, transition
+
 class Sale(SoftDeleteModel):
     """
     Header record for a sell transaction.
@@ -13,9 +15,12 @@ class Sale(SoftDeleteModel):
     """
 
     class SaleStatus(models.TextChoices):
-        COMPLETED = "COMPLETED", _("Completed")
-        CANCELLED = "CANCELLED", _("Cancelled")
         DRAFT = "DRAFT", _("Draft")
+        PENDING_PAYMENT = "PENDING_PAYMENT", _("Pending Payment")
+        PARTIALLY_PAID = "PARTIALLY_PAID", _("Partially Paid")
+        PAID = "PAID", _("Paid")
+        FULFILLED = "FULFILLED", _("Fulfilled")
+        CANCELLED = "CANCELLED", _("Cancelled")
 
     class PaymentMethod(models.TextChoices):
         CASH = "CASH", _("Cash")
@@ -72,12 +77,32 @@ class Sale(SoftDeleteModel):
         choices=PaymentMethod.choices,
         default=PaymentMethod.CASH,
     )
-    status = models.CharField(
+    status = FSMField(
         _("Status"),
-        max_length=20,
         choices=SaleStatus.choices,
-        default=SaleStatus.COMPLETED,
+        default=SaleStatus.DRAFT,
     )
+
+    # Transitions
+    @transition(field=status, source=SaleStatus.DRAFT, target=SaleStatus.PENDING_PAYMENT)
+    def submit_for_payment(self):
+        pass
+
+    @transition(field=status, source=SaleStatus.PENDING_PAYMENT, target=SaleStatus.PARTIALLY_PAID)
+    def mark_partially_paid(self):
+        pass
+
+    @transition(field=status, source=[SaleStatus.PENDING_PAYMENT, SaleStatus.PARTIALLY_PAID], target=SaleStatus.PAID)
+    def mark_paid(self):
+        pass
+
+    @transition(field=status, source=SaleStatus.PAID, target=SaleStatus.FULFILLED)
+    def fulfill(self):
+        pass
+
+    @transition(field=status, source=[SaleStatus.DRAFT, SaleStatus.PENDING_PAYMENT], target=SaleStatus.CANCELLED)
+    def cancel(self):
+        pass
 
     # Audit & Context
     reference = models.CharField(_("External Reference"), max_length=100, blank=True)
