@@ -8,8 +8,8 @@ from .models.profile import TenantBusinessProfile
 from .models.tenant import Tenant
 
 # Admin branding
-admin.site.site_header = _("Boutika Commerce Platform")
-admin.site.site_title = _("Boutika Admin Portal")
+admin.site.site_header = _("Biashara Commerce Platform")
+admin.site.site_title = _("Biashara One Admin Portal")
 admin.site.index_title = _("Platform Administration")
 
 

@@ -31,7 +31,7 @@ certificatesResolvers:
 http:
   routers:
     web-secure-router:
-      rule: 'Host(`api.boutika.local`)'
+      rule: 'Host(`api.biashara.local`)'
       entryPoints:
         - web-secure
       middlewares:
@@ -42,7 +42,7 @@ http:
         certResolver: letsencrypt
 
     flower-secure-router:
-      rule: 'Host(`api.boutika.local`)'
+      rule: 'Host(`api.biashara.local`)'
       entryPoints:
         - flower
       service: flower
@@ -51,7 +51,7 @@ http:
         certResolver: letsencrypt
 
     web-media-router:
-      rule: 'Host(`api.boutika.local`) && PathPrefix(`/media/`)'
+      rule: 'Host(`api.biashara.local`) && PathPrefix(`/media/`)'
       entryPoints:
         - web-secure
       middlewares:

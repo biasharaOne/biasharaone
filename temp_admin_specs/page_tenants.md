@@ -1,7 +1,7 @@
 # Management Page: Tenants (Organizations)
 
 ## 1. Page Overview
-The Tenants page is the central hub for the System Administrator to manage all organizations on the Boutika platform. It provides a birds-eye view of tenant health, subscription status, and resource usage.
+The Tenants page is the central hub for the System Administrator to manage all organizations on the Biashara platform. It provides a birds-eye view of tenant health, subscription status, and resource usage.
 
 ---
 

@@ -8,7 +8,7 @@ from rest_framework.mixins import UpdateModelMixin
 from apps.billing.api.mixins import QuotaEnforcementMixin
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
-from apps.core.cache import boutika_cache_page
+from apps.core.cache import biashara_cache_page
 from apps.products.api.filters import CategoryFilter
 from apps.products.api.serializers import CategorySerializer
 from apps.products.models import Category

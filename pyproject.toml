@@ -1,7 +1,7 @@
 [project]
-name = "boutika-api"
+name = "biashara-api"
 version = "0.1.0"
-description = "Multi-tenant SaaS backend for Boutika platform"
+description = "Multi-tenant SaaS backend for Biashara platform"
 readme = "README.md"
 license = { text = "Not open source" }
 authors = [
@@ -195,7 +195,7 @@ ini_options.python_files = [
 
 [tool.coverage]
 # ==== Coverage ====
-run.include = [ "boutika_api/**" ]
+run.include = [ "biashara_api/**" ]
 run.omit = [ "*/migrations/*", "*/tests/*" ]
 run.plugins = [ "django_coverage_plugin" ]
 

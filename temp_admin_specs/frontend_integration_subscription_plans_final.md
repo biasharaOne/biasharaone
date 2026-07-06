@@ -30,7 +30,7 @@ This guide provides the full technical specification for the newly implemented S
   "results": [
     {
       "id": "uuid",
-      "name": "Boutika Pro",
+      "name": "Biashara Pro",
       "slug": "pro",
       "price_monthly": "49.99",
       "is_active": true,

@@ -115,7 +115,7 @@ These actions are the primary tools for day-to-day user management.
 - **Technology**: **Streaming Response**. 
 - **Behavior**: Instead of waiting for a file to build, the server streams rows as they are read.
 - **Filtering**: Supports the same query parameters as the List API (`role`, `tenant_id`, `search`, etc.).
-- **Header**: `Content-Disposition: attachment; filename="boutika_users_export.csv"`
+- **Header**: `Content-Disposition: attachment; filename="biashara_users_export.csv"`
 
 ### B. Audit Log Integration
 - **Deep-Link Pattern**: `GET /audit-logs/?user_id={uuid}`

@@ -20,9 +20,9 @@ def main():
         ) from exc
 
     # This allows easy placement of apps within the interior
-    # boutika_api directory.
+    # biashara_api directory.
     current_path = Path(__file__).parent.resolve()
-    sys.path.append(str(current_path / "boutika_api"))
+    sys.path.append(str(current_path / "biashara_api"))
 
     execute_from_command_line(sys.argv)
 

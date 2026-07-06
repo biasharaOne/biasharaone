@@ -6,7 +6,7 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 from django.utils.decorators import method_decorator
 
-from apps.core.cache import boutika_cache_page
+from apps.core.cache import biashara_cache_page
 
 from apps.access.permissions import HasCapabilityPermission
 from apps.core.api.mixins import CapabilityPermissionMixin
@@ -33,11 +33,11 @@ class CustomerViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.M
     ordering_fields = ["name", "created_at", "total_debt"]
     ordering = ["-created_at"]
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def retrieve(self, request, *args, **kwargs):
         return super().retrieve(request, *args, **kwargs)
 
@@ -59,7 +59,7 @@ class CustomerDebtHistoryAPIView(GenericAPIView):
 
     def get(self, request, pk, *args, **kwargs):
         from typing import cast
-        user = cast("BoutikaUser", request.user)
+        user = cast("BiasharaUser", request.user)
         customer = get_object_or_404(Customer, pk=pk, tenant=user.tenant)
         records = customer.debt_history.all()
         serializer = self.get_serializer(records, many=True)
@@ -75,7 +75,7 @@ class CustomerPaymentAPIView(GenericAPIView):
 
     def post(self, request, pk, *args, **kwargs):
         from typing import cast
-        user = cast("BoutikaUser", request.user)
+        user = cast("BiasharaUser", request.user)
         customer = get_object_or_404(Customer, pk=pk, tenant=user.tenant)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)

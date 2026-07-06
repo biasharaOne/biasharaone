@@ -4,7 +4,7 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from django.utils.decorators import method_decorator
 
-from apps.core.cache import boutika_cache_page
+from apps.core.cache import biashara_cache_page
 
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
@@ -44,11 +44,11 @@ class ExchangeRateViewSet(TenantScopedViewSet):
     ordering_fields = ["created_at", "rate"]
     ordering = ["-created_at"]
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def retrieve(self, request, *args, **kwargs):
         return super().retrieve(request, *args, **kwargs)
 

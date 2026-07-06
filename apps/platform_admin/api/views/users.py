@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 class GlobalEmployeeCreateAPIView(APIView):
     """
-    Dedicated endpoint for System Admins to create Boutika Platform Employees.
+    Dedicated endpoint for System Admins to create Biashara One Platform Employees.
     These users operate globally and are not linked to any specific tenant.
     """
     authentication_classes = [JWTCookieAuthentication]
@@ -350,7 +350,7 @@ class UserExportCSVAPIView(APIView):
             (writer.writerow(row) for row in get_user_data()),
             content_type="text/csv",
         )
-        response['Content-Disposition'] = 'attachment; filename="boutika_users_export.csv"'
+        response['Content-Disposition'] = 'attachment; filename="biashara_users_export.csv"'
 
         log_audit(
             request.user,

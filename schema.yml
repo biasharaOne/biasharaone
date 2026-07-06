@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Boutika Platform API API
+  title: Biashara One Platform API API
   version: 1.0.0
-  description: Documentation of API endpoints of Boutika Platform API
+  description: Documentation of API endpoints of Biashara One Platform API
 paths:
   /api/v1/billing/my-subscription/:
     get:
@@ -2947,7 +2947,7 @@ paths:
     post:
       operationId: v1_platform_admin_users_employees_create
       description: |-
-        Dedicated endpoint for System Admins to create Boutika Platform Employees.
+        Dedicated endpoint for System Admins to create Biashara One Platform Employees.
         These users operate globally and are not linked to any specific tenant.
       tags:
       - v1
@@ -7116,7 +7116,7 @@ components:
     PlatformEmployeeCreate:
       type: object
       description: |-
-        Serializer for creating Boutika Platform employees (Global Staff).
+        Serializer for creating Biashara One Platform employees (Global Staff).
         These users have no tenant and manage the whole platform.
       properties:
         email:
@@ -8234,7 +8234,7 @@ components:
     jwtCookieAuth:
       type: apiKey
       in: cookie
-      name: boutika-auth
+      name: biashara-auth
     jwtHeaderAuth:
       type: http
       scheme: bearer

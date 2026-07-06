@@ -16,7 +16,7 @@ from apps.notifications.models import Notification
 from apps.notifications.models import NotificationPreference
 
 if TYPE_CHECKING:
-    from apps.users.models.user import User as BoutikaUser
+    from apps.users.models.user import User as BiasharaUser
 
 
 class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
@@ -37,7 +37,7 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
             return Notification.objects.none()
         from typing import cast
 
-        user = cast("BoutikaUser", self.request.user)
+        user = cast("BiasharaUser", self.request.user)
         return Notification.objects.filter(user=user)
 
 class NotificationReadStatusAPIView(GenericAPIView):
@@ -48,7 +48,7 @@ class NotificationReadStatusAPIView(GenericAPIView):
 
     def patch(self, request, pk, *args, **kwargs):
         from typing import cast
-        user = cast("BoutikaUser", request.user)
+        user = cast("BiasharaUser", request.user)
         notification = get_object_or_404(Notification, pk=pk, user=user)
         notification.mark_as_read()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -62,7 +62,7 @@ class NotificationBulkReadStatusAPIView(GenericAPIView):
 
     def patch(self, request, *args, **kwargs):
         from typing import cast
-        user = cast("BoutikaUser", request.user)
+        user = cast("BiasharaUser", request.user)
         Notification.objects.filter(user=user, read_at__isnull=True).update(read_at=timezone.now())
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -85,13 +85,13 @@ class NotificationPreferenceViewSet(viewsets.ModelViewSet):
             return NotificationPreference.objects.none()
         from typing import cast
 
-        user = cast("BoutikaUser", self.request.user)
+        user = cast("BiasharaUser", self.request.user)
         return NotificationPreference.objects.filter(user=user)
 
     def perform_create(self, serializer):
         from typing import cast
 
-        user = cast("BoutikaUser", self.request.user)
+        user = cast("BiasharaUser", self.request.user)
         serializer.save(user=user)
 
 
@@ -113,11 +113,11 @@ class DeviceViewSet(viewsets.ModelViewSet):
             return Device.objects.none()
         from typing import cast
 
-        user = cast("BoutikaUser", self.request.user)
+        user = cast("BiasharaUser", self.request.user)
         return Device.objects.filter(user=user)
 
     def perform_create(self, serializer):
         from typing import cast
 
-        user = cast("BoutikaUser", self.request.user)
+        user = cast("BiasharaUser", self.request.user)
         serializer.save(user=user)

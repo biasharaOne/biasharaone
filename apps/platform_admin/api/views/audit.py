@@ -3,7 +3,7 @@ from datetime import datetime
 from rest_framework.generics import ListAPIView
 from dj_rest_auth.jwt_auth import JWTCookieAuthentication
 
-from apps.core.pagination import BoutikaPagination
+from apps.core.pagination import BiasharaPagination
 from apps.core.models.audit import AuditLog
 from ..serializers import AuditLogSerializer
 from apps.access.permissions import IsSystemAdmin
@@ -17,7 +17,7 @@ class AuditLogListAPIView(ListAPIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
     serializer_class = AuditLogSerializer
-    pagination_class = BoutikaPagination
+    pagination_class = BiasharaPagination
     filterset_fields = ["action", "user", "tenant"]
     search_fields = ["user__email", "user__name", "tenant__name"]
     ordering_fields = ["created_at"]

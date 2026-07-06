@@ -5,7 +5,7 @@ from rest_framework.response import Response
 
 from apps.access.permissions import HasCapabilityPermission
 from apps.access.permissions import IsSystemAdmin
-from apps.core.cache import boutika_cache_page
+from apps.core.cache import biashara_cache_page
 from apps.reports.services.backup_service import TenantBackupService
 from apps.reports.services.dashboard_service import DashboardService
 from apps.reports.services.export_service import ExportService
@@ -26,7 +26,7 @@ class DashboardAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.view")]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 15))
+    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_summary_metrics(tenant)
@@ -39,7 +39,7 @@ class DashboardSummaryAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.view")]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 15))
+    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_summary_metrics(tenant)
@@ -50,7 +50,7 @@ class DashboardDistributionAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.view")]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 15))
+    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_sales_distribution(tenant)
@@ -61,7 +61,7 @@ class DashboardChartAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.view")]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 15))
+    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         days = int(request.query_params.get("days", 7))
@@ -73,7 +73,7 @@ class DashboardInventoryAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.inventory.view")]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 15))
+    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_inventory_analytics(tenant)
@@ -84,7 +84,7 @@ class DashboardFinancialsAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.financials.view")]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 15))
+    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_financial_intelligence(tenant)
@@ -141,7 +141,7 @@ class ExportBackupAPIView(GenericAPIView):
         tenant = request.user.tenant
         zip_data = TenantBackupService.generate_full_tenant_export(tenant)
         response = HttpResponse(zip_data, content_type="application/zip")
-        response["Content-Disposition"] = f'attachment; filename="boutika_backup_{tenant.subdomain}.zip"'
+        response["Content-Disposition"] = f'attachment; filename="biashara_backup_{tenant.subdomain}.zip"'
         return response
 
 
@@ -151,7 +151,7 @@ class PlatformDashboardAPIView(GenericAPIView):
     permission_classes = [IsSystemAdmin]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 60))
+    @method_decorator(biashara_cache_page(60 * 60))
     def get(self, request, *args, **kwargs):
         data = PlatformDashboardService.get_platform_summary()
         data["top_tenants"] = PlatformDashboardService.get_top_performing_tenants()
@@ -162,7 +162,7 @@ class PlatformDashboardSummaryAPIView(GenericAPIView):
     permission_classes = [IsSystemAdmin]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 60))
+    @method_decorator(biashara_cache_page(60 * 60))
     def get(self, request, *args, **kwargs):
         data = PlatformDashboardService.get_platform_summary()
         return Response(data)
@@ -172,7 +172,7 @@ class PlatformDashboardTopTenantsAPIView(GenericAPIView):
     permission_classes = [IsSystemAdmin]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(boutika_cache_page(60 * 60))
+    @method_decorator(biashara_cache_page(60 * 60))
     def get(self, request, *args, **kwargs):
         limit = int(request.query_params.get("limit", 5))
         data = PlatformDashboardService.get_top_performing_tenants(limit=limit)

@@ -1,5 +1,5 @@
 """
-WSGI config for Boutika Platform API project.
+WSGI config for Biashara One Platform API project.
 
 This module contains the WSGI application used by Django's development server
 and any production WSGI deployments. It should expose a module-level variable
@@ -21,9 +21,9 @@ from pathlib import Path
 from django.core.wsgi import get_wsgi_application
 
 # This allows easy placement of apps within the interior
-# boutika_api directory.
+# biashara_api directory.
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent
-sys.path.append(str(BASE_DIR / "boutika_api"))
+sys.path.append(str(BASE_DIR / "biashara_api"))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.production")
 
 # This application object is used by any WSGI server configured to use this

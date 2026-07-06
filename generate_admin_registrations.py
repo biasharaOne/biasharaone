@@ -3,14 +3,14 @@ import django
 import sys
 
 # Setup Django environment
-sys.path.append('/home/bonheur/boutika_platform/boutika-backend')
+sys.path.append('/home/bonheur/biashara_platform/biashara_backend')
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.local')
 django.setup()
 
 from django.apps import apps
 
-# We want to process only local apps located in boutika-backend/apps/
-APPS_DIR = '/home/bonheur/boutika_platform/boutika-backend/apps'
+# We want to process only local apps located in biashara_backend/apps/
+APPS_DIR = '/home/bonheur/biashara_platform/biashara_backend/apps'
 local_app_configs = [app for app in apps.get_app_configs() if app.path.startswith(APPS_DIR)]
 
 for app_config in local_app_configs:

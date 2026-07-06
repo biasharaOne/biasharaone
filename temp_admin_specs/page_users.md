@@ -25,7 +25,7 @@ A cross-tenant interface for auditing, modifying, or restricting user access acr
   "results": [
     {
       "id": "user-uuid",
-      "email": "admin@boutika.com",
+      "email": "admin@biashara.com",
       "name": "Jane Doe",
       "role": "admin",
       "is_active": true,

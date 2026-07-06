@@ -12,7 +12,7 @@ from apps.tenants.models.tenant import Tenant
 from apps.users.models import User
 from apps.users.models.choices import UserRole
 from apps.tenants.api.serializers import TenantSerializer
-from apps.core.pagination import BoutikaPagination
+from apps.core.pagination import BiasharaPagination
 from apps.core.models.audit import AuditLog
 from ..serializers import TenantCreateSerializer, GlobalUserSerializer
 from apps.access.permissions import IsSystemAdmin
@@ -130,7 +130,7 @@ class TenantListAPIView(ListAPIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
     serializer_class = TenantSerializer
-    pagination_class = BoutikaPagination
+    pagination_class = BiasharaPagination
     filterset_fields = ["is_active"]
     search_fields = ["name", "subdomain", "business_profile__email"]
     ordering_fields = ["name", "created_at"]
@@ -208,7 +208,7 @@ class GlobalUserListAPIView(ListAPIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
     serializer_class = GlobalUserSerializer
-    pagination_class = BoutikaPagination
+    pagination_class = BiasharaPagination
     filterset_fields = ["role", "is_active", "tenant_id"]
     search_fields = ["name", "email"]
     ordering_fields = ["name", "email", "date_joined"]
@@ -273,7 +273,7 @@ class UserStatsAPIView(APIView):
             "total_users": User.objects.count(),
             "active_today": User.objects.filter(last_login__date=today).count(),
             "pending_verification": User.objects.filter(is_verified=False).count(),
-            "staff_count": User.objects.filter(role__in=[UserRole.STAFF, UserRole.ADMIN]).count(),
+            "staff_count": User.objects.filter(role__in=[UserRole.STAFF_MANAGER, UserRole.STAFF_CASHIER, UserRole.ADMIN]).count(),
         }
 
         return Response(stats, status=status.HTTP_200_OK)

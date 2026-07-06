@@ -6,8 +6,8 @@ from pathlib import Path
 import environ
 
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
-# boutika_api/
-APPS_DIR = BASE_DIR / "boutika_api"
+# biashara_api/
+APPS_DIR = BASE_DIR / "biashara_api"
 env = environ.Env()
 
 READ_DOT_ENV_FILE = env.bool("DJANGO_READ_DOT_ENV_FILE", default=False)
@@ -119,7 +119,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # MIGRATIONS
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#migration-modules
-MIGRATION_MODULES = {"sites": "boutika_api.contrib.sites.migrations"}
+MIGRATION_MODULES = {"sites": "biashara_api.contrib.sites.migrations"}
 
 # AUTHENTICATION
 # ------------------------------------------------------------------------------
@@ -394,7 +394,7 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ),
-    "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.BoutikaPagination",
+    "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.BiasharaPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_THROTTLE_CLASSES": (
         "rest_framework.throttling.AnonRateThrottle",
@@ -427,8 +427,8 @@ SIMPLE_JWT = {
 # -------------------------------------------------------------------------------
 REST_AUTH = {
     "USE_JWT": True,
-    "JWT_AUTH_COOKIE": "boutika-auth",
-    "JWT_AUTH_REFRESH_COOKIE": "boutika-refresh-token",
+    "JWT_AUTH_COOKIE": "biashara-auth",
+    "JWT_AUTH_REFRESH_COOKIE": "biashara-refresh-token",
     "JWT_SERIALIZER": "apps.users.api.serializers.auth.CustomJWTSerializer",
     "USER_DETAILS_SERIALIZER": "apps.users.api.serializers.user.UserDetailsSerializer",
     "PASSWORD_RESET_CONFIRM_URL": "auth/password/reset/confirm/{uid}/{token}",
@@ -456,8 +456,8 @@ CORS_URLS_REGEX = r"^/api/.*$"
 # By Default swagger ui is available only to admin user(s). You can change permission classes to change that
 # See more configuration options at https://drf-spectacular.readthedocs.io/en/latest/settings.html#settings
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Boutika Platform API API",
-    "DESCRIPTION": "Documentation of API endpoints of Boutika Platform API",
+    "TITLE": "Biashara One Platform API API",
+    "DESCRIPTION": "Documentation of API endpoints of Biashara One Platform API",
     "VERSION": "1.0.0",
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
     "SCHEMA_PATH_PREFIX": "/api/",

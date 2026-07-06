@@ -7,7 +7,7 @@ from apps.payments.models import Currency
 
 class Tenant(SoftDeleteModel):
     """
-    Tenant model representing a company/client in the Boutika platform.
+    Tenant model representing a company/client in the Biashara platform.
     Controls access and data isolation for all other entities.
     """
 

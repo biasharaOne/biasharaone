@@ -1,11 +1,11 @@
-# AI Context: Boutika Web Admin Interface
+# AI Context: Biashara Web Admin Interface
 **Next.js 15 | TypeScript | Shadcn/UI | Multi-tenant SaaS Dashboard**
 
 ---
 
 ## 🎯 Project Overview
 
-Boutika Admin is the **web-based management interface** for the Boutika platform. It's a multi-tenant SaaS dashboard where:
+Biashara One Admin is the **web-based management interface** for the Biashara platform. It's a multi-tenant SaaS dashboard where:
 - **System Admins** manage the platform (tenants, users, billing)
 - **Tenant Owners** manage their boutique/retail business (inventory, sales, customers)
 - **Staff** use role-specific views (sales staff, warehouse workers, managers)
@@ -128,7 +128,7 @@ UI Component (renders with data)
 ## 📁 Project Structure
 
 ```
-boutika-admin/
+biashara_frontend/
 ├── .agents/
 │   └── rules/                      # AI agent guidelines (shadcn, frontend design, etc.)
 ├── src/
@@ -1201,7 +1201,7 @@ describe("ProductForm", () => {
 ### `.env.local`
 ```bash
 NEXT_PUBLIC_API_URL=http://localhost:8000
-NEXT_PUBLIC_APP_NAME=Boutika Admin
+NEXT_PUBLIC_APP_NAME=Biashara One Admin
 NEXT_PUBLIC_DEFAULT_LOCALE=en
 ```
 
@@ -1275,5 +1275,5 @@ npm run format
 ---
 
 **Last Updated**: April 18, 2026  
-**Maintainers**: Boutika Frontend Team  
+**Maintainers**: Biashara Frontend Team  
 **Status**: Production Ready

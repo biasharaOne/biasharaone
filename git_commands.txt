@@ -40,7 +40,7 @@ git commit -m "feat(users): implement strict role definition methods"
 git add apps/users/signals.py
 git commit -m "feat(users): register automation parameters"
 
-git add boutika_api/templates/base.html
+git add biashara_api/templates/base.html
 git commit -m "style(templates): customize visual frames"
 
 git add compose/local/django/Dockerfile
@@ -97,5 +97,5 @@ git commit -m "ci(just): implement diagnostic shortcuts"
 git add apps/platform_admin/
 git commit -m "feat(platform): implement comprehensive operator modules"
 
-git add boutika_api/templates/admin/
+git add biashara_api/templates/admin/
 git commit -m "style(templates): upgrade administration components"

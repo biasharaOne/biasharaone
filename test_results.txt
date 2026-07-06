@@ -1,6 +1,6 @@
- Container boutika_api_local_redis  Running
- Container boutika_api_local_mailpit  Running
- Container boutika_api_local_postgres  Running
+ Container biashara_api_local_redis  Running
+ Container biashara_api_local_mailpit  Running
+ Container biashara_api_local_postgres  Running
 wait-for-it: waiting 30 seconds for postgres:5432
 wait-for-it: postgres:5432 is available after 0 seconds
 PostgreSQL is available
@@ -33,33 +33,33 @@ tests/test_merge_production_dotenvs_in_dotenv.py ......                  [100%]
 
 ==================================== ERRORS ====================================
 ______________________ ERROR at setup of test_user_detail ______________________
-file /home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_urls.py, line 12: source code not available
+file /home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_urls.py, line 12: source code not available
 E       fixture 'user' not found
 >       available fixtures: _dj_autoclear_mailbox, _django_clear_site_cache, _django_db_helper, _django_db_marker, _django_isolate_apps, _django_set_urlconf, _django_setup_unittest, _fail_for_invalid_template_variable, _live_server_helper, _session_faker, _template_string_if_invalid_marker, admin_client, admin_user, anyio_backend, anyio_backend_name, anyio_backend_options, async_client, async_rf, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, db, django_assert_max_num_queries, django_assert_num_queries, django_capture_on_commit_callbacks, django_db_blocker, django_db_createdb, django_db_keepdb, django_db_modify_db_settings, django_db_modify_db_settings_parallel_suffix, django_db_modify_db_settings_tox_suffix, django_db_modify_db_settings_xdist_suffix, django_db_reset_sequences, django_db_serialized_rollback, django_db_setup, django_db_use_migrations, django_isolated_apps, django_mail_dnsname, django_mail_patch_dns, django_test_environment, django_user_model, django_username_field, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, live_server, mailoutbox, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, rf, settings, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, transactional_db
 >       use 'pytest --fixtures [testpath]' for help on them.
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_urls.py:12
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_urls.py:12
 _____________ ERROR at setup of TestUserViewSet.test_get_queryset ______________
-file /home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_views.py, line 19: source code not available
+file /home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_views.py, line 19: source code not available
 E       fixture 'user' not found
 >       available fixtures: _dj_autoclear_mailbox, _django_clear_site_cache, _django_db_helper, _django_db_marker, _django_isolate_apps, _django_set_urlconf, _django_setup_unittest, _fail_for_invalid_template_variable, _live_server_helper, _session_faker, _template_string_if_invalid_marker, admin_client, admin_user, anyio_backend, anyio_backend_name, anyio_backend_options, api_rf, async_client, async_rf, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, db, django_assert_max_num_queries, django_assert_num_queries, django_capture_on_commit_callbacks, django_db_blocker, django_db_createdb, django_db_keepdb, django_db_modify_db_settings, django_db_modify_db_settings_parallel_suffix, django_db_modify_db_settings_tox_suffix, django_db_modify_db_settings_xdist_suffix, django_db_reset_sequences, django_db_serialized_rollback, django_db_setup, django_db_use_migrations, django_isolated_apps, django_mail_dnsname, django_mail_patch_dns, django_test_environment, django_user_model, django_username_field, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, live_server, mailoutbox, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, rf, settings, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, transactional_db
 >       use 'pytest --fixtures [testpath]' for help on them.
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_views.py:19
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_views.py:19
 __________________ ERROR at setup of TestUserViewSet.test_me ___________________
-file /home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_views.py, line 28: source code not available
+file /home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_views.py, line 28: source code not available
 E       fixture 'user' not found
 >       available fixtures: _dj_autoclear_mailbox, _django_clear_site_cache, _django_db_helper, _django_db_marker, _django_isolate_apps, _django_set_urlconf, _django_setup_unittest, _fail_for_invalid_template_variable, _live_server_helper, _session_faker, _template_string_if_invalid_marker, admin_client, admin_user, anyio_backend, anyio_backend_name, anyio_backend_options, api_rf, async_client, async_rf, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, db, django_assert_max_num_queries, django_assert_num_queries, django_capture_on_commit_callbacks, django_db_blocker, django_db_createdb, django_db_keepdb, django_db_modify_db_settings, django_db_modify_db_settings_parallel_suffix, django_db_modify_db_settings_tox_suffix, django_db_modify_db_settings_xdist_suffix, django_db_reset_sequences, django_db_serialized_rollback, django_db_setup, django_db_use_migrations, django_isolated_apps, django_mail_dnsname, django_mail_patch_dns, django_test_environment, django_user_model, django_username_field, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, live_server, mailoutbox, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, rf, settings, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, transactional_db
 >       use 'pytest --fixtures [testpath]' for help on them.
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_views.py:28
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_views.py:28
 _ ERROR at setup of TestUserAdminCreationForm.test_username_validation_error_msg _
-file /home/bonheur/boutika_platform/boutika-backend/apps/users/tests/test_forms.py, line 20: source code not available
+file /home/bonheur/biashara_platform/biashara_backend/apps/users/tests/test_forms.py, line 20: source code not available
 E       fixture 'user' not found
 >       available fixtures: _dj_autoclear_mailbox, _django_clear_site_cache, _django_db_helper, _django_db_marker, _django_isolate_apps, _django_set_urlconf, _django_setup_unittest, _fail_for_invalid_template_variable, _live_server_helper, _session_faker, _template_string_if_invalid_marker, admin_client, admin_user, anyio_backend, anyio_backend_name, anyio_backend_options, async_client, async_rf, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, db, django_assert_max_num_queries, django_assert_num_queries, django_capture_on_commit_callbacks, django_db_blocker, django_db_createdb, django_db_keepdb, django_db_modify_db_settings, django_db_modify_db_settings_parallel_suffix, django_db_modify_db_settings_tox_suffix, django_db_modify_db_settings_xdist_suffix, django_db_reset_sequences, django_db_serialized_rollback, django_db_setup, django_db_use_migrations, django_isolated_apps, django_mail_dnsname, django_mail_patch_dns, django_test_environment, django_user_model, django_username_field, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, live_server, mailoutbox, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, rf, settings, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, transactional_db
 >       use 'pytest --fixtures [testpath]' for help on them.
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/test_forms.py:20
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/test_forms.py:20
 =================================== FAILURES ===================================
 _______________ test_api_docs_not_accessible_by_anonymous_users ________________
 
@@ -70,7 +70,7 @@ E   assert 401 == <HTTPStatus.FORBIDDEN: 403>
 E    +  where 401 = <Response status_code=401, "text/html; charset=utf-8">.status_code
 E    +  and   <HTTPStatus.FORBIDDEN: 403> = HTTPStatus.FORBIDDEN
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_openapi.py:17: AssertionError
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_openapi.py:17: AssertionError
 ----------------------------- Captured stderr call -----------------------------
 WARNING 2026-04-10 18:20:04,927 log 1 124886109707136 Unauthorized: /api/v1/docs/
 ------------------------------ Captured log call -------------------------------
@@ -82,7 +82,7 @@ E   assert 404 == 201
 E    +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
 E    +  and   201 = status.HTTP_201_CREATED
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_registration.py:21: AssertionError
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_registration.py:21: AssertionError
 ----------------------------- Captured stderr call -----------------------------
 WARNING 2026-04-10 18:20:05,451 log 1 124886109707136 Not Found: /api/auth/register/
 ------------------------------ Captured log call -------------------------------
@@ -94,7 +94,7 @@ E   assert 404 == 400
 E    +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
 E    +  and   400 = status.HTTP_400_BAD_REQUEST
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_registration.py:56: AssertionError
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_registration.py:56: AssertionError
 ----------------------------- Captured stderr call -----------------------------
 WARNING 2026-04-10 18:20:05,467 log 1 124886109707136 Not Found: /api/auth/register/
 ------------------------------ Captured log call -------------------------------
@@ -195,7 +195,7 @@ admin_client = <django.test.client.Client object at 0x71954a168140>
 
 >   ???
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/test_admin.py:30:
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/test_admin.py:30:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 .venv/lib/python3.12/site-packages/django/test/client.py:1153: in post
     response = super().post(
@@ -529,7 +529,7 @@ ________________________________ test_user_list ________________________________
 
 >   ???
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_urls.py:20:
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_urls.py:20:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 .venv/lib/python3.12/site-packages/django/urls/base.py:98: in reverse
     resolved_url = resolver._reverse_with_prefix(view, prefix, *args, **kwargs)
@@ -635,7 +635,7 @@ _________________________________ test_user_me _________________________________
 
 >   ???
 
-/home/bonheur/boutika_platform/boutika-backend/apps/users/tests/api/test_urls.py:25:
+/home/bonheur/biashara_platform/biashara_backend/apps/users/tests/api/test_urls.py:25:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 .venv/lib/python3.12/site-packages/django/urls/base.py:98: in reverse
     resolved_url = resolver._reverse_with_prefix(view, prefix, *args, **kwargs)

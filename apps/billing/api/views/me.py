@@ -10,10 +10,10 @@ from rest_framework.generics import GenericAPIView
 
 from apps.billing.api.serializers import SubscriptionOverviewSerializer
 from apps.billing.models.subscription import Subscription
-from apps.core.cache import boutika_cache_page
+from apps.core.cache import biashara_cache_page
 
 if TYPE_CHECKING:
-    from apps.users.models.user import User as BoutikaUser
+    from apps.users.models.user import User as BiasharaUser
 
 
 class MySubscriptionViewSet(viewsets.ReadOnlyModelViewSet):
@@ -32,7 +32,7 @@ class MySubscriptionViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Subscription.objects.none()
-        user = cast("BoutikaUser", self.request.user)
+        user = cast("BiasharaUser", self.request.user)
         return Subscription.objects.filter(tenant=user.tenant).select_related("plan")
 
     def get_object(self):
@@ -44,9 +44,9 @@ class MySubscriptionUsageAPIView(GenericAPIView):
     """
     permission_classes = [permissions.IsAuthenticated]
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def get(self, request, *args, **kwargs):
-        user = cast("BoutikaUser", request.user)
+        user = cast("BiasharaUser", request.user)
         subscription = get_object_or_404(Subscription, tenant=user.tenant)
         plan = subscription.plan
         tenant = user.tenant

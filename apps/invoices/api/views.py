@@ -20,7 +20,7 @@ from .serializers import InvoiceSerializer
 from .serializers import InvoiceVerificationSerializer
 
 if TYPE_CHECKING:
-    from apps.users.models.user import User as BoutikaUser
+    from apps.users.models.user import User as BiasharaUser
 
 
 class InvoiceViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
@@ -41,7 +41,7 @@ class InvoiceViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         # Enforce tenant isolation
         from typing import cast
 
-        user = cast("BoutikaUser", self.request.user)
+        user = cast("BiasharaUser", self.request.user)
         return super().get_queryset().filter(tenant=user.tenant).select_related("source_content_type")
 
     def create(self, request, *args, **kwargs):
@@ -110,7 +110,7 @@ class InvoiceDeliveryAPIView(APIView):
 
     def post(self, request, pk, *args, **kwargs):
         from typing import cast
-        user = cast("BoutikaUser", request.user)
+        user = cast("BiasharaUser", request.user)
         invoice = get_object_or_404(Invoice, pk=pk, tenant=user.tenant)
         
         channel = request.data.get("channel", "email")

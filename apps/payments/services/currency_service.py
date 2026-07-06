@@ -7,7 +7,7 @@ from apps.payments.models import ExchangeRateLog
 
 class CurrencyService:
     """
-    Core utility for multi-currency operations in Boutika.
+    Core utility for multi-currency operations in Biashara.
     Handles conversions and exchange rate logic.
     """
 

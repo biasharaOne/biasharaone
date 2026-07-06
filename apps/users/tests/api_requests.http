@@ -1,4 +1,4 @@
-### Boutika API Workbench - User Management & Auth
+### Biashara API Workbench - User Management & Auth
 ### Optimized for VS Code REST Client / JetBrains HTTP Client
 
 @baseUrl = http://localhost:8000/api/v1

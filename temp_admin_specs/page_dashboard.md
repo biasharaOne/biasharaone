@@ -1,7 +1,7 @@
 # Page Specification: System Overview Dashboard
 
 ## Objective
-The primary landing page for the Superuser. It provides an immediate pulse-check on the health, financial performance, and growth of the entire Boutika platform.
+The primary landing page for the Superuser. It provides an immediate pulse-check on the health, financial performance, and growth of the entire Biashara platform.
 
 ## Key Features
 * **Summary KPI Cards**: High-level aggregations.

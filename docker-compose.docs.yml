@@ -1,7 +1,7 @@
 services:
   docs:
-    image: boutika_api_local_docs
-    container_name: boutika_api_local_docs
+    image: biashara_api_local_docs
+    container_name: biashara_api_local_docs
     build:
       context: .
       dockerfile: ./compose/local/docs/Dockerfile
@@ -11,7 +11,7 @@ services:
       - /app/.venv
       - ./docs:/docs:z
       - ./config:/app/config:z
-      - ./boutika_api:/app/boutika_api:z
+      - ./biashara_api:/app/biashara_api:z
     ports:
       - '9000:9000'
     command: /start-docs

@@ -10,7 +10,7 @@ from apps.core.managers.soft_delete import SoftDeleteManager
 class BaseModel(models.Model):
     """
     Base abstract model providing UUID primary keys and timestamps.
-    Used by all models in the Boutika platform.
+    Used by all models in the Biashara platform.
     """
 
     id = models.UUIDField(

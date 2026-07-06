@@ -1,5 +1,5 @@
 """
-ASGI config for Boutika Platform.
+ASGI config for Biashara One Platform.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
@@ -14,9 +14,9 @@ from pathlib import Path
 from django.core.asgi import get_asgi_application
 
 # This allows easy placement of apps within the interior
-# boutika_api directory.
+# biashara_api directory.
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent
-sys.path.append(str(BASE_DIR / "boutika_api"))
+sys.path.append(str(BASE_DIR / "biashara_api"))
 
 # If DJANGO_SETTINGS_MODULE is not set, default it to local
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")

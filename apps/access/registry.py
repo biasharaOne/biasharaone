@@ -22,7 +22,21 @@ ROLE_CAPABILITIES = {
         "reports.financials.view",
         "reports.export.view",
     ],
-    UserRole.STAFF: [
+    UserRole.STAFF_MANAGER: [
+        "users.view",
+        "products.view",
+        "products.manage",
+        "inventory.view",
+        "inventory.manage",
+        "sales.create",
+        "sales.view",
+        "customers.view",
+        "customers.manage",
+        "reports.view",
+        "reports.summary.view",
+        "reports.inventory.view",
+    ],
+    UserRole.STAFF_CASHIER: [
         "users.view",
         "products.view",
         "inventory.view",

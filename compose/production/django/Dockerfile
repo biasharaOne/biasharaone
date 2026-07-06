@@ -78,7 +78,7 @@ RUN chmod +x /start-flower
 # Copy the application from the builder
 COPY --from=python-build-stage --chown=django:django ${APP_HOME} ${APP_HOME}
 # explicitly create the media folder before changing ownership below
-RUN mkdir -p ${APP_HOME}/boutika_api/media
+RUN mkdir -p ${APP_HOME}/biashara_api/media
 
 # make django owner of the WORKDIR directory as well.
 RUN chown django:django ${APP_HOME}

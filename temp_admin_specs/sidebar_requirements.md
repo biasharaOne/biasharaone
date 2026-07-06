@@ -1,7 +1,7 @@
 # System Admin Sidebar Requirements
 
 ## Objective
-The sidebar serves as the primary navigational backbone for the System Admin (Superuser) Interface. It must provide immediate, frictionless access to all administrative modules of the Boutika SaaS Platform.
+The sidebar serves as the primary navigational backbone for the System Admin (Superuser) Interface. It must provide immediate, frictionless access to all administrative modules of the Biashara SaaS Platform.
 
 ## Design & UX Principles
 * **Visual Hierarchy**: Clear separation between primary data views and system configuration.

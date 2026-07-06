@@ -36,7 +36,7 @@ def csrf_token_view(request, *args, **kwargs):
     return JsonResponse({"detail": "CSRF cookie set", "csrfToken": get_token(request)})
 
 if TYPE_CHECKING:
-    from apps.users.models.user import User as BoutikaUser
+    from apps.users.models.user import User as BiasharaUser
 
 
 class TenantScopedViewSet(viewsets.GenericViewSet):
@@ -90,7 +90,7 @@ class TenantScopedViewSet(viewsets.GenericViewSet):
             # We use 'tenant' as the keyword which DRF/Django resolves correctly to the FK
             from typing import cast
 
-            user = cast("BoutikaUser", self.request.user)
+            user = cast("BiasharaUser", self.request.user)
             serializer.save(tenant=user.tenant)
 
 

@@ -1,6 +1,6 @@
 # 📢 Frontend Team: Platform Employee Management (Global Staff)
 
-We have implemented a new feature that allows **System Administrators** to create and manage accounts for **Boutika Platform Employees**. These users are unique because they are NOT linked to any specific tenant—they operate at the global platform level.
+We have implemented a new feature that allows **System Administrators** to create and manage accounts for **Biashara One Platform Employees**. These users are unique because they are NOT linked to any specific tenant—they operate at the global platform level.
 
 ---
 
@@ -11,7 +11,7 @@ We have implemented a new feature that allows **System Administrators** to creat
 ### Request Payload:
 ```json
 {
-  "email": "employee@boutika.io",
+  "email": "employee@biashara.io",
   "name": "Jean Dupont",
   "role": "staff" 
 }
@@ -22,7 +22,7 @@ We have implemented a new feature that allows **System Administrators** to creat
 ```json
 {
   "id": "uuid-here",
-  "email": "employee@boutika.io",
+  "email": "employee@biashara.io",
   "name": "Jean Dupont",
   "role": "STAFF",
   "status": "created_and_invited"
@@ -45,7 +45,7 @@ We have implemented a new feature that allows **System Administrators** to creat
 In the **Platform Admin Dashboard**, we recommend adding a dedicated "Platform Team" tab or section within the User Management module to distinguish them from shop owners/customers.
 
 ### B. "Global" Badge
-When displaying users in the global list, if a user has no tenant (or `is_platform_employee: true`), show a **"Boutika Team"** or **"Global"** badge instead of a shop name. This helps admins quickly identify internal staff.
+When displaying users in the global list, if a user has no tenant (or `is_platform_employee: true`), show a **"Biashara One Team"** or **"Global"** badge instead of a shop name. This helps admins quickly identify internal staff.
 
 ### C. Creation UX
 When the System Admin clicks "Add Employee":

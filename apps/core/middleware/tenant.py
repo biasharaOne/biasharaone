@@ -26,7 +26,7 @@ class TenantMiddleware(MiddlewareMixin):
     Middleware to extract the contextual tenant ID globally.
     Execution Priority:
     1. X-Tenant-ID Request Header
-    2. Request URL Subdomain (e.g. tenant-a.boutika.com)
+    2. Request URL Subdomain (e.g. tenant-a.biashara.com)
     """
 
     def process_request(self, request):  # noqa: C901, PLR0912

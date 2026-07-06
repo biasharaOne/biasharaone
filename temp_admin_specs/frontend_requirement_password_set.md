@@ -8,7 +8,7 @@ The frontend should implement a new route:
 `/[locale]/auth/password/set/confirm/{uid}/{token}`
 
 ## 2. UI/UX Requirements
-*   **Page Title**: "Welcome to Boutika!" or "Complete Your Registration".
+*   **Page Title**: "Welcome to Biashara One!" or "Complete Your Registration".
 *   **Context**: Display a message like: *"An account has been created for your organization. Please set a secure password to activate your dashboard."*
 *   **Fields**:
     *   `new_password1` (Password)

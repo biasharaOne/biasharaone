@@ -1,7 +1,7 @@
 # Page Specification: Security & Audit Logs (Refined)
 
 ## Objective
-Provide a high-fidelity forensic trail of all activities within the Boutika Platform. This page is the "Source of Truth" for System Administrators to investigate security breaches, data discrepancies, and tenant lifecycle events.
+Provide a high-fidelity forensic trail of all activities within the Biashara One Platform. This page is the "Source of Truth" for System Administrators to investigate security breaches, data discrepancies, and tenant lifecycle events.
 
 ## 1. Audit Strategy: What we track
 The platform captures every modification to any object inheriting from `BaseModel`. This includes:
@@ -50,7 +50,7 @@ The platform captures every modification to any object inheriting from `BaseMode
       "severity": "CRITICAL",
       "actor": {
         "id": "uuid",
-        "email": "admin@boutika.com",
+        "email": "admin@biashara.com",
         "ip": "45.12.1.99"
       },
       "target": {
@@ -110,7 +110,7 @@ When an action is performed by the system (e.g., automated cleanup, metric colle
 ```json
 "actor": {
   "id": "system",
-  "email": "system@boutika.io",
+  "email": "system@biashara.io",
   "name": "Automated System"
 }
 ```

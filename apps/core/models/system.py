@@ -26,7 +26,7 @@ class PlatformSettings(BaseModel):
     maintenance_mode = models.BooleanField(default=False, verbose_name=_("Maintenance Mode"))
     public_registration = models.BooleanField(default=True, verbose_name=_("Public Registration"))
     default_currency = models.CharField(max_length=10, default="USD", verbose_name=_("Default Currency"))
-    support_email = models.EmailField(default="support@boutika.io", verbose_name=_("Support Email"))
+    support_email = models.EmailField(default="support@biashara.io", verbose_name=_("Support Email"))
     
     # Security
     force_mfa_admins = models.BooleanField(default=True, verbose_name=_("Force MFA for Admins"))
@@ -34,7 +34,7 @@ class PlatformSettings(BaseModel):
     admin_password_expiry_days = models.IntegerField(default=90, verbose_name=_("Admin Password Expiry (Days)"))
     
     # Notifications
-    primary_alert_email = models.EmailField(default="alerts@boutika.io", verbose_name=_("Primary Alert Email"))
+    primary_alert_email = models.EmailField(default="alerts@biashara.io", verbose_name=_("Primary Alert Email"))
     slack_webhook_url = models.URLField(blank=True, null=True, verbose_name=_("Slack Webhook URL"))
 
     class Meta:

@@ -2,7 +2,7 @@ from apps.invoices.security import InvoiceSecurity
 
 
 def test_calculate_file_hash():
-    content = b"Boutika Invoice Content"
+    content = b"Biashara Invoice Content"
     import hashlib
 
     expected = hashlib.sha256(content).hexdigest()

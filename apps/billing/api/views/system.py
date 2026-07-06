@@ -5,7 +5,7 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 from django.utils.decorators import method_decorator
 
-from apps.core.cache import boutika_cache_page
+from apps.core.cache import biashara_cache_page
 
 from apps.access.permissions import IsSystemAdmin
 from apps.billing.api.serializers import SubscriptionOverviewSerializer
@@ -28,11 +28,11 @@ class SystemPlanViewSet(viewsets.ModelViewSet):
     ordering_fields = ["price_monthly", "name", "created_at"]
     ordering = ["price_monthly"]
 
-    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
+    @method_decorator(biashara_cache_page(60 * 60 * 24))  # 24 hours
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
-    @method_decorator(boutika_cache_page(60 * 60 * 24))  # 24 hours
+    @method_decorator(biashara_cache_page(60 * 60 * 24))  # 24 hours
     def retrieve(self, request, *args, **kwargs):
         return super().retrieve(request, *args, **kwargs)
 

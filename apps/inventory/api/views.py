@@ -5,7 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.utils.decorators import method_decorator
 
-from apps.core.cache import boutika_cache_page
+from apps.core.cache import biashara_cache_page
 
 from apps.core.api.mixins import CapabilityPermissionMixin
 from rest_framework import permissions
@@ -37,11 +37,11 @@ class WarehouseViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.
     ordering_fields = ["name", "created_at"]
     ordering = ["-created_at"]
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def retrieve(self, request, *args, **kwargs):
         return super().retrieve(request, *args, **kwargs)
 
@@ -67,11 +67,11 @@ class StockViewSet(TenantScopedViewSet, viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["quantity", "last_counted_at"]
     ordering = ["-quantity"]
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
-    @method_decorator(boutika_cache_page(60 * 60))  # 1 hour
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
     def retrieve(self, request, *args, **kwargs):
         return super().retrieve(request, *args, **kwargs)
 

@@ -15,9 +15,12 @@ from apps.users.models import User, ImpersonationToken
 from apps.core.signals.audit import log_audit
 from apps.core.models.audit import AuditLog
 
-from .serializers import TenantRegistrationSerializer, UserSerializer
-from drf_spectacular.utils import extend_schema
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
+from rest_framework.decorators import action
+
+from .serializers import TenantRegistrationSerializer, UserSerializer
+from .serializers.staff import StaffCreateSerializer
 
 
 class ThrottledLoginView(LoginView):
@@ -85,7 +88,11 @@ class UserViewSet(
     serializer_class = UserSerializer
     queryset = User.objects.all()
     lookup_field = "pk"
-    filterset_fields = ["role", "is_onboarded", "is_active", "is_superuser"]
+    filterset_fields = {
+        "role": ["exact", "in"],
+        "is_active": ["exact"],
+        "is_superuser": ["exact"],
+    }
     search_fields = ["name", "email", "phone_number"]
     ordering_fields = ["name", "email", "created_at"]
     ordering = ["-created_at"]
@@ -97,7 +104,21 @@ class UserViewSet(
         "update": "users.manage",
         "partial_update": "users.manage",
         "destroy": "users.manage",
+        "create_staff": "users.manage",
     }
+    
+    @action(detail=False, methods=["post"], url_path="staff")
+    def create_staff(self, request, *args, **kwargs):
+        """
+        Create a new staff member within the current tenant.
+        """
+        serializer = StaffCreateSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        
+        # Return the created user using the standard UserSerializer format
+        response_serializer = self.get_serializer(user)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 class UserMeAPIView(GenericAPIView):
     """

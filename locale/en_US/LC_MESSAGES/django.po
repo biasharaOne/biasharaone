@@ -1,4 +1,4 @@
-# Translations for the Boutika Platform API project
+# Translations for the Biashara One Platform API project
 # Copyright (C) 2026 Bonheur Emmanuel
 # Bonheur Emmanuel <bonheurndezenc@gmail.com>, 2026.
 #
@@ -981,11 +981,11 @@ msgid "A customer must be specified for credit sales (partial or full debt)."
 msgstr ""
 
 #: apps/tenants/admin.py:6
-msgid "Boutika Commerce Platform"
+msgid "Biashara Commerce Platform"
 msgstr ""
 
 #: apps/tenants/admin.py:7
-msgid "Boutika Admin Portal"
+msgid "Biashara One Admin Portal"
 msgstr ""
 
 #: apps/tenants/admin.py:8
@@ -1144,20 +1144,20 @@ msgstr ""
 msgid "A tenant is required for non-superusers."
 msgstr ""
 
-#: boutika_api/templates/allauth/layouts/entrance.html:8
-#: boutika_api/templates/base.html:98
+#: biashara_api/templates/allauth/layouts/entrance.html:8
+#: biashara_api/templates/base.html:98
 msgid "Sign In"
 msgstr ""
 
-#: boutika_api/templates/base.html:83
+#: biashara_api/templates/base.html:83
 msgid "My Profile"
 msgstr ""
 
-#: boutika_api/templates/base.html:87
+#: biashara_api/templates/base.html:87
 msgid "Sign Out"
 msgstr ""
 
-#: boutika_api/templates/base.html:93
+#: biashara_api/templates/base.html:93
 msgid "Sign Up"
 msgstr ""
 

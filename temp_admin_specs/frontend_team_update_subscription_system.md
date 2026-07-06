@@ -32,4 +32,4 @@ The Subscription Management backend has been upgraded with advanced analytics, s
 ---
 
 ### 📖 References
-Please refer to the updated **[Subscriptions Integration Guide](file:///home/bonheur/boutika_platform/boutika-backend/temp_admin_specs/subscriptions_integration_guide.md)** for full payload examples.
+Please refer to the updated **[Subscriptions Integration Guide](file:///home/bonheur/biashara_platform/biashara_backend/temp_admin_specs/subscriptions_integration_guide.md)** for full payload examples.

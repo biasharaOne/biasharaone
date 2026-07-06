@@ -8,7 +8,7 @@ from apps.core.signals.audit import log_audit
 
 class SubscriptionPlan(SoftDeleteModel):
     """
-    Registry of available subscription tiers for Boutika Tenants.
+    Registry of available subscription tiers for Biashara Tenants.
     Controls quotas and access to advanced features.
     """
 

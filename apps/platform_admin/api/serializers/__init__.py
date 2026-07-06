@@ -78,7 +78,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
             }
         return {
             "id": "system",
-            "email": "system@boutika.io",
+            "email": "system@biashara.io",
             "name": "Automated System",
             "ip": obj.ip_address or "internal",
         }
@@ -204,14 +204,14 @@ class TenantCreateSerializer(serializers.Serializer):
         
         reset_url = f"{django_settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
         
-        subject = f"Welcome to Boutika! Set up your account for {tenant.name}"
+        subject = f"Welcome to Biashara One! Set up your account for {tenant.name}"
         message = (
             f"Hello {user.name},\n\n"
-            f"Boutika Platform has created an account for your organization: {tenant.name}.\n\n"
+            f"Biashara One Platform has created an account for your organization: {tenant.name}.\n\n"
             f"To get started and set your password, please click the link below:\n"
             f"{reset_url}\n\n"
             f"Welcome aboard!\n"
-            f"The Boutika Team"
+            f"The Biashara One Team"
         )
         
         try:
@@ -268,12 +268,12 @@ class GlobalUserSerializer(serializers.ModelSerializer):
 
 class PlatformEmployeeCreateSerializer(serializers.Serializer):
     """
-    Serializer for creating Boutika Platform employees (Global Staff).
+    Serializer for creating Biashara One Platform employees (Global Staff).
     These users have no tenant and manage the whole platform.
     """
     email = serializers.EmailField()
     name = serializers.CharField(max_length=255)
-    role = serializers.ChoiceField(choices=[(UserRole.STAFF, "Staff"), (UserRole.ADMIN, "Admin")], default=UserRole.STAFF)
+    role = serializers.ChoiceField(choices=[(UserRole.STAFF_MANAGER, "Staff"), (UserRole.ADMIN, "Admin")], default=UserRole.STAFF_MANAGER)
 
     def validate_email(self, value):
         if User.objects.filter(email=value.lower()).exists():
@@ -327,15 +327,15 @@ class PlatformEmployeeCreateSerializer(serializers.Serializer):
         # standard password reset confirm logic under the hood.
         reset_url = f"{django_settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
         
-        subject = "Welcome to the Boutika Platform Team!"
+        subject = "Welcome to the Biashara One Platform Team!"
         message = (
             f"Hello {user.name},\n\n"
-            f"You have been added as a Platform Employee at Boutika.\n"
+            f"You have been added as a Platform Employee at Biashara.\n"
             f"Your role: {user.role.upper()}\n\n"
             f"To set up your administrative account and password, please click the link below:\n"
             f"{reset_url}\n\n"
             f"Welcome to the team!\n"
-            f"Boutika Orchestration System"
+            f"Biashara Orchestration System"
         )
         
         try:

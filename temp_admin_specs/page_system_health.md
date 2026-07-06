@@ -1,7 +1,7 @@
 # Page Specification: System Health & Infrastructure Diagnostics
 
 ## Objective
-Provide the Superuser with a real-time, comprehensive pulse-check of the Boutika platform's core backend infrastructure. This page acts as the first line of defense for monitoring platform stability, identifying service degradation, and ensuring all underlying databases and caches are operating nominally.
+Provide the Superuser with a real-time, comprehensive pulse-check of the Biashara platform's core backend infrastructure. This page acts as the first line of defense for monitoring platform stability, identifying service degradation, and ensuring all underlying databases and caches are operating nominally.
 
 ## Key Features
 * **Global Status Indicator**: A prominent, immediate visual cue for the overall platform health.

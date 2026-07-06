@@ -14,7 +14,7 @@ from .choices import UserRole
 
 class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     """
-    Default custom user model for Boutika Platform.
+    Default custom user model for Biashara One Platform.
     Enforces tenant relationship for non-superusers and includes soft-delete support.
     """
 
@@ -43,8 +43,15 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         _("Role"),
         max_length=50,
         choices=UserRole.choices,
-        default=UserRole.STAFF,
+        default=UserRole.OWNER,
         help_text=_("The user's role within the tenant organization."),
+    )
+    assigned_warehouses = models.ManyToManyField(
+        "inventory.Warehouse",
+        blank=True,
+        related_name="assigned_staff",
+        verbose_name=_("Assigned Warehouses"),
+        help_text=_("Warehouses this staff member is authorized to operate in."),
     )
     phone_number = models.CharField(
         _("Phone Number"),
@@ -64,7 +71,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     is_platform_employee = models.BooleanField(
         _("Is Platform Employee"),
         default=False,
-        help_text=_("Designates whether this user is an employee of the Boutika Platform itself."),
+        help_text=_("Designates whether this user is an employee of the Biashara One Platform itself."),
     )
 
     USERNAME_FIELD = "email"
@@ -87,14 +94,20 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     def is_owner(self) -> bool:
         # This is only for the owner of the tenant, not for the system admin
         return self.role == UserRole.OWNER
+    
+    def is_staff_member(self) -> bool:
+        """Returns True if the user is any type of operational staff (Manager or Cashier)."""
+        return self.role in [UserRole.STAFF_MANAGER, UserRole.STAFF_CASHIER]
+        
+    def is_staff_manager(self) -> bool:
+        return self.role == UserRole.STAFF_MANAGER
+        
+    def is_staff_cashier(self) -> bool:
+        return self.role == UserRole.STAFF_CASHIER
 
     def is_admin(self) -> bool:
         # This is for the admin, they are staff member and can login on the backend admin too, for the system admin
         return self.role == UserRole.ADMIN
-
-    def is_staff_member(self) -> bool:
-        # This is only for the staff of the tenant, not for the system admin
-        return self.role == UserRole.STAFF
 
     def is_customer(self) -> bool:
         # This is for the customer, they can't login on the backend admin neither for the frontend admin, we will implement this leter
@@ -112,7 +125,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         For Owners, this checks if their tenant has a completed business profile.
         Other roles are considered onboarded by default or follow different flows.
         """
-        if self.is_superuser or self.role in [UserRole.ADMIN, UserRole.STAFF]:
+        if self.is_superuser or self.role in [UserRole.ADMIN, UserRole.STAFF_MANAGER, UserRole.STAFF_CASHIER]:
             return True
         if self.role == UserRole.OWNER and self.tenant:
             tenant = self.tenant

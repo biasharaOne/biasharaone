@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.views.decorators.cache import cache_page
 
 
-class BoutikaCacheService:
+class BiasharaCacheService:
     """
     Centralized service for managing tenant-scoped caching.
     Ensures safe key generation and easy invalidation.
@@ -51,7 +51,7 @@ def tenant_cache_key_constructor(view_instance, view_method, request, args, kwar
     return f"tenant:{tenant_id}:api:{path}"
 
 
-def boutika_cache_page(timeout):
+def biashara_cache_page(timeout):
     """
     Tenant-aware cache_page decorator.
     Automatically prefixes the cache key with the current tenant ID.
