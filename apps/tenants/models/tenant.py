@@ -84,3 +84,9 @@ class Tenant(SoftDeleteModel):
             return False, "TENANT_SUSPENDED", _("Subscription suspended. Please contact billing.")
 
         return True, "OK", ""
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.id:
+            from apps.core.cache import PermissionCacheService
+            PermissionCacheService.invalidate_tenant_permissions(self.id)

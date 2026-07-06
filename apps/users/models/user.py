@@ -163,3 +163,10 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
                     "tenant": _("A tenant is required for non-platform employees."),
                 },
             )
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Active Invalidation: Clear permission cache if role/tenant or user attributes change
+        if self.id:
+            from apps.core.cache import PermissionCacheService
+            PermissionCacheService.invalidate_user_permissions(self.id)

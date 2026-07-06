@@ -75,3 +75,46 @@ def biashara_cache_page(timeout):
         return _wrapped_view
 
     return decorator
+
+
+class PermissionCacheService:
+    """
+    Handles caching of user permission evaluations to reduce DB load.
+    Active invalidation should clear these when roles change.
+    """
+    TTL = 60 * 10  # 10 minutes fallback TTL
+
+    @staticmethod
+    def get_key(user_id, perm_type, tenant_id=None):
+        if tenant_id:
+            return f"user:{user_id}:tenant:{tenant_id}:perm:{perm_type}"
+        return f"user:{user_id}:perm:{perm_type}"
+
+    @classmethod
+    def get_permission(cls, user_id, perm_type, tenant_id=None):
+        key = cls.get_key(user_id, perm_type, tenant_id)
+        return cache.get(key)
+
+    @classmethod
+    def set_permission(cls, user_id, perm_type, has_perm, tenant_id=None):
+        key = cls.get_key(user_id, perm_type, tenant_id)
+        cache.set(key, has_perm, timeout=cls.TTL)
+
+    @classmethod
+    def invalidate_user_permissions(cls, user_id):
+        """
+        Invalidates all permission caches for a specific user.
+        Uses redis delete_pattern to wipe all tenant and global perms for this user.
+        """
+        from django.core.cache import cache
+        if hasattr(cache, "delete_pattern"):
+            cache.delete_pattern(f"user:{user_id}:*perm:*")
+
+    @classmethod
+    def invalidate_tenant_permissions(cls, tenant_id):
+        """
+        Invalidates all permission caches for users within a specific tenant.
+        """
+        from django.core.cache import cache
+        if hasattr(cache, "delete_pattern"):
+            cache.delete_pattern(f"user:*:tenant:{tenant_id}:perm:*")

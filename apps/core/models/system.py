@@ -49,8 +49,15 @@ class PlatformSettings(BaseModel):
         if not self.pk and PlatformSettings.objects.exists():
             return
         super().save(*args, **kwargs)
+        from django.core.cache import cache
+        cache.delete("global:platform_settings")
 
     @classmethod
     def get_settings(cls):
-        settings, _ = cls.objects.get_or_create(pk=1)
+        from django.core.cache import cache
+        cache_key = "global:platform_settings"
+        settings = cache.get(cache_key)
+        if not settings:
+            settings, _ = cls.objects.get_or_create(pk=1)
+            cache.set(cache_key, settings, timeout=None)
         return settings
