@@ -1,7 +1,9 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework import viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
+from django_fsm import TransitionNotAllowed
 
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
@@ -81,3 +83,55 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
         sale = SaleService.process_sale(ctx)
 
         return Response(SaleSerializer(sale).data, status=status.HTTP_201_CREATED)
+
+    # --- FSM Transitions ---
+
+    @action(detail=True, methods=["post"])
+    def submit_for_payment(self, request, pk=None):
+        sale = self.get_object()
+        try:
+            sale.submit_for_payment()
+            sale.save()
+            return Response({"status": sale.status}, status=status.HTTP_200_OK)
+        except TransitionNotAllowed:
+            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=["post"])
+    def mark_partially_paid(self, request, pk=None):
+        sale = self.get_object()
+        try:
+            sale.mark_partially_paid()
+            sale.save()
+            return Response({"status": sale.status}, status=status.HTTP_200_OK)
+        except TransitionNotAllowed:
+            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=["post"])
+    def mark_paid(self, request, pk=None):
+        sale = self.get_object()
+        try:
+            sale.mark_paid()
+            sale.save()
+            return Response({"status": sale.status}, status=status.HTTP_200_OK)
+        except TransitionNotAllowed:
+            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=["post"])
+    def fulfill(self, request, pk=None):
+        sale = self.get_object()
+        try:
+            sale.fulfill()
+            sale.save()
+            return Response({"status": sale.status}, status=status.HTTP_200_OK)
+        except TransitionNotAllowed:
+            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        sale = self.get_object()
+        try:
+            sale.cancel()
+            sale.save()
+            return Response({"status": sale.status}, status=status.HTTP_200_OK)
+        except TransitionNotAllowed:
+            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
