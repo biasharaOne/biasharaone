@@ -1,16 +1,14 @@
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from rest_framework import permissions
 from rest_framework import status
 from rest_framework import viewsets
-from rest_framework.decorators import action
+from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
-from django.utils.decorators import method_decorator
-
-from apps.core.cache import biashara_cache_page
 
 from apps.core.api.mixins import CapabilityPermissionMixin
-from rest_framework import permissions
-from rest_framework.generics import GenericAPIView
 from apps.core.api.views import TenantScopedViewSet
+from apps.core.cache import biashara_cache_page
 from apps.inventory.models import Stock
 from apps.inventory.models import StockMovement
 from apps.inventory.models import Warehouse
@@ -93,6 +91,7 @@ class StockReceiptAPIView(GenericAPIView):
     """
     Record incoming goods into a warehouse.
     """
+
     serializer_class = StockActionSerializer
     permission_classes = [permissions.IsAuthenticated]
 
@@ -124,6 +123,7 @@ class StockTransferAPIView(GenericAPIView):
     """
     Move stock between warehouses.
     """
+
     serializer_class = StockTransferSerializer
     permission_classes = [permissions.IsAuthenticated]
 

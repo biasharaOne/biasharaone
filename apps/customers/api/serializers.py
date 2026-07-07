@@ -18,6 +18,3 @@ class CustomerSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = ["id", "total_debt", "created_at"]
-
-
-

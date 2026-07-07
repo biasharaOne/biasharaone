@@ -4,15 +4,14 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 from rest_framework.routers import SimpleRouter
 from rest_framework_simplejwt.views import TokenRefreshView
-from .views import (
-    TenantRegistrationCreationAPIView, 
-    UserViewSet, 
-    ImpersonationSessionCreationAPIView, 
-    UserMeAPIView,
-    ThrottledLoginView,
-    ThrottledPasswordResetView,
-    ThrottledPasswordResetConfirmView,
-)
+
+from .views import ImpersonationSessionCreationAPIView
+from .views import TenantRegistrationCreationAPIView
+from .views import ThrottledLoginView
+from .views import ThrottledPasswordResetView
+from .views import UserMeAPIView
+from .views import UserViewSet
+
 router = DefaultRouter() if settings.DEBUG else SimpleRouter()
 
 router.register("", UserViewSet, basename="user")
@@ -21,8 +20,10 @@ app_name = "users"
 
 from django.http import JsonResponse
 
+
 def dummy_view(request, *args, **kwargs):
     return JsonResponse({"detail": "This is a placeholder endpoint required for internal URL reversing."})
+
 
 urlpatterns = [
     # Auth endpoints moved from root urls.py
@@ -31,7 +32,7 @@ urlpatterns = [
     path("me/", UserMeAPIView.as_view(), name="user-me"),
     path("auth/login/", ThrottledLoginView.as_view(), name="rest_login"),
     path("auth/password/reset/", ThrottledPasswordResetView.as_view(), name="rest_password_reset"),
-    # The default confirm view requires uidb64 and token in the url, but dj-rest-auth sometimes posts them. 
+    # The default confirm view requires uidb64 and token in the url, but dj-rest-auth sometimes posts them.
     # The urls.py below defines it for GET/POST.
     path("auth/", include("dj_rest_auth.urls")),
     path("auth/registration/", include("dj_rest_auth.registration.urls")),

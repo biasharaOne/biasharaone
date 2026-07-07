@@ -1,4 +1,5 @@
-from .order import PurchaseItem, PurchaseOrder
+from .order import PurchaseItem
+from .order import PurchaseOrder
 from .supplier import Supplier
 
-__all__ = ["Supplier", "PurchaseOrder", "PurchaseItem"]
+__all__ = ["PurchaseItem", "PurchaseOrder", "Supplier"]

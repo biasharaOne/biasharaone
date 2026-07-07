@@ -29,7 +29,7 @@ class TenantMiddleware(MiddlewareMixin):
     2. Request URL Subdomain (e.g. tenant-a.biashara.com)
     """
 
-    def process_request(self, request):  # noqa: C901, PLR0912
+    def process_request(self, request):
         # Priority 1: Direct Header Bypass
         tenant_id = request.headers.get("X-Tenant-ID")
 
@@ -78,7 +78,9 @@ class TenantMiddleware(MiddlewareMixin):
 
             if not status_data["is_ok"]:
                 # Block the request with a structured error
-                logger.warning(f"TenantMiddleware blocking request for tenant_id {tenant_id}: {status_data['code']} - {status_data['msg']}")
+                logger.warning(
+                    f"TenantMiddleware blocking request for tenant_id {tenant_id}: {status_data['code']} - {status_data['msg']}",
+                )
 
                 return JsonResponse(
                     {

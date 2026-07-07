@@ -3,6 +3,7 @@ from http import HTTPStatus
 import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
+
 from apps.users.tests.factories import UserFactory
 
 

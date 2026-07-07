@@ -15,6 +15,7 @@ class SupplierViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.M
     """
     Manage suppliers for purchasing.
     """
+
     serializer_class = SupplierSerializer
     queryset = Supplier.objects.all()
     filterset_fields = ["is_active"]
@@ -36,6 +37,7 @@ class PurchaseOrderViewSet(CapabilityPermissionMixin, TenantScopedViewSet, views
     """
     Manage purchase orders from suppliers.
     """
+
     serializer_class = PurchaseOrderSerializer
     queryset = PurchaseOrder.objects.all().select_related("supplier", "created_by")
     filterset_fields = ["status", "supplier", "order_date"]
@@ -60,6 +62,7 @@ class PurchaseItemViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewse
     """
     Manage items within a purchase order.
     """
+
     serializer_class = PurchaseItemSerializer
     queryset = PurchaseItem.objects.all().select_related("order", "product_variant")
     filterset_fields = ["order", "product_variant"]

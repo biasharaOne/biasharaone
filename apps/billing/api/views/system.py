@@ -1,17 +1,16 @@
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
 from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
-from django.utils.decorators import method_decorator
-
-from apps.core.cache import biashara_cache_page
 
 from apps.access.permissions import IsSystemAdmin
 from apps.billing.api.serializers import SubscriptionOverviewSerializer
 from apps.billing.api.serializers import SubscriptionPlanSerializer
 from apps.billing.models.subscription import Subscription
 from apps.billing.models.subscription import SubscriptionPlan
+from apps.core.cache import biashara_cache_page
 
 
 class SystemPlanViewSet(viewsets.ModelViewSet):
@@ -50,10 +49,12 @@ class SystemSubscriptionViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["start_date", "current_period_end"]
     ordering = ["-start_date"]
 
+
 class SystemSubscriptionCancellationAPIView(GenericAPIView):
     """
     Cancel a tenant's subscription.
     """
+
     permission_classes = [IsSystemAdmin]
 
     def post(self, request, pk, *args, **kwargs):

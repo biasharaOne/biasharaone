@@ -64,7 +64,7 @@ def tenant_directory_path(instance, filename):
     if not tenant_id:
         tenant_id = "shared"
 
-    model_name = instance._meta.model_name  # noqa: SLF001
+    model_name = instance._meta.model_name
     folder_name = f"{model_name}s"
 
     # Sanitize filename to prevent directory traversal and ensure cloud compatibility

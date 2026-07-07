@@ -38,11 +38,11 @@ def audit_pre_save(sender, instance, **kwargs):
                 manager = manager.with_deleted()
 
             old_instance = manager.get(pk=instance.pk)
-            instance._old_snapshot = get_snapshot(old_instance)  # noqa: SLF001
+            instance._old_snapshot = get_snapshot(old_instance)
         except sender.DoesNotExist:
-            instance._old_snapshot = {}  # noqa: SLF001
+            instance._old_snapshot = {}
     else:
-        instance._old_snapshot = {}  # noqa: SLF001
+        instance._old_snapshot = {}
 
 
 @receiver(post_save)
@@ -55,14 +55,14 @@ def audit_post_save(sender, instance, created, **kwargs):
 
     # Handle SoftDeleteModel restore action
     if not created and hasattr(instance, "is_deleted"):
-        old_is_deleted = instance._old_snapshot.get("is_deleted", False)  # noqa: SLF001
+        old_is_deleted = instance._old_snapshot.get("is_deleted", False)
         if old_is_deleted and not instance.is_deleted:
             action = AuditLog.Action.RESTORE
 
     change_set = {}
     if not created:
         new_snapshot = get_snapshot(instance)
-        change_set = get_changeset(instance._old_snapshot, new_snapshot)  # noqa: SLF001
+        change_set = get_changeset(instance._old_snapshot, new_snapshot)
 
         # If it's an update but no tracked fields changed, skip logging
         if not change_set and action == AuditLog.Action.UPDATE:

@@ -1,25 +1,33 @@
-from rest_framework import permissions, status
-from rest_framework.mixins import CreateModelMixin, DestroyModelMixin, ListModelMixin, RetrieveModelMixin, UpdateModelMixin
+from dj_rest_auth.jwt_auth import set_jwt_cookies
+from dj_rest_auth.views import LoginView
+from dj_rest_auth.views import PasswordResetConfirmView
+from dj_rest_auth.views import PasswordResetView
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
+from rest_framework import permissions
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.generics import GenericAPIView
+from rest_framework.mixins import CreateModelMixin
+from rest_framework.mixins import DestroyModelMixin
+from rest_framework.mixins import ListModelMixin
+from rest_framework.mixins import RetrieveModelMixin
+from rest_framework.mixins import UpdateModelMixin
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.generics import GenericAPIView
 from rest_framework_simplejwt.tokens import RefreshToken
-from dj_rest_auth.jwt_auth import set_jwt_cookies
-from dj_rest_auth.views import LoginView, PasswordResetView, PasswordResetConfirmView
-from apps.core.api.throttling import AuthRateThrottle
 
 from apps.billing.api.mixins import QuotaEnforcementMixin
 from apps.core.api.mixins import CapabilityPermissionMixin
+from apps.core.api.throttling import AuthRateThrottle
 from apps.core.api.views import TenantScopedViewSet
-from apps.users.models import User, ImpersonationToken
-from apps.core.signals.audit import log_audit
 from apps.core.models.audit import AuditLog
+from apps.core.signals.audit import log_audit
+from apps.users.models import ImpersonationToken
+from apps.users.models import User
 
-from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
-from rest_framework.decorators import action
-
-from .serializers import TenantRegistrationSerializer, UserSerializer
+from .serializers import TenantRegistrationSerializer
+from .serializers import UserSerializer
 from .serializers.staff import StaffCreateSerializer
 
 
@@ -106,7 +114,7 @@ class UserViewSet(
         "destroy": "users.manage",
         "create_staff": "users.manage",
     }
-    
+
     @action(detail=False, methods=["post"], url_path="staff")
     def create_staff(self, request, *args, **kwargs):
         """
@@ -115,15 +123,17 @@ class UserViewSet(
         serializer = StaffCreateSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        
+
         # Return the created user using the standard UserSerializer format
         response_serializer = self.get_serializer(user)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
 
 class UserMeAPIView(GenericAPIView):
     """
     Get current authenticated user.
     """
+
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = UserSerializer
 
@@ -137,6 +147,7 @@ class ImpersonationSessionCreationAPIView(APIView):
     Exchanges a one-time Magic Token for a full JWT session.
     Used for secure support impersonation.
     """
+
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
 
@@ -148,48 +159,54 @@ class ImpersonationSessionCreationAPIView(APIView):
 
         try:
             impersonation = ImpersonationToken.objects.get(token=token_uuid)
-            
+
             if not impersonation.is_valid:
-                return Response({"detail": "Token has expired or already been used."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"detail": "Token has expired or already been used."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             target_user = impersonation.target_user
-            
+
             # 1. Generate new JWT tokens for the target user
             refresh = RefreshToken.for_user(target_user)
-            
+
             # Add impersonation claims to the token for backend context
             refresh["is_impersonated"] = True
             refresh["admin_id"] = str(impersonation.admin_user.id)
-            
+
             # 2. Audit the exchange for security tracking
             log_audit(
-                target_user, 
+                target_user,
                 AuditLog.Action.LOGIN,
                 user=impersonation.admin_user,
                 change_set={
                     "type": "impersonation_exchange",
-                    "admin_email": impersonation.admin_user.email
-                }
+                    "admin_email": impersonation.admin_user.email,
+                },
             )
 
             # 3. Mark token as used immediately
             impersonation.mark_as_used()
 
             # 4. Prepare response with user context
-            response = Response({
-                "message": "Impersonation session authorized.",
-                "user": {
-                    "id": str(target_user.id),
-                    "email": target_user.email,
-                    "tenant_name": target_user.tenant.name if target_user.tenant else None,
-                    "role": target_user.role,
-                    "is_onboarded": True # Bypass for support
-                }
-            }, status=status.HTTP_200_OK)
+            response = Response(
+                {
+                    "message": "Impersonation session authorized.",
+                    "user": {
+                        "id": str(target_user.id),
+                        "email": target_user.email,
+                        "tenant_name": target_user.tenant.name if target_user.tenant else None,
+                        "role": target_user.role,
+                        "is_onboarded": True,  # Bypass for support
+                    },
+                },
+                status=status.HTTP_200_OK,
+            )
 
             # 5. Overwrite Admin cookies with the target user session
             set_jwt_cookies(response, str(refresh.access_token), str(refresh))
-            
+
             return response
 
         except (ImpersonationToken.DoesNotExist, ValueError):

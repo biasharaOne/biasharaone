@@ -21,7 +21,7 @@ def test_currency_conversion_usd_to_cdf():
 
 def test_currency_conversion_cdf_to_usd():
     # 25000 CDF / 2500 = 10 USD
-    rate = Decimal("2500")
+    rate = Decimal("1") / Decimal("2500")
     amount = Decimal("25000")
 
     result = CurrencyService.convert_amount(
@@ -47,7 +47,7 @@ def test_same_currency_no_conversion():
 
 def test_rounding_logic():
     # 10,000 CDF / 2800 rate = 3.5714... -> Should be 3.57
-    rate = Decimal("2800")
+    rate = Decimal("1") / Decimal("2800")
     amount = Decimal("10000")
 
     result = CurrencyService.convert_amount(

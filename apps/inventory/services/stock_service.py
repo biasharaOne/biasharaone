@@ -16,7 +16,7 @@ class InventoryService:
 
     @staticmethod
     @transaction.atomic
-    def update_stock(variant, warehouse, quantity_change, user, movement_type, reference="", metadata=None):  # noqa: PLR0913
+    def update_stock(variant, warehouse, quantity_change, user, movement_type, reference="", metadata=None):
         """
         Increments or decrements stock for a specific variant in a warehouse.
         Locks the row during transaction to handle high-concurrency environments.
@@ -78,7 +78,7 @@ class InventoryService:
 
     @staticmethod
     @transaction.atomic
-    def transfer_stock(variant, from_warehouse, to_warehouse, quantity, user, reference=""):  # noqa: PLR0913
+    def transfer_stock(variant, from_warehouse, to_warehouse, quantity, user, reference=""):
         """
         Moves stock between two physical warehouses atomically.
         """

@@ -1,8 +1,8 @@
-from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
 
-from apps.users.models import User
 from apps.tenants.api.serializers import TenantSerializer
+from apps.users.models import User
 
 
 class UserSerializer(serializers.ModelSerializer[User]):
@@ -12,7 +12,18 @@ class UserSerializer(serializers.ModelSerializer[User]):
 
     class Meta:
         model = User
-        fields = ["id", "name", "email", "role", "phone_number", "is_verified", "must_change_password", "tenant", "is_onboarded", "url"]
+        fields = [
+            "id",
+            "name",
+            "email",
+            "role",
+            "phone_number",
+            "is_verified",
+            "must_change_password",
+            "tenant",
+            "is_onboarded",
+            "url",
+        ]
 
         extra_kwargs = {
             "url": {"view_name": "api:users:user-detail", "lookup_field": "pk"},
@@ -37,6 +48,7 @@ class UserDetailsSerializer(serializers.ModelSerializer):
     Custom UserDetailsSerializer to handle our specific user fields.
     Replaces the default dj-rest-auth one which expects first_name/last_name.
     """
+
     tenant = TenantSerializer(read_only=True)
     role = serializers.SerializerMethodField()
     is_onboarded = serializers.SerializerMethodField()

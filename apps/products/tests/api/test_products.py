@@ -74,7 +74,7 @@ class TestProductAPI:
     def test_staff_can_view_but_not_manage(self, product_owner, category):
         from apps.users.tests.factories import UserFactory
 
-        staff_user = UserFactory(role="staff", tenant=product_owner.tenant)
+        staff_user = UserFactory(role="staff_cashier", tenant=product_owner.tenant)
 
         self.client.force_authenticate(user=staff_user)
         url = reverse("api:product-list", kwargs={"version": "v1"})

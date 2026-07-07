@@ -70,7 +70,7 @@ class SaleAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False  # Sales ledger must be protected
 
+
 @admin.register(SaleItem)
 class SaleItemAdmin(admin.ModelAdmin):
     pass
-

@@ -1,10 +1,15 @@
+from allauth.account.signals import email_confirmed
+from allauth.account.signals import password_changed
+from django.contrib.auth.signals import user_logged_in
+from django.contrib.auth.signals import user_logged_out
+from django.contrib.auth.signals import user_login_failed
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
-from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
-from allauth.account.signals import email_confirmed, password_changed
-from apps.users.models.user import User
+
 from apps.core.models.audit import AuditLog
 from apps.core.signals.audit import log_audit
+from apps.users.models.user import User
+
 
 @receiver(user_logged_in)
 def audit_user_login(sender, request, user, **kwargs):
@@ -28,7 +33,6 @@ def audit_user_login_failed(sender, credentials, request, **kwargs):
         if user:
             # Log against the targeted user if found
             log_audit(user, AuditLog.Action.LOGIN_FAILED, change_set={"attempt": [email, "FAILED"]})
-
 
 
 @receiver(pre_save, sender=User)
@@ -58,14 +62,14 @@ def activate_user_on_email_confirmed(request, email_address, **kwargs):
 @receiver(password_changed)
 def clear_must_change_password(sender, request, user, **kwargs):
     """
-    Automatically clears the must_change_password flag when a user 
+    Automatically clears the must_change_password flag when a user
     successfully updates their password.
     """
     if user.must_change_password:
         user.must_change_password = False
         user.save()
         log_audit(
-            user, 
-            AuditLog.Action.SYSTEM, 
-            change_set={"must_change_password": [True, False], "reason": "Password changed by user"}
+            user,
+            AuditLog.Action.SYSTEM,
+            change_set={"must_change_password": [True, False], "reason": "Password changed by user"},
         )

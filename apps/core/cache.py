@@ -82,6 +82,7 @@ class PermissionCacheService:
     Handles caching of user permission evaluations to reduce DB load.
     Active invalidation should clear these when roles change.
     """
+
     TTL = 60 * 10  # 10 minutes fallback TTL
 
     @staticmethod
@@ -107,6 +108,7 @@ class PermissionCacheService:
         Uses redis delete_pattern to wipe all tenant and global perms for this user.
         """
         from django.core.cache import cache
+
         if hasattr(cache, "delete_pattern"):
             cache.delete_pattern(f"user:{user_id}:*perm:*")
 
@@ -116,5 +118,6 @@ class PermissionCacheService:
         Invalidates all permission caches for users within a specific tenant.
         """
         from django.core.cache import cache
+
         if hasattr(cache, "delete_pattern"):
             cache.delete_pattern(f"user:*:tenant:{tenant_id}:perm:*")

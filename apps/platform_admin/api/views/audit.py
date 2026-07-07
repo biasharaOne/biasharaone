@@ -1,12 +1,12 @@
 from datetime import datetime
 
-from rest_framework.generics import ListAPIView
 from dj_rest_auth.jwt_auth import JWTCookieAuthentication
+from rest_framework.generics import ListAPIView
 
-from apps.core.pagination import BiasharaPagination
-from apps.core.models.audit import AuditLog
-from ..serializers import AuditLogSerializer
 from apps.access.permissions import IsSystemAdmin
+from apps.core.models.audit import AuditLog
+from apps.core.pagination import BiasharaPagination
+from apps.platform_admin.api.serializers import AuditLogSerializer
 
 
 class AuditLogListAPIView(ListAPIView):
@@ -14,6 +14,7 @@ class AuditLogListAPIView(ListAPIView):
     Paginated view of all platform audit logs for System Admins.
     Supports filtering by tenant, action, user, and content type.
     """
+
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsSystemAdmin]
     serializer_class = AuditLogSerializer
@@ -25,6 +26,7 @@ class AuditLogListAPIView(ListAPIView):
 
     def get_queryset(self):
         from django.db.models import Q
+
         queryset = AuditLog.objects.all().select_related("tenant", "user", "content_type").order_by("-created_at")
 
         # 1. Action & Severity Filters
@@ -82,12 +84,12 @@ class AuditLogListAPIView(ListAPIView):
         user_id = self.request.query_params.get("user_id")
         if user_id:
             from django.contrib.contenttypes.models import ContentType
+
             from apps.users.models import User
 
             user_ct = ContentType.objects.get_for_model(User)
             queryset = queryset.filter(
-                Q(user_id=user_id) |
-                Q(content_type=user_ct, object_id=user_id)
+                Q(user_id=user_id) | Q(content_type=user_ct, object_id=user_id),
             )
 
         user_email = self.request.query_params.get("user_email")
@@ -98,10 +100,10 @@ class AuditLogListAPIView(ListAPIView):
         search = self.request.query_params.get("search")
         if search:
             queryset = queryset.filter(
-                Q(user__email__icontains=search) |
-                Q(user__name__icontains=search) |
-                Q(tenant__name__icontains=search) |
-                Q(change_set__icontains=search)
+                Q(user__email__icontains=search)
+                | Q(user__name__icontains=search)
+                | Q(tenant__name__icontains=search)
+                | Q(change_set__icontains=search),
             )
 
         # 6. Tenant Filter
@@ -116,6 +118,6 @@ class AuditLogListAPIView(ListAPIView):
 
         plan_id = self.request.query_params.get("plan_id")
         if plan_id:
-            queryset = queryset.filter(tenant__subscription__plan_id=plan_id)
+            queryset = queryset.filter(tenant__subscription__plan_id=plan_id)  # type: ignore[misc]
 
         return queryset

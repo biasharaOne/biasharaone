@@ -5,7 +5,7 @@ from factory import SubFactory
 from factory.django import DjangoModelFactory
 
 from apps.customers.models.customer import Customer
-from apps.customers.models.debt import DebtRecord
+from apps.finance.models.debt import DebtRecord
 from apps.tenants.tests.factories import TenantFactory
 
 

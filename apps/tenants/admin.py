@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.http import HttpResponseRedirect
-from django.urls import path, reverse
+from django.urls import path
+from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
@@ -15,6 +16,7 @@ admin.site.index_title = _("Platform Administration")
 
 class TenantBusinessProfileInline(admin.StackedInline):
     """Show the business profile fields directly inside the Tenant admin page."""
+
     model = TenantBusinessProfile
     can_delete = False
     verbose_name_plural = _("Business Profile")
@@ -89,7 +91,7 @@ class TenantAdmin(admin.ModelAdmin):
         hard_delete_btn = format_html(
             '<a href="{}" style="background:#ba2121;color:white;padding:3px 8px;border-radius:4px;'
             'text-decoration:none;font-size:12px;margin-right:4px;" '
-            'onclick="return confirm(\'Permanently delete this tenant? This cannot be undone.\')">'
+            "onclick=\"return confirm('Permanently delete this tenant? This cannot be undone.')\">"
             "🗑 Hard Delete</a>",
             hard_delete_url,
         )

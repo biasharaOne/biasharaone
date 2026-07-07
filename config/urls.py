@@ -9,9 +9,6 @@ from django.views.generic import TemplateView
 from drf_spectacular.views import SpectacularAPIView
 from drf_spectacular.views import SpectacularSwaggerView
 
-from apps.core.api.views import HealthCheckView
-from apps.core.api.views import csrf_token_view
-
 urlpatterns = [
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
     path(
@@ -26,8 +23,10 @@ urlpatterns = [
     # Placeholder for password reset confirm required by dj-rest-auth at the root namespace
     path(
         "auth/password/reset/confirm/<str:uidb64>/<str:token>/",
-        lambda request, uidb64, token: redirect(f"{settings.FRONTEND_URL}/auth/password/reset/confirm/{uidb64}/{token}/"),
-        name="password_reset_confirm"
+        lambda request, uidb64, token: redirect(
+            f"{settings.FRONTEND_URL}/auth/password/reset/confirm/{uidb64}/{token}/",
+        ),
+        name="password_reset_confirm",
     ),
     # Your stuff: custom urls includes go here
     # ...

@@ -10,46 +10,40 @@ Each sub-module owns a logical domain:
   - subscriptions.py : Subscription management
 """
 
-from .overview import (
-    PlatformOverviewAPIView,
-    TenantListAPIView,
-    GlobalUserListAPIView,
-    UserStatsAPIView,
-)
-from .tenants import (
-    TenantStatusUpdateAPIView,
-    TenantDestroyAPIView,
-    TenantImpersonationTokenAPIView,
-)
-from .users import (
-    GlobalEmployeeCreateAPIView,
-    UserStatusUpdateAPIView,
-    UserVerificationAPIView,
-    UserPasswordResetEmailAPIView,
-    UserImpersonationTokenAPIView,
-    UserPasswordChangeRequirementAPIView,
-    UserChangeRoleAPIView,
-    UserRevokeSessionsAPIView,
-    UserExportCSVAPIView,
-)
 from .audit import AuditLogListAPIView
+from .overview import GlobalUserListAPIView
+from .overview import PlatformOverviewAPIView
+from .overview import TenantListAPIView
+from .overview import UserStatsAPIView
+from .tenants import TenantDestroyAPIView
+from .tenants import TenantImpersonationTokenAPIView
+from .tenants import TenantStatusUpdateAPIView
+from .users import GlobalEmployeeCreateAPIView
+from .users import UserChangeRoleAPIView
+from .users import UserExportCSVAPIView
+from .users import UserImpersonationTokenAPIView
+from .users import UserPasswordChangeRequirementAPIView
+from .users import UserPasswordResetEmailAPIView
+from .users import UserRevokeSessionsAPIView
+from .users import UserStatusUpdateAPIView
+from .users import UserVerificationAPIView
 
 __all__ = [
-    "PlatformOverviewAPIView",
-    "TenantListAPIView",
+    "AuditLogListAPIView",
+    "GlobalEmployeeCreateAPIView",
     "GlobalUserListAPIView",
-    "UserStatsAPIView",
-    "TenantStatusUpdateAPIView",
+    "PlatformOverviewAPIView",
     "TenantDestroyAPIView",
     "TenantImpersonationTokenAPIView",
-    "GlobalEmployeeCreateAPIView",
-    "UserStatusUpdateAPIView",
-    "UserVerificationAPIView",
-    "UserPasswordResetEmailAPIView",
+    "TenantListAPIView",
+    "TenantStatusUpdateAPIView",
+    "UserChangeRoleAPIView",
+    "UserExportCSVAPIView",
     "UserImpersonationTokenAPIView",
     "UserPasswordChangeRequirementAPIView",
-    "UserChangeRoleAPIView",
+    "UserPasswordResetEmailAPIView",
     "UserRevokeSessionsAPIView",
-    "UserExportCSVAPIView",
-    "AuditLogListAPIView",
+    "UserStatsAPIView",
+    "UserStatusUpdateAPIView",
+    "UserVerificationAPIView",
 ]

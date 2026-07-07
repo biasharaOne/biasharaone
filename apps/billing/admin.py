@@ -1,11 +1,23 @@
 from django.contrib import admin
 
-from .models.subscription import Subscription, SubscriptionPlan, SubscriptionChangeRequest, SubscriptionPayment
+from .models.subscription import Subscription
+from .models.subscription import SubscriptionChangeRequest
+from .models.subscription import SubscriptionPayment
+from .models.subscription import SubscriptionPlan
 
 
 @admin.register(SubscriptionPlan)
 class SubscriptionPlanAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "price_monthly", "price_yearly", "currency", "is_active", "is_public", "is_deleted")
+    list_display = (
+        "name",
+        "slug",
+        "price_monthly",
+        "price_yearly",
+        "currency",
+        "is_active",
+        "is_public",
+        "is_deleted",
+    )
     prepopulated_fields = {"slug": ("name",)}
     search_fields = ("name", "slug")
     list_filter = ("is_active", "is_public", "is_deleted", "currency")

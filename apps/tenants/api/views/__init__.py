@@ -5,12 +5,12 @@ from rest_framework import viewsets
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 
+from apps.tenants.api.permissions import IsTenantOwnerOrAdmin
+from apps.tenants.api.permissions import IsTenantOwnerOrSystemAdmin
+from apps.tenants.api.serializers import TenantBusinessProfileSerializer
+from apps.tenants.api.serializers import TenantSerializer
 from apps.tenants.models import Tenant
 from apps.tenants.models import TenantBusinessProfile
-
-from ..permissions import IsTenantOwnerOrAdmin, IsTenantOwnerOrSystemAdmin
-from ..serializers import TenantBusinessProfileSerializer
-from ..serializers import TenantSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -41,10 +41,12 @@ class TenantViewSet(viewsets.ModelViewSet):
             return Tenant.objects.none()
         return super().get_queryset().filter(id=user.tenant.id)
 
+
 class TenantProfileAPIView(GenericAPIView):
     """
     Endpoint to manage the TenantBusinessProfile.
     """
+
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsTenantOwnerOrAdmin]
     serializer_class = TenantBusinessProfileSerializer
@@ -81,6 +83,7 @@ class TenantMeAPIView(GenericAPIView):
     """
     Endpoint to manage the current user's Tenant settings (currency, exchange rate).
     """
+
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsTenantOwnerOrAdmin]
     serializer_class = TenantSerializer
@@ -94,7 +97,7 @@ class TenantMeAPIView(GenericAPIView):
 
         serializer = self.get_serializer(tenant)
         return Response(serializer.data)
-        
+
     def put(self, request, *args, **kwargs):
         return self.patch(request, *args, **kwargs)
 

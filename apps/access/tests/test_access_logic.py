@@ -12,7 +12,7 @@ class TestCapabilitySystem:
         assert owner.has_capability("god.mode") is True
 
     def test_staff_capabilities(self):
-        staff = UserFactory(role=UserRole.STAFF)
+        staff = UserFactory(role=UserRole.STAFF_CASHIER)
         assert staff.has_capability("sales.create") is True
         assert staff.has_capability("products.view") is True
         assert staff.has_capability("users.manage") is False

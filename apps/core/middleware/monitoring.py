@@ -1,7 +1,9 @@
-import time
 import json
+import time
+
 from django.utils.deprecation import MiddlewareMixin
 from django_redis import get_redis_connection
+
 
 class APIMonitoringMiddleware(MiddlewareMixin):
     """
@@ -10,24 +12,24 @@ class APIMonitoringMiddleware(MiddlewareMixin):
     """
 
     def process_request(self, request):
-        if request.path.startswith('/api/'):
+        if request.path.startswith("/api/"):
             request.start_time = time.time()
             # Estimate request body size (headers + body)
             request.bandwidth_in = len(request.body) if request.body else 0
 
     def process_response(self, request, response):
-        if request.path.startswith('/api/') and hasattr(request, 'start_time'):
+        if request.path.startswith("/api/") and hasattr(request, "start_time"):
             latency_ms = int((time.time() - request.start_time) * 1000)
-            
+
             # Estimate response body size
-            bandwidth_out = len(response.content) if hasattr(response, 'content') else 0
+            bandwidth_out = len(response.content) if hasattr(response, "content") else 0
 
             # Get User / Tenant info safely
             user_id = None
             tenant_id = None
-            if hasattr(request, 'user') and request.user.is_authenticated:
+            if hasattr(request, "user") and request.user.is_authenticated:
                 user_id = str(request.user.id)
-                tenant_id = str(getattr(request.user, 'tenant_id', 'global'))
+                tenant_id = str(getattr(request.user, "tenant_id", "global"))
 
             log_entry = {
                 "timestamp": time.time(),
@@ -47,7 +49,7 @@ class APIMonitoringMiddleware(MiddlewareMixin):
                 redis_conn.lpush("api_monitoring_logs", json.dumps(log_entry))
                 # Trim list to last 10,000 entries to prevent memory growth
                 redis_conn.ltrim("api_monitoring_logs", 0, 9999)
-            except Exception:
+            except Exception:  # noqa: S110
                 # Fail silently if Redis is down, we don't want to break the API
                 pass
 

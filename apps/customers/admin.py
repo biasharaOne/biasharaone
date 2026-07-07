@@ -4,7 +4,6 @@ from django.utils.translation import gettext_lazy as _
 from .models import Customer
 
 
-
 @admin.register(Customer)
 class CustomerAdmin(admin.ModelAdmin):
     list_display = ("name", "phone", "email", "total_debt", "tenant", "is_active", "created_at")

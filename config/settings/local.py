@@ -28,9 +28,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 from corsheaders.defaults import default_headers
 
-CORS_ALLOW_HEADERS = list(default_headers) + [
-    "x-tenant-id",
-]
+CORS_ALLOW_HEADERS = [*list(default_headers), "x-tenant-id"]
 # CACHES
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#caches

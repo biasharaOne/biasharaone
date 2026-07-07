@@ -2,7 +2,9 @@ from django.urls import include
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from .views import InvoiceViewSet, InvoiceVerificationAPIView, InvoiceDeliveryAPIView
+from .views import InvoiceDeliveryAPIView
+from .views import InvoiceVerificationAPIView
+from .views import InvoiceViewSet
 
 router = DefaultRouter()
 router.register("", InvoiceViewSet, basename="invoice")

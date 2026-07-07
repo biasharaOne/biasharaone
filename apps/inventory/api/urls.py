@@ -3,10 +3,10 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .views import StockMovementViewSet
-from .views import StockViewSet
-from .views import WarehouseViewSet
 from .views import StockReceiptAPIView
 from .views import StockTransferAPIView
+from .views import StockViewSet
+from .views import WarehouseViewSet
 
 router = DefaultRouter()
 router.register("warehouses", WarehouseViewSet, basename="warehouse")

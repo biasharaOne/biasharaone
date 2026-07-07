@@ -22,7 +22,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     name = models.CharField(_("Name of User"), blank=True, max_length=255)
     first_name = None  # type: ignore[assignment]
     last_name = None  # type: ignore[assignment]
-    email = models.EmailField(_("email address"), db_index=True, unique=True, null=True, blank=True)
+    email = models.EmailField(_("email address"), db_index=True, unique=True, null=True, blank=True)  # type: ignore[assignment]
     username = models.CharField(
         _("Username"),
         max_length=150,
@@ -30,7 +30,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         null=True,
         blank=True,
         help_text=_("Required for POS staff. Optional for owners using email."),
-    )
+    )  # type: ignore[assignment]
     tenant = models.ForeignKey(
         "tenants.Tenant",
         related_name="users",
@@ -79,7 +79,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
 
     # Use SoftDeleteManager combined with DjangoUserManager
     objects: ClassVar[UserManager] = UserManager()
-    all_objects = models.Manager()
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta(AbstractUser.Meta):
         indexes = [
@@ -94,14 +94,14 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
     def is_owner(self) -> bool:
         # This is only for the owner of the tenant, not for the system admin
         return self.role == UserRole.OWNER
-    
+
     def is_staff_member(self) -> bool:
         """Returns True if the user is any type of operational staff (Manager or Cashier)."""
         return self.role in [UserRole.STAFF_MANAGER, UserRole.STAFF_CASHIER]
-        
+
     def is_staff_manager(self) -> bool:
         return self.role == UserRole.STAFF_MANAGER
-        
+
     def is_staff_cashier(self) -> bool:
         return self.role == UserRole.STAFF_CASHIER
 
@@ -130,23 +130,20 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         if self.role == UserRole.OWNER and self.tenant:
             tenant = self.tenant
             profile = getattr(tenant, "business_profile", None)
-            
+
             if not profile:
                 return False
-                
+
             # Address is strictly required
             if not profile.address:
                 return False
-                
+
             # At least one contact method is required
             if not profile.phone and not profile.email:
                 return False
-            
+
             # Check tenant-level onboarding fields
-            if not tenant.base_currency:
-                return False
-                
-            return True
+            return bool(tenant.base_currency)
         return False
 
     def get_absolute_url(self) -> str:
@@ -169,4 +166,5 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         # Active Invalidation: Clear permission cache if role/tenant or user attributes change
         if self.id:
             from apps.core.cache import PermissionCacheService
+
             PermissionCacheService.invalidate_user_permissions(self.id)

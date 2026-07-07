@@ -1,27 +1,27 @@
+import json
 import time
-import psutil
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+import psutil
+from dj_rest_auth.jwt_auth import JWTCookieAuthentication
 from django.core.cache import cache
 from django.db import connection
-from django_redis import get_redis_connection
-import json
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django_redis import get_redis_connection
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from dj_rest_auth.jwt_auth import JWTCookieAuthentication
 
 from apps.access.permissions import IsSystemAdmin
 from apps.core.api.serializers import HealthCheckSerializer
 from apps.core.models import SystemMetric
-from drf_spectacular.utils import extend_schema
-from drf_spectacular.types import OpenApiTypes
 
 
 @ensure_csrf_cookie
@@ -34,6 +34,7 @@ def csrf_token_view(request, *args, **kwargs):
     from django.middleware.csrf import get_token
 
     return JsonResponse({"detail": "CSRF cookie set", "csrfToken": get_token(request)})
+
 
 if TYPE_CHECKING:
     from apps.users.models.user import User as BiasharaUser
@@ -120,7 +121,7 @@ class HealthCheckView(APIView):
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1")
             health["checks"]["database"] = "up"
-        except Exception:  # noqa: BLE001
+        except Exception:
             health["status"] = "degraded"
 
         # 2. Check Redis (directly)
@@ -128,7 +129,7 @@ class HealthCheckView(APIView):
             redis_conn = get_redis_connection("default")
             redis_conn.ping()
             health["checks"]["redis"] = "up"
-        except Exception:  # noqa: BLE001
+        except Exception:
             health["status"] = "degraded"
 
         # 3. Check Cache (Django Layer)
@@ -136,7 +137,7 @@ class HealthCheckView(APIView):
             cache.set("health_check", "ok", 10)
             if cache.get("health_check") == "ok":
                 health["checks"]["cache"] = "up"
-        except Exception:  # noqa: BLE001
+        except Exception:
             health["status"] = "degraded"
 
         if health["status"] == "healthy":
@@ -162,49 +163,52 @@ class SystemMetricsAPIView(APIView):
             hours = 24
 
         lookback = timezone.now() - timedelta(hours=hours)
-        
+
         # Query real metrics from DB
-        metrics = SystemMetric.objects.filter(created_at__gte=lookback).order_by('created_at')
-        
+        metrics = SystemMetric.objects.filter(created_at__gte=lookback).order_by("created_at")
+
         data_points = []
         for m in metrics:
-            data_points.append({
-                "time": m.created_at.isoformat(),
-                "latency": m.latency_ms,
-                "memory": m.memory_percent,
-                "cpu": m.cpu_percent
-            })
+            data_points.append(
+                {
+                    "time": m.created_at.isoformat(),
+                    "latency": m.latency_ms,
+                    "memory": m.memory_percent,
+                    "cpu": m.cpu_percent,
+                },
+            )
 
         # Fallback: If no data yet (e.g. fresh deploy), provide a live snapshot
         if not data_points:
             cpu = psutil.cpu_percent()
             mem = psutil.virtual_memory().percent
-            
+
             start = time.time()
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1")
             lat = int((time.time() - start) * 1000)
-            
-            data_points.append({
-                "time": timezone.now().isoformat(),
-                "latency": lat,
-                "memory": mem,
-                "cpu": cpu
-            })
-            
+
+            data_points.append(
+                {
+                    "time": timezone.now().isoformat(),
+                    "latency": lat,
+                    "memory": mem,
+                    "cpu": cpu,
+                },
+            )
+
         # Fetch the last 100 API requests from Redis Buffer for real-time visibility
         recent_requests = []
         try:
             redis_conn = get_redis_connection("default")
             raw_logs = redis_conn.lrange("api_monitoring_logs", 0, 99)
-            recent_requests = [json.loads(log.decode('utf-8')) for log in raw_logs if log]
-        except Exception:
+            recent_requests = [json.loads(log.decode("utf-8")) for log in raw_logs if log]
+        except Exception:  # noqa: S110
             pass
 
         response_data = {
             "system_metrics": data_points,
-            "recent_api_requests": recent_requests
+            "recent_api_requests": recent_requests,
         }
 
         return Response(response_data, status=status.HTTP_200_OK)
-

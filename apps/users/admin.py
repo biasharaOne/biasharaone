@@ -3,7 +3,8 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import admin as auth_admin
 from django.http import HttpResponseRedirect
-from django.urls import path, reverse
+from django.urls import path
+from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
@@ -134,7 +135,7 @@ class UserAdmin(auth_admin.UserAdmin):
         hard_delete_btn = format_html(
             '<a href="{}" style="background:#ba2121;color:white;padding:3px 8px;border-radius:4px;'
             'text-decoration:none;font-size:12px;margin-right:4px;" '
-            'onclick="return confirm(\'Permanently delete this user? This cannot be undone.\')">'
+            "onclick=\"return confirm('Permanently delete this user? This cannot be undone.')\">"
             "🗑 Hard Delete</a>",
             hard_delete_url,
         )
@@ -212,9 +213,10 @@ class UserAdmin(auth_admin.UserAdmin):
         count = queryset.update(is_active=False)
         self.message_user(request, _(f"🚫 {count} user(s) deactivated."))
 
+
 from .models import ImpersonationToken
+
 
 @admin.register(ImpersonationToken)
 class ImpersonationTokenAdmin(admin.ModelAdmin):
     pass
-

@@ -1,8 +1,8 @@
 from typing import TYPE_CHECKING
 from typing import cast
 
-from django.utils.decorators import method_decorator
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
 from rest_framework import permissions
 from rest_framework import response
 from rest_framework import viewsets
@@ -38,10 +38,12 @@ class MySubscriptionViewSet(viewsets.ReadOnlyModelViewSet):
     def get_object(self):
         return self.get_queryset().get()
 
+
 class MySubscriptionUsageAPIView(GenericAPIView):
     """
     Return current resource usage vs limits.
     """
+
     permission_classes = [permissions.IsAuthenticated]
 
     @method_decorator(biashara_cache_page(60 * 60))  # 1 hour

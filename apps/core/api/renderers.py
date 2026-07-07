@@ -1,5 +1,6 @@
 from rest_framework.renderers import JSONRenderer
 
+
 class CentralResponseRenderer(JSONRenderer):
     """
     Wraps all successful API responses in a central standard JSON envelope.
@@ -7,7 +8,7 @@ class CentralResponseRenderer(JSONRenderer):
     """
 
     def render(self, data, accepted_media_type=None, renderer_context=None):
-        response = renderer_context.get('response') if renderer_context else None
+        response = renderer_context.get("response") if renderer_context else None
 
         # Ensure we only wrap successful responses.
         # Error responses are already wrapped by custom_exception_handler.
@@ -19,7 +20,7 @@ class CentralResponseRenderer(JSONRenderer):
                 data = {
                     "success": True,
                     "code": "success",
-                    "data": data
+                    "data": data,
                 }
 
         return super().render(data, accepted_media_type, renderer_context)

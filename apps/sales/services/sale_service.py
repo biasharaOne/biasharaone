@@ -1,4 +1,5 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from dataclasses import field
 from decimal import Decimal
 from typing import Any
 
@@ -6,8 +7,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from apps.finance.models import DebtRecord
 from apps.customers.services.customer_service import CustomerService
+from apps.finance.models import DebtRecord
 from apps.inventory.models import StockMovement
 from apps.inventory.services.stock_service import InventoryService
 from apps.payments.models import Payment
@@ -22,6 +23,7 @@ class SaleContext:
     Encapsulates all inputs required to process a sale transaction.
     Replaces the 10-argument process_sale() signature with a typed, extensible object.
     """
+
     tenant: Any
     user: Any
     items_data: list
@@ -42,7 +44,7 @@ class SaleService:
 
     @staticmethod
     @transaction.atomic
-    def process_sale(ctx: SaleContext) -> Sale:  # noqa: C901
+    def process_sale(ctx: SaleContext) -> Sale:
         """
         Executes a complete checkout flow from a SaleContext.
         - Deducts stock per item.
@@ -69,13 +71,15 @@ class SaleService:
             subtotal = quantity * unit_price
             total_amount += subtotal
 
-            sale_items_to_create.append({
-                "variant": variant,
-                "warehouse": warehouse,
-                "quantity": quantity,
-                "unit_price": unit_price,
-                "subtotal": subtotal,
-            })
+            sale_items_to_create.append(
+                {
+                    "variant": variant,
+                    "warehouse": warehouse,
+                    "quantity": quantity,
+                    "unit_price": unit_price,
+                    "subtotal": subtotal,
+                },
+            )
 
         # 2. Financial & Currency Logic
         paid_amount = Decimal(str(ctx.paid_amount))
@@ -94,7 +98,7 @@ class SaleService:
         if debt_amount > 0:
             if not ctx.customer:
                 raise ValidationError(
-                    _("A customer must be specified for credit sales (partial or full debt).")
+                    _("A customer must be specified for credit sales (partial or full debt)."),
                 )
             if paid_amount == 0:
                 ctx.payment_method = Sale.PaymentMethod.DEBT
@@ -124,8 +128,8 @@ class SaleService:
                 customer=ctx.customer,
                 user=ctx.user,
                 amount=paid_amount_in_sale_currency,  # Normalized amount
-                currency=ctx.currency,                # Sale currency
-                original_amount=paid_amount,          # What the customer actually gave
+                currency=ctx.currency,  # Sale currency
+                original_amount=paid_amount,  # What the customer actually gave
                 original_currency=ctx.paid_amount_currency,
                 exchange_rate=rate,
                 payment_method=ctx.payment_method,

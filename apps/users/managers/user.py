@@ -17,10 +17,10 @@ class UserManager(SoftDeleteManager, DjangoUserManager):
         username = extra_fields.get("username")
         if not email and not username:
             raise ValueError("Either email or username must be set")
-            
+
         if email:
             email = self.normalize_email(email)
-            
+
         user = self.model(email=email, **extra_fields)
         user.password = make_password(password)  # type: ignore[attr-defined]
         user.save(using=self._db)
@@ -44,15 +44,16 @@ class UserManager(SoftDeleteManager, DjangoUserManager):
             raise ValueError("Superuser must have is_superuser=True.")
 
         user = self._create_user(email, password, **extra_fields)
-        
+
         try:
             from allauth.account.models import EmailAddress
+
             EmailAddress.objects.get_or_create(
                 user=user,
                 email=user.email,
-                defaults={"verified": True, "primary": True}
+                defaults={"verified": True, "primary": True},
             )
         except ImportError:
             pass
-            
+
         return user

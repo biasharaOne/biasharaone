@@ -4,8 +4,6 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.managers.tenant import TenantManager
 from apps.core.models.base import SoftDeleteModel
 
-from .currency import Currency
-
 
 class Payment(SoftDeleteModel):
     """
@@ -98,8 +96,8 @@ class Payment(SoftDeleteModel):
     reference = models.CharField(_("Transaction Reference"), max_length=100, blank=True)
     metadata = models.JSONField(_("Metadata"), default=dict, blank=True)
 
-    objects = TenantManager()
-    all_objects = models.Manager()
+    objects = TenantManager()  # type: ignore[misc]
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta:
         verbose_name = _("Payment")

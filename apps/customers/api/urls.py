@@ -2,7 +2,9 @@ from django.urls import include
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from .views import CustomerViewSet, CustomerDebtHistoryAPIView, CustomerPaymentAPIView
+from .views import CustomerDebtHistoryAPIView
+from .views import CustomerPaymentAPIView
+from .views import CustomerViewSet
 
 router = DefaultRouter()
 router.register("profiles", CustomerViewSet, basename="customer")

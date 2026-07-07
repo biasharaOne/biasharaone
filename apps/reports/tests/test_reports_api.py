@@ -36,7 +36,7 @@ class TestReportsAPI:
         # 1. Setup
         SubscriptionPlan.objects.get_or_create(
             slug="free",
-            defaults={"name": "Free", "restricted_capabilities": ["reports.financials.view"]},
+            defaults={"name": "Free", "features": {"restricted_capabilities": ["reports.financials.view"]}},
         )
 
         user = UserFactory(role="admin")  # Auto-enrolled in Free

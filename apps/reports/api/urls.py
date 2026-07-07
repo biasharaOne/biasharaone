@@ -1,20 +1,18 @@
 from django.urls import path
 
-from .views import (
-    DashboardAPIView,
-    DashboardSummaryAPIView,
-    DashboardDistributionAPIView,
-    DashboardChartAPIView,
-    DashboardInventoryAPIView,
-    DashboardFinancialsAPIView,
-    ExportInventoryAPIView,
-    ExportDebtAPIView,
-    ExportSalesAPIView,
-    ExportBackupAPIView,
-    PlatformDashboardAPIView,
-    PlatformDashboardSummaryAPIView,
-    PlatformDashboardTopTenantsAPIView,
-)
+from .views import DashboardAPIView
+from .views import DashboardChartAPIView
+from .views import DashboardDistributionAPIView
+from .views import DashboardFinancialsAPIView
+from .views import DashboardInventoryAPIView
+from .views import DashboardSummaryAPIView
+from .views import ExportBackupAPIView
+from .views import ExportDebtAPIView
+from .views import ExportInventoryAPIView
+from .views import ExportSalesAPIView
+from .views import PlatformDashboardAPIView
+from .views import PlatformDashboardSummaryAPIView
+from .views import PlatformDashboardTopTenantsAPIView
 
 app_name = "reports"
 
@@ -26,13 +24,11 @@ urlpatterns = [
     path("dashboard/chart/", DashboardChartAPIView.as_view(), name="dashboard-chart"),
     path("dashboard/inventory/", DashboardInventoryAPIView.as_view(), name="dashboard-inventory"),
     path("dashboard/financials/", DashboardFinancialsAPIView.as_view(), name="dashboard-financials"),
-    
     # Export
     path("export/inventory/", ExportInventoryAPIView.as_view(), name="export-inventory"),
     path("export/debt/", ExportDebtAPIView.as_view(), name="export-debt"),
     path("export/sales/", ExportSalesAPIView.as_view(), name="export-sales"),
     path("export/backup/", ExportBackupAPIView.as_view(), name="export-backup"),
-    
     # Platform Admin
     path("platform/", PlatformDashboardAPIView.as_view(), name="platform-list"),
     path("platform/summary/", PlatformDashboardSummaryAPIView.as_view(), name="platform-summary"),

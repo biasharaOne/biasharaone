@@ -1,22 +1,26 @@
+import logging
+
+from allauth.account.forms import default_token_generator
+from allauth.account.models import EmailAddress
+from allauth.account.utils import user_pk_to_url_str
+from django.conf import settings as django_settings
+from django.core.mail import send_mail
+from django.db import transaction
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
+
+from apps.billing.models.subscription import Subscription
+from apps.billing.models.subscription import SubscriptionPlan
 from apps.core.models.audit import AuditLog
+from apps.tenants.models.profile import TenantBusinessProfile
 from apps.tenants.models.tenant import Tenant
 from apps.users.models import User
 from apps.users.models.choices import UserRole
-from apps.billing.models.subscription import Subscription, SubscriptionPlan
-from django.db import transaction
-from django.core.mail import send_mail
-from django.conf import settings as django_settings
-from django.utils.http import urlsafe_base64_encode
-from django.utils.encoding import force_bytes
-from allauth.account.forms import default_token_generator
-from allauth.account.utils import user_pk_to_url_str
-from allauth.account.models import EmailAddress
-from apps.tenants.models.profile import TenantBusinessProfile
-import logging
-from drf_spectacular.utils import extend_schema_field
 
 logger = logging.getLogger(__name__)
+
 
 class AuditLogSerializer(serializers.ModelSerializer):
     """
@@ -26,7 +30,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
 
     actor = serializers.SerializerMethodField()
     target = serializers.SerializerMethodField()
-    context = serializers.SerializerMethodField()
+    context = serializers.SerializerMethodField()  # type: ignore[assignment]
     severity = serializers.SerializerMethodField()
     timestamp = serializers.DateTimeField(source="created_at", read_only=True)
 
@@ -50,9 +54,8 @@ class AuditLogSerializer(serializers.ModelSerializer):
         return {
             "user_agent": obj.user_agent or "Unknown",
             "ip": obj.ip_address or "Internal",
-            "request_id": None, # Future enhancement
+            "request_id": None,  # Future enhancement
         }
-
 
     @extend_schema_field(str)
     def get_severity(self, obj):
@@ -95,7 +98,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
                     "name": str(target_obj),
                     "display_name": f"{obj.content_type.model.title()}: {target_obj}",
                 }
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
         # Fallback if target was hard-deleted or is a global event
@@ -112,6 +115,7 @@ class TenantCreateSerializer(serializers.Serializer):
     Serializer for platform-wide organization onboarding.
     Handles atomic creation of Tenant, Admin User, and Subscription.
     """
+
     name = serializers.CharField(max_length=255)
     subdomain = serializers.SlugField()
     admin_email = serializers.EmailField()
@@ -142,7 +146,7 @@ class TenantCreateSerializer(serializers.Serializer):
                     name=validated_data["name"],
                     subdomain=validated_data["subdomain"].lower(),
                     base_currency=validated_data["base_currency"],
-                    is_active=True
+                    is_active=True,
                 )
 
                 # 2. Create Initial Owner User
@@ -153,7 +157,7 @@ class TenantCreateSerializer(serializers.Serializer):
                     name=validated_data["admin_name"],
                     role=UserRole.OWNER,
                     is_active=True,
-                    is_verified=True
+                    is_verified=True,
                 )
 
                 # 3. Initialize Business Profile
@@ -168,19 +172,19 @@ class TenantCreateSerializer(serializers.Serializer):
                 if not plan:
                     plan = SubscriptionPlan.objects.get_or_create(
                         slug="free",
-                        defaults={"name": "Free Plan", "price_monthly": 0}
+                        defaults={"name": "Free Plan", "price_monthly": 0},
                     )[0]
 
                 Subscription.objects.update_or_create(
                     tenant=tenant,
-                    defaults={"plan": plan, "status": Subscription.Status.ACTIVE}
+                    defaults={"plan": plan, "status": Subscription.Status.ACTIVE},
                 )
 
                 # 5. Synchronize Allauth Email State
                 EmailAddress.objects.update_or_create(
                     user=user,
                     email=user.email,
-                    defaults={"primary": True, "verified": True}
+                    defaults={"primary": True, "verified": True},
                 )
 
                 # 6. Trigger Onboarding Notification
@@ -190,20 +194,20 @@ class TenantCreateSerializer(serializers.Serializer):
 
         except Exception as e:
             logger.exception(f"Failed to onboard organization: {validated_data.get('name')}")
-            raise serializers.ValidationError({"detail": f"Onboarding failed: {str(e)}"})
+            raise serializers.ValidationError({"detail": f"Onboarding failed: {e!s}"})
 
     def _send_welcome_invitation(self, user, tenant):
         """Generates and sends the secure password-set invitation."""
         uid = user_pk_to_url_str(user)
         token = default_token_generator.make_token(user)
-        
+
         request = self.context.get("request")
         locale = "en"
         if request and hasattr(request, "parser_context"):
             locale = request.parser_context.get("kwargs", {}).get("locale", "en")
-        
+
         reset_url = f"{django_settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
-        
+
         subject = f"Welcome to Biashara One! Set up your account for {tenant.name}"
         message = (
             f"Hello {user.name},\n\n"
@@ -213,7 +217,7 @@ class TenantCreateSerializer(serializers.Serializer):
             f"Welcome aboard!\n"
             f"The Biashara One Team"
         )
-        
+
         try:
             send_mail(
                 subject,
@@ -225,11 +229,12 @@ class TenantCreateSerializer(serializers.Serializer):
         except Exception:
             # We don't roll back the whole transaction if only the email fails,
             # but we log it for administrative follow-up.
-            logger.error(f"Failed to send welcome email to {user.email}")
+            logger.exception(f"Failed to send welcome email to {user.email}")
 
 
 class GlobalTenantSerializer(serializers.ModelSerializer):
     """Minimal tenant representation for the user management dashboard."""
+
     class Meta:
         model = Tenant
         fields = ["id", "name", "subdomain"]
@@ -240,6 +245,7 @@ class GlobalUserSerializer(serializers.ModelSerializer):
     Enhanced user serializer for platform-wide management.
     Includes optimized nested tenant data and login auditing fields.
     """
+
     tenant = GlobalTenantSerializer(read_only=True)
     role = serializers.SerializerMethodField()
     last_login = serializers.DateTimeField(read_only=True)
@@ -248,16 +254,16 @@ class GlobalUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            "id", 
-            "email", 
-            "name", 
-            "role", 
-            "is_active", 
-            "is_verified", 
+            "id",
+            "email",
+            "name",
+            "role",
+            "is_active",
+            "is_verified",
             "must_change_password",
-            "last_login", 
-            "date_joined", 
-            "tenant"
+            "last_login",
+            "date_joined",
+            "tenant",
         ]
         read_only_fields = fields
 
@@ -271,9 +277,13 @@ class PlatformEmployeeCreateSerializer(serializers.Serializer):
     Serializer for creating Biashara One Platform employees (Global Staff).
     These users have no tenant and manage the whole platform.
     """
+
     email = serializers.EmailField()
     name = serializers.CharField(max_length=255)
-    role = serializers.ChoiceField(choices=[(UserRole.STAFF_MANAGER, "Staff"), (UserRole.ADMIN, "Admin")], default=UserRole.STAFF_MANAGER)
+    role = serializers.ChoiceField(
+        choices=[(UserRole.STAFF_MANAGER, "Staff"), (UserRole.ADMIN, "Admin")],
+        default=UserRole.STAFF_MANAGER,
+    )
 
     def validate_email(self, value):
         if User.objects.filter(email=value.lower()).exists():
@@ -293,14 +303,14 @@ class PlatformEmployeeCreateSerializer(serializers.Serializer):
                     is_platform_employee=True,
                     is_active=True,
                     is_verified=True,
-                    is_staff=True  # Allow access to Django Admin if needed
+                    is_staff=True,  # Allow access to Django Admin if needed
                 )
 
                 # Synchronize Allauth Email State
                 EmailAddress.objects.update_or_create(
                     user=user,
                     email=user.email,
-                    defaults={"primary": True, "verified": True}
+                    defaults={"primary": True, "verified": True},
                 )
 
                 # Send welcome invitation
@@ -310,23 +320,23 @@ class PlatformEmployeeCreateSerializer(serializers.Serializer):
 
         except Exception as e:
             logger.exception(f"Failed to create platform employee: {validated_data.get('email')}")
-            raise serializers.ValidationError({"detail": f"Creation failed: {str(e)}"})
+            raise serializers.ValidationError({"detail": f"Creation failed: {e!s}"})
 
     def _send_employee_invitation(self, user):
         """Generates and sends the secure password-set invitation for employees."""
         # Standard dj-rest-auth encoding: base64 encoded bytes of user PK
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = default_token_generator.make_token(user)
-        
+
         request = self.context.get("request")
         locale = "en"
         if request and hasattr(request, "parser_context"):
             locale = request.parser_context.get("kwargs", {}).get("locale", "en")
-        
-        # We use 'password/set' as the frontend path, but it points to the 
+
+        # We use 'password/set' as the frontend path, but it points to the
         # standard password reset confirm logic under the hood.
         reset_url = f"{django_settings.FRONTEND_URL}/{locale}/auth/password/set/confirm/{uid}/{token}"
-        
+
         subject = "Welcome to the Biashara One Platform Team!"
         message = (
             f"Hello {user.name},\n\n"
@@ -337,7 +347,7 @@ class PlatformEmployeeCreateSerializer(serializers.Serializer):
             f"Welcome to the team!\n"
             f"Biashara Orchestration System"
         )
-        
+
         try:
             send_mail(
                 subject,
@@ -347,4 +357,4 @@ class PlatformEmployeeCreateSerializer(serializers.Serializer):
                 fail_silently=False,
             )
         except Exception:
-            logger.error(f"Failed to send employee welcome email to {user.email}")
+            logger.exception(f"Failed to send employee welcome email to {user.email}")

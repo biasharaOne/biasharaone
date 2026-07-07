@@ -1,7 +1,7 @@
 from rest_framework.permissions import BasePermission
 
-from apps.users.models.choices import UserRole
 from apps.core.cache import PermissionCacheService
+from apps.users.models.choices import UserRole
 
 
 class IsSystemAdmin(BasePermission):
@@ -10,11 +10,11 @@ class IsSystemAdmin(BasePermission):
     def has_permission(self, request, view):
         if not (request.user and request.user.is_authenticated):
             return False
-            
+
         cached = PermissionCacheService.get_permission(request.user.id, "is_superuser")
         if cached is not None:
             return cached
-            
+
         has_perm = request.user.is_superuser
         PermissionCacheService.set_permission(request.user.id, "is_superuser", has_perm)
         return has_perm
@@ -26,16 +26,13 @@ class IsTenantOwner(BasePermission):
     def has_permission(self, request, view):
         if not (request.user and request.user.is_authenticated):
             return False
-            
+
         cached = PermissionCacheService.get_permission(request.user.id, "tenant_owner")
         if cached is not None:
             return cached
-            
-        if request.user.is_superuser:
-            has_perm = True
-        else:
-            has_perm = request.user.role == UserRole.OWNER
-            
+
+        has_perm = True if request.user.is_superuser else request.user.role == UserRole.OWNER
+
         PermissionCacheService.set_permission(request.user.id, "tenant_owner", has_perm)
         return has_perm
 
@@ -46,16 +43,13 @@ class IsTenantOwnerOrAdmin(BasePermission):
     def has_permission(self, request, view):
         if not (request.user and request.user.is_authenticated):
             return False
-            
+
         cached = PermissionCacheService.get_permission(request.user.id, "tenant_owner_or_admin")
         if cached is not None:
             return cached
-            
-        if request.user.is_superuser:
-            has_perm = True
-        else:
-            has_perm = request.user.role in [UserRole.OWNER, UserRole.ADMIN]
-            
+
+        has_perm = True if request.user.is_superuser else request.user.role in [UserRole.OWNER, UserRole.ADMIN]
+
         PermissionCacheService.set_permission(request.user.id, "tenant_owner_or_admin", has_perm)
         return has_perm
 
@@ -66,11 +60,11 @@ class IsTenantOwnerOrSystemAdmin(BasePermission):
     def has_permission(self, request, view):
         if not (request.user and request.user.is_authenticated):
             return False
-            
+
         cached = PermissionCacheService.get_permission(request.user.id, "tenant_owner_or_system_admin")
         if cached is not None:
             return cached
-            
+
         has_perm = request.user.is_superuser or request.user.role == UserRole.OWNER
         PermissionCacheService.set_permission(request.user.id, "tenant_owner_or_system_admin", has_perm)
         return has_perm

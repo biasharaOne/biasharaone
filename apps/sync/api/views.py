@@ -3,6 +3,7 @@ from rest_framework import viewsets
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
 from apps.sync.models import SyncSession
+
 from .serializers import SyncSessionSerializer
 
 
@@ -10,6 +11,7 @@ class SyncSessionViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewset
     """
     View sync logs for devices.
     """
+
     serializer_class = SyncSessionSerializer
     queryset = SyncSession.objects.all().select_related("device")
     filterset_fields = ["status", "device"]

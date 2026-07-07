@@ -28,7 +28,7 @@ class PlatformDashboardService:
         # Using Sale.total_amount directly - in a real-world multi-currency app,
         # we would convert all to a platform base currency (e.g. USD).
         total_gmv = (
-            Sale.objects.filter(status=Sale.SaleStatus.COMPLETED).aggregate(
+            Sale.objects.filter(status=Sale.SaleStatus.PAID).aggregate(
                 total=Sum("total_amount"),
             )["total"]
             or 0
@@ -75,7 +75,7 @@ class PlatformDashboardService:
         """
         top_tenants = (
             Tenant.objects.annotate(
-                revenue=Sum("sales__total_amount", filter=Q(sales__status=Sale.SaleStatus.COMPLETED)),
+                revenue=Sum("sales__total_amount", filter=Q(sales__status=Sale.SaleStatus.PAID)),
             )
             .filter(revenue__gt=0)
             .order_by("-revenue")[:limit]

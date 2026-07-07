@@ -1,4 +1,7 @@
+from django.http import HttpResponse
 from django.utils.decorators import method_decorator
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
@@ -12,9 +15,7 @@ from apps.reports.services.export_service import ExportService
 from apps.reports.services.platform_service import PlatformDashboardService
 
 from .serializers import DashboardResponseSerializer
-from drf_spectacular.utils import extend_schema
-from drf_spectacular.types import OpenApiTypes
-from django.http import HttpResponse
+
 
 class ExportSerializer(serializers.Serializer):
     """Placeholder for export endpoints."""
@@ -22,8 +23,9 @@ class ExportSerializer(serializers.Serializer):
 
 # --- DASHBOARD API VIEWS ---
 
+
 class DashboardAPIView(GenericAPIView):
-    permission_classes = [HasCapabilityPermission("reports.view")]
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
     @method_decorator(biashara_cache_page(60 * 15))
@@ -36,7 +38,7 @@ class DashboardAPIView(GenericAPIView):
 
 
 class DashboardSummaryAPIView(GenericAPIView):
-    permission_classes = [HasCapabilityPermission("reports.view")]
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
     @method_decorator(biashara_cache_page(60 * 15))
@@ -47,7 +49,7 @@ class DashboardSummaryAPIView(GenericAPIView):
 
 
 class DashboardDistributionAPIView(GenericAPIView):
-    permission_classes = [HasCapabilityPermission("reports.view")]
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
     @method_decorator(biashara_cache_page(60 * 15))
@@ -58,7 +60,7 @@ class DashboardDistributionAPIView(GenericAPIView):
 
 
 class DashboardChartAPIView(GenericAPIView):
-    permission_classes = [HasCapabilityPermission("reports.view")]
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
     @method_decorator(biashara_cache_page(60 * 15))
@@ -70,7 +72,7 @@ class DashboardChartAPIView(GenericAPIView):
 
 
 class DashboardInventoryAPIView(GenericAPIView):
-    permission_classes = [HasCapabilityPermission("reports.inventory.view")]
+    permission_classes = [HasCapabilityPermission("reports.inventory.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
     @method_decorator(biashara_cache_page(60 * 15))
@@ -81,7 +83,7 @@ class DashboardInventoryAPIView(GenericAPIView):
 
 
 class DashboardFinancialsAPIView(GenericAPIView):
-    permission_classes = [HasCapabilityPermission("reports.financials.view")]
+    permission_classes = [HasCapabilityPermission("reports.financials.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
     @method_decorator(biashara_cache_page(60 * 15))
@@ -93,9 +95,10 @@ class DashboardFinancialsAPIView(GenericAPIView):
 
 # --- EXPORT API VIEWS ---
 
+
 class ExportInventoryAPIView(GenericAPIView):
     serializer_class = ExportSerializer
-    permission_classes = [HasCapabilityPermission("reports.export.view")]
+    permission_classes = [HasCapabilityPermission("reports.export.view")]  # type: ignore[list-item]
 
     @extend_schema(responses={200: OpenApiTypes.BINARY})
     def get(self, request, *args, **kwargs):
@@ -108,7 +111,7 @@ class ExportInventoryAPIView(GenericAPIView):
 
 class ExportDebtAPIView(GenericAPIView):
     serializer_class = ExportSerializer
-    permission_classes = [HasCapabilityPermission("reports.export.view")]
+    permission_classes = [HasCapabilityPermission("reports.export.view")]  # type: ignore[list-item]
 
     @extend_schema(responses={200: OpenApiTypes.BINARY})
     def get(self, request, *args, **kwargs):
@@ -121,7 +124,7 @@ class ExportDebtAPIView(GenericAPIView):
 
 class ExportSalesAPIView(GenericAPIView):
     serializer_class = ExportSerializer
-    permission_classes = [HasCapabilityPermission("reports.export.view")]
+    permission_classes = [HasCapabilityPermission("reports.export.view")]  # type: ignore[list-item]
 
     @extend_schema(responses={200: OpenApiTypes.BINARY})
     def get(self, request, *args, **kwargs):
@@ -134,7 +137,7 @@ class ExportSalesAPIView(GenericAPIView):
 
 class ExportBackupAPIView(GenericAPIView):
     serializer_class = ExportSerializer
-    permission_classes = [HasCapabilityPermission("reports.export.view")]
+    permission_classes = [HasCapabilityPermission("reports.export.view")]  # type: ignore[list-item]
 
     @extend_schema(responses={200: OpenApiTypes.BINARY})
     def get(self, request, *args, **kwargs):
@@ -146,6 +149,7 @@ class ExportBackupAPIView(GenericAPIView):
 
 
 # --- PLATFORM ADMIN DASHBOARD API VIEWS ---
+
 
 class PlatformDashboardAPIView(GenericAPIView):
     permission_classes = [IsSystemAdmin]

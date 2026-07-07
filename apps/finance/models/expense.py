@@ -8,6 +8,7 @@ class ExpenseCategory(BaseModel):
     """
     Categories for tracking different types of expenses (e.g. Fuel, Transport, Wages).
     """
+
     tenant = models.ForeignKey(
         "tenants.Tenant",
         on_delete=models.CASCADE,
@@ -30,6 +31,7 @@ class Expense(BaseModel):
     """
     Records daily operating expenses for the shop.
     """
+
     tenant = models.ForeignKey(
         "tenants.Tenant",
         on_delete=models.CASCADE,
@@ -43,7 +45,7 @@ class Expense(BaseModel):
     amount = models.DecimalField(_("Amount"), max_digits=12, decimal_places=2)
     date = models.DateField(_("Expense Date"))
     description = models.TextField(_("Description"), blank=True)
-    
+
     recorded_by = models.ForeignKey(
         "users.User",
         on_delete=models.SET_NULL,

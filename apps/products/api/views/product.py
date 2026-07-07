@@ -32,7 +32,7 @@ class ProductViewSet(
     """
 
     serializer_class = ProductSerializer
-    queryset = Product.objects.all().prefetch_related("variants", "variants__attributes", "images")
+    queryset = Product.objects.all().prefetch_related("variants", "images")
     lookup_field = "pk"
     filterset_class = ProductFilter
     search_fields = ["name", "brand", "slug"]
@@ -73,7 +73,7 @@ class VariantViewSet(
 
     tenant_id_field = "product__tenant"
     serializer_class = ProductVariantSerializer
-    queryset = ProductVariant.objects.all().select_related("product").prefetch_related("attributes", "images")
+    queryset = ProductVariant.objects.all().select_related("product").prefetch_related("images")
     filterset_class = VariantFilter
     search_fields = ["sku", "barcode"]
     ordering_fields = ["price", "stock_quantity"]

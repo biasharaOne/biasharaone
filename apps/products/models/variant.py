@@ -4,7 +4,6 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.managers.soft_delete import SoftDeleteManager
 from apps.core.managers.soft_delete import SoftDeleteQuerySet
 from apps.core.models.base import SoftDeleteModel
-from apps.payments.models import Currency
 
 
 class ProductVariantQuerySet(SoftDeleteQuerySet):
@@ -86,8 +85,8 @@ class ProductVariant(SoftDeleteModel):
 
     is_active = models.BooleanField(_("Is Active"), default=True)
 
-    objects = ProductVariantManager()
-    all_objects = models.Manager()
+    objects = ProductVariantManager()  # type: ignore[misc]
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta:
         verbose_name = _("Product Variant")

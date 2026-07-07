@@ -8,6 +8,7 @@ class PurchaseOrder(BaseModel):
     """
     A record of inventory purchased from a supplier.
     """
+
     class Status(models.TextChoices):
         DRAFT = "DRAFT", _("Draft")
         PENDING = "PENDING", _("Pending Delivery")
@@ -25,11 +26,14 @@ class PurchaseOrder(BaseModel):
         related_name="orders",
     )
     status = models.CharField(
-        _("Status"), max_length=20, choices=Status.choices, default=Status.DRAFT
+        _("Status"),
+        max_length=20,
+        choices=Status.choices,
+        default=Status.DRAFT,
     )
     order_date = models.DateField(_("Order Date"))
     expected_date = models.DateField(_("Expected Delivery Date"), null=True, blank=True)
-    
+
     total_amount = models.DecimalField(_("Total Amount"), max_digits=12, decimal_places=2, default=0.00)
     amount_paid = models.DecimalField(_("Amount Paid"), max_digits=12, decimal_places=2, default=0.00)
 
@@ -54,6 +58,7 @@ class PurchaseItem(BaseModel):
     """
     Individual items purchased within a PurchaseOrder.
     """
+
     order = models.ForeignKey(
         PurchaseOrder,
         on_delete=models.CASCADE,

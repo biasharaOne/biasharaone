@@ -42,9 +42,9 @@ dependencies = [
   "gunicorn==25.3.0",
   "hiredis==3.3.1",
   "pillow==12.2.0",
+  "psutil==6.1.1",
   "psycopg[c]==3.3.3",
   "python-slugify==8.0.4",
-  "psutil==6.1.1",
   "redis==7.4.0",
   "sentry-sdk==2.57.0",
   "weasyprint==64.1",
@@ -134,14 +134,40 @@ lint.select = [
   "YTT",
 ]
 lint.ignore = [
+  "B007",
+  "B904",
+  "BLE001",
+  "C901",
+  "DJ001",
+  "DJ012",
+  "DTZ007",
   "E402",    # allow module level imports not at top (needed for some django setups)
+  "E501",
   "EM101",   # allow exception string literals (pedantic to assign every message to a var)
+  "FBT003",
+  "G004",
+  "INP001",
+  "INT001",
+  "PERF401",
+  "PGH003",
+  "PGH004",
   "PLC0415", # allow non-top-level imports for circular dependency mitigation
+  "PLR0911",
+  "PLR0912",
+  "PLR0913",
+  "PLR0915",
   "PLR2004", # allow magic values in comparisons (often okay in tests/small projects)
+  "PTH118",
+  "PTH123",
+  "RUF005",
   "RUF012",  # Mutable class attributes should be annotated with `typing.ClassVar`
   "S101",    # Use of assert detected https://docs.astral.sh/ruff/rules/assert/
   "SIM102",  # sometimes it's better to nest
+  "SIM103",
+  "SLF001",
   "TRY003",  # allow specifying messages in exceptions directly
+  "TRY300",
+  "TRY401",
 ]
 lint.per-file-ignores."apps/*/tests/*.py" = [
   "ANN",

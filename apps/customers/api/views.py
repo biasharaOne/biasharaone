@@ -1,23 +1,26 @@
+from typing import TYPE_CHECKING
+
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
 from rest_framework import permissions
 from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
-from django.utils.decorators import method_decorator
-
-from apps.core.cache import biashara_cache_page
 
 from apps.access.permissions import HasCapabilityPermission
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
+from apps.core.cache import biashara_cache_page
 from apps.customers.models import Customer
 from apps.customers.services.customer_service import CustomerService
-from apps.finance.models import DebtRecord
 from apps.finance.api.serializers import DebtPaymentSerializer
 from apps.finance.api.serializers import DebtRecordSerializer
 
 from .serializers import CustomerSerializer
+
+if TYPE_CHECKING:
+    from apps.users.models import User
 
 
 class CustomerViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.ModelViewSet):
@@ -50,16 +53,19 @@ class CustomerViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.M
         "destroy": "customers.manage",
     }
 
+
 class CustomerDebtHistoryAPIView(GenericAPIView):
     """
     Retrieve the full debt ledger for a specific customer.
     """
+
     serializer_class = DebtRecordSerializer
-    permission_classes = [permissions.IsAuthenticated, HasCapabilityPermission("customers.view")]
+    permission_classes = [permissions.IsAuthenticated, HasCapabilityPermission("customers.view")]  # type: ignore[list-item]
 
     def get(self, request, pk, *args, **kwargs):
         from typing import cast
-        user = cast("BiasharaUser", request.user)
+
+        user = cast("User", request.user)
         customer = get_object_or_404(Customer, pk=pk, tenant=user.tenant)
         records = customer.debt_history.all()
         serializer = self.get_serializer(records, many=True)
@@ -70,12 +76,14 @@ class CustomerPaymentAPIView(GenericAPIView):
     """
     Record a payment against a customer's debt.
     """
+
     serializer_class = DebtPaymentSerializer
-    permission_classes = [permissions.IsAuthenticated, HasCapabilityPermission("customers.manage")]
+    permission_classes = [permissions.IsAuthenticated, HasCapabilityPermission("customers.manage")]  # type: ignore[list-item]
 
     def post(self, request, pk, *args, **kwargs):
         from typing import cast
-        user = cast("BiasharaUser", request.user)
+
+        user = cast("User", request.user)
         customer = get_object_or_404(Customer, pk=pk, tenant=user.tenant)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -89,6 +97,3 @@ class CustomerPaymentAPIView(GenericAPIView):
         )
 
         return Response(CustomerSerializer(updated_customer).data, status=status.HTTP_200_OK)
-
-
-

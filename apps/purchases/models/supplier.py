@@ -8,6 +8,7 @@ class Supplier(BaseModel):
     """
     Suppliers or wholesalers that the merchant buys inventory from.
     """
+
     tenant = models.ForeignKey(
         "tenants.Tenant",
         on_delete=models.CASCADE,
@@ -19,7 +20,10 @@ class Supplier(BaseModel):
     address = models.TextField(_("Address"), blank=True)
     is_active = models.BooleanField(default=True)
     total_debt = models.DecimalField(
-        _("Total Debt Owed to Supplier"), max_digits=12, decimal_places=2, default=0.00
+        _("Total Debt Owed to Supplier"),
+        max_digits=12,
+        decimal_places=2,
+        default=0.00,
     )
 
     class Meta:

@@ -2,7 +2,6 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import SoftDeleteModel
-from apps.payments.models import Currency
 
 
 class Tenant(SoftDeleteModel):
@@ -89,4 +88,5 @@ class Tenant(SoftDeleteModel):
         super().save(*args, **kwargs)
         if self.id:
             from apps.core.cache import PermissionCacheService
+
             PermissionCacheService.invalidate_tenant_permissions(self.id)

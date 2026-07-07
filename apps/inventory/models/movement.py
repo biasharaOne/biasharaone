@@ -2,7 +2,6 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import BaseModel
-from apps.payments.models import Currency
 
 
 class StockMovement(BaseModel):

@@ -31,8 +31,12 @@ class DebtPaymentSerializer(serializers.Serializer):
     """
     Serializer for recording a debt payment.
     """
+
     amount = serializers.DecimalField(max_digits=12, decimal_places=2)
-    method = serializers.ChoiceField(choices=["CASH", "AIRTEL_MONEY", "MPESA", "ORANGE_MONEY", "MOMO", "MOBILE_MONEY"], default="CASH")
+    method = serializers.ChoiceField(
+        choices=["CASH", "AIRTEL_MONEY", "MPESA", "ORANGE_MONEY", "MOMO", "MOBILE_MONEY"],
+        default="CASH",
+    )
     reference = serializers.CharField(required=False, allow_blank=True)
 
 

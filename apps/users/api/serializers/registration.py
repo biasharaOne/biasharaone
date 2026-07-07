@@ -19,35 +19,36 @@ class TenantRegistrationSerializer(serializers.Serializer):
         return value.lower()
 
     def validate(self, attrs):
-        email_or_username = attrs.get('email_or_username', '')
-        
+        email_or_username = attrs.get("email_or_username", "")
+
         # Determine if it's an email or username
-        is_email = '@' in email_or_username
-        
+        is_email = "@" in email_or_username
+
         if is_email:
             if User.objects.filter(email=email_or_username).exists():
                 raise serializers.ValidationError({"email_or_username": "A user with this email already exists."})
-            attrs['email'] = email_or_username
-            attrs['username'] = None
+            attrs["email"] = email_or_username
+            attrs["username"] = None
         else:
             if User.objects.filter(username=email_or_username).exists():
                 raise serializers.ValidationError({"email_or_username": "This username is already taken."})
-            attrs['email'] = None
-            attrs['username'] = email_or_username
-            
-        validate_password(attrs['password'])
+            attrs["email"] = None
+            attrs["username"] = email_or_username
+
+        validate_password(attrs["password"])
         return attrs
 
     def create(self, validated_data):
+        import uuid
+
         from allauth.account.models import EmailAddress
         from django.utils.text import slugify
-        import uuid
 
         with transaction.atomic():
             # Auto-generate temporary Tenant info
             base_slug = slugify(validated_data["name"]) or "business"
             unique_subdomain = f"{base_slug}-{uuid.uuid4().hex[:6]}"
-            
+
             tenant = Tenant.objects.create(
                 name=f"{validated_data['name']}'s Business",
                 subdomain=unique_subdomain,

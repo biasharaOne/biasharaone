@@ -12,7 +12,7 @@ def protect_product_quota(sender, instance, **kwargs):
     Ensure the tenant doesn't exceed their product limit.
     Only checks on creation (instance.pk is None).
     """
-    if instance._state.adding:  # noqa: SLF001
+    if instance._state.adding:
         QuotaService.check_product_quota(instance.tenant)
 
 
@@ -21,7 +21,7 @@ def protect_image_quota(sender, instance, **kwargs):
     """
     Ensure the tenant is allowed to have product images.
     """
-    if instance._state.adding:  # noqa: SLF001
+    if instance._state.adding:
         tenant = None
         # Safely try to get tenant from related objects
         variant = getattr(instance, "variant", None)

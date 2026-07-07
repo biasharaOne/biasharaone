@@ -15,6 +15,7 @@ class DebtRecordViewSet(TenantScopedViewSet, viewsets.ReadOnlyModelViewSet):
     """
     Audit view of all debt transactions across all customers.
     """
+
     serializer_class = DebtRecordSerializer
     queryset = DebtRecord.objects.all().select_related("customer", "user")
     filterset_fields = ["customer", "type", "user"]
@@ -27,6 +28,7 @@ class ExpenseCategoryViewSet(CapabilityPermissionMixin, TenantScopedViewSet, vie
     """
     Manage expense categories.
     """
+
     serializer_class = ExpenseCategorySerializer
     queryset = ExpenseCategory.objects.all()
     filterset_fields = ["is_active"]
@@ -47,6 +49,7 @@ class ExpenseViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Mo
     """
     Manage daily expenses.
     """
+
     serializer_class = ExpenseSerializer
     queryset = Expense.objects.all().select_related("category", "recorded_by")
     filterset_fields = ["category", "date", "recorded_by"]

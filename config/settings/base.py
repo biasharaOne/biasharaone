@@ -364,8 +364,12 @@ ACCOUNT_EMAIL_VERIFICATION = "optional"
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 # Redirect to frontend after email confirmation
-ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = env("FRONTEND_URL", default="http://localhost:3000") + "/auth/login?verified=true"
-ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = env("FRONTEND_URL", default="http://localhost:3000") + "/dashboard"
+ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = (
+    env("FRONTEND_URL", default="http://localhost:3000") + "/auth/login?verified=true"
+)
+ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = (
+    env("FRONTEND_URL", default="http://localhost:3000") + "/dashboard"
+)
 # https://docs.allauth.org/en/latest/account/configuration.html
 ACCOUNT_ADAPTER = "apps.users.adapters.AccountAdapter"
 # https://docs.allauth.org/en/latest/account/forms.html

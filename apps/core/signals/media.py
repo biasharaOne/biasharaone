@@ -25,7 +25,7 @@ def get_tenant_from_instance(instance):
 
 
 @receiver(pre_save)
-def storage_quota_check(sender, instance, **kwargs):  # noqa: C901
+def storage_quota_check(sender, instance, **kwargs):
     """
     1. Check if the upload fits within the tenant's storage quota.
     2. Capture old file sizes to calculate delta in post_save.
@@ -38,7 +38,7 @@ def storage_quota_check(sender, instance, **kwargs):  # noqa: C901
     if not tenant:
         return
 
-    instance._old_storage_sizes = {}  # noqa: SLF001
+    instance._old_storage_sizes = {}
 
     # Try to get existing instance from DB
     old_instance = sender.objects.filter(pk=instance.pk).first()
@@ -59,14 +59,14 @@ def storage_quota_check(sender, instance, **kwargs):  # noqa: C901
                 with contextlib.suppress(OSError, ValueError):
                     old_size = old_field.size
 
-        instance._old_storage_sizes[field_name] = old_size  # noqa: SLF001
+        instance._old_storage_sizes[field_name] = old_size
 
         # Quota Check Logic:
         # Case 1: Uploading/Replacing a file on an active record
         # Case 2: Restoring a soft-deleted record (requires checking all tracked files)
         if not getattr(instance, "is_deleted", False):
             delta = 0
-            if file_field and hasattr(file_field, "file") and not file_field._committed:  # noqa: SLF001
+            if file_field and hasattr(file_field, "file") and not file_field._committed:
                 # new upload or override
                 new_size = file_field.size
                 delta = new_size - old_size

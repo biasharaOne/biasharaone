@@ -1,9 +1,6 @@
 from decimal import ROUND_HALF_UP
 from decimal import Decimal
 
-from apps.payments.models import Currency
-from apps.payments.models import ExchangeRateLog
-
 
 class CurrencyService:
     """
@@ -30,7 +27,7 @@ class CurrencyService:
                 return tenant.current_exchange_rate
             rate_val = rates.get(to_currency)
             return Decimal(str(rate_val)) if rate_val else Decimal("1.0")
-        
+
         # If to_currency is base, look up from_currency and invert
         if to_currency == base:
             if from_currency == "CDF" and "CDF" not in rates:
@@ -38,7 +35,7 @@ class CurrencyService:
                 return Decimal("1.0") / legacy_rate if legacy_rate else Decimal("1.0")
             rate_val = rates.get(from_currency)
             return Decimal("1.0") / Decimal(str(rate_val)) if rate_val else Decimal("1.0")
-        
+
         # Cross-rate (e.g. EUR to CDF where USD is base)
         rate_from_to_base = CurrencyService.get_exchange_rate(tenant, from_currency, base)
         rate_base_to_to = CurrencyService.get_exchange_rate(tenant, base, to_currency)
@@ -55,7 +52,7 @@ class CurrencyService:
 
         amount = Decimal(str(amount))
         rate = Decimal(str(rate))
-        
+
         result = amount * rate
         return result.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
@@ -67,4 +64,3 @@ class CurrencyService:
     @staticmethod
     def update_tenant_rate(tenant, new_rate, user=None):
         """Deprecated: update settings JSON instead."""
-        pass

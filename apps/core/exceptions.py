@@ -11,7 +11,7 @@ from rest_framework.views import exception_handler
 logger = logging.getLogger(__name__)
 
 
-def custom_exception_handler(exc, context):  # noqa: C901
+def custom_exception_handler(exc, context):
     """
     Global exception format handler for the API platform.
     Converts all Django/DRF errors into a strict JSON contract.

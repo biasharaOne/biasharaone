@@ -1,7 +1,7 @@
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TransactionTestCase
+from django.test import TestCase
 
 from apps.billing.models.subscription import Subscription
 from apps.billing.models.subscription import SubscriptionPlan
@@ -10,7 +10,7 @@ from apps.products.models.product import Product
 from apps.tenants.models.tenant import Tenant
 
 
-class StorageQuotaTestCase(TransactionTestCase):
+class StorageQuotaTestCase(TestCase):
     def setUp(self):
         # Create a plan with a small limit (1 MB)
         self.plan = SubscriptionPlan.objects.create(
@@ -61,6 +61,7 @@ class StorageQuotaTestCase(TransactionTestCase):
         """Test that exceeding the quota raises ValidationError."""
         product = Product.objects.create(tenant=self.tenant, name="Test Product")
 
+        self.tenant.refresh_from_db()
         # 1.1 MB file (Limit is 1 MB)
         large_file = SimpleUploadedFile("large.jpg", b"x" * (1100 * 1024), content_type="image/jpeg")
 

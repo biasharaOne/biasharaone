@@ -53,7 +53,7 @@ class SoftDeleteModel(BaseModel):
     # which filters out deleted records by default and provides
     # with_deleted(), only_deleted() methods.
     objects = SoftDeleteManager()
-    all_objects = models.Manager()  # Unfiltered fallback
+    all_objects = models.Manager()
 
     class Meta:
         abstract = True

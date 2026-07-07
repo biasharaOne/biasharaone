@@ -1,5 +1,5 @@
-from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
 
 from apps.tenants.models import Tenant
 from apps.tenants.models import TenantBusinessProfile
@@ -46,7 +46,7 @@ class TenantSerializer(serializers.ModelSerializer):
         try:
             if hasattr(obj, "business_profile"):
                 return TenantBusinessProfileSerializer(obj.business_profile).data
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
         return {
@@ -61,7 +61,6 @@ class TenantSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(dict)
     def get_subscription(self, obj):
-
         """Returns simplified subscription details if available."""
         if hasattr(obj, "subscription"):
             sub = obj.subscription
@@ -72,4 +71,3 @@ class TenantSerializer(serializers.ModelSerializer):
                 "current_period_end": sub.current_period_end,
             }
         return None
-

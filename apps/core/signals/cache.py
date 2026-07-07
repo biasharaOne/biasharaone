@@ -2,15 +2,16 @@ from django.db.models.signals import post_delete
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
+from apps.billing.models.subscription import SubscriptionPlan
 from apps.core.cache import BiasharaCacheService
+from apps.customers.models import Customer
+from apps.inventory.models import Stock
+from apps.inventory.models import Warehouse
+from apps.payments.models import ExchangeRateLog
 from apps.products.models.category import Category
 from apps.products.models.product import Product
 from apps.products.models.variant import ProductVariant
 from apps.tenants.models.profile import TenantBusinessProfile
-from apps.inventory.models import Warehouse, Stock
-from apps.customers.models import Customer
-from apps.billing.models.subscription import SubscriptionPlan
-from apps.payments.models import ExchangeRateLog
 
 
 @receiver([post_save, post_delete], sender=Product)
