@@ -2,12 +2,11 @@ from typing import TYPE_CHECKING
 
 from django.contrib.contenttypes.models import ContentType
 from django.shortcuts import get_object_or_404
+from rest_framework import mixins
 from rest_framework import permissions
 from rest_framework import status
-from rest_framework import viewsets, mixins
-from rest_framework.decorators import action
+from rest_framework import viewsets
 from rest_framework.response import Response
-
 from rest_framework.views import APIView
 
 from apps.invoices.models import Invoice
@@ -32,7 +31,7 @@ class InvoiceViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     queryset = Invoice.objects.all()
     serializer_class = InvoiceSerializer
     permission_classes = [permissions.IsAuthenticated]
-    filterset_fields = ["status", "document_type"]
+    filterset_fields = ["document_type"]
     search_fields = ["invoice_number", "customer_name", "customer_email"]
     ordering_fields = ["issue_date", "due_date", "total_amount", "created_at"]
     ordering = ["-created_at"]
@@ -67,10 +66,12 @@ class InvoiceViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
 
         return Response(InvoiceSerializer(invoice).data, status=status.HTTP_201_CREATED)
 
+
 class InvoiceVerificationAPIView(APIView):
     """
     Verifies the authenticity of an uploaded invoice file.
     """
+
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
@@ -106,13 +107,15 @@ class InvoiceDeliveryAPIView(APIView):
     """
     Sends the invoice via email or WhatsApp.
     """
+
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk, *args, **kwargs):
         from typing import cast
+
         user = cast("BiasharaUser", request.user)
         invoice = get_object_or_404(Invoice, pk=pk, tenant=user.tenant)
-        
+
         channel = request.data.get("channel", "email")
         recipient = request.data.get("recipient")
 

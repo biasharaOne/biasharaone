@@ -1,11 +1,12 @@
 from typing import TYPE_CHECKING
 
-from django.utils import timezone
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import permissions
 from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.generics import GenericAPIView
+from rest_framework.views import APIView
 from rest_framework.response import Response
 
 from apps.notifications.api.serializers import DeviceSerializer
@@ -40,28 +41,33 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
         user = cast("BiasharaUser", self.request.user)
         return Notification.objects.filter(user=user)
 
-class NotificationReadStatusAPIView(GenericAPIView):
+
+class NotificationReadStatusAPIView(APIView):
     """
     Mark a specific notification as read.
     """
+
     permission_classes = [permissions.IsAuthenticated]
 
     def patch(self, request, pk, *args, **kwargs):
         from typing import cast
+
         user = cast("BiasharaUser", request.user)
         notification = get_object_or_404(Notification, pk=pk, user=user)
         notification.mark_as_read()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class NotificationBulkReadStatusAPIView(GenericAPIView):
+class NotificationBulkReadStatusAPIView(APIView):
     """
     Mark all unread notifications for the user as read.
     """
+
     permission_classes = [permissions.IsAuthenticated]
 
     def patch(self, request, *args, **kwargs):
         from typing import cast
+
         user = cast("BiasharaUser", request.user)
         Notification.objects.filter(user=user, read_at__isnull=True).update(read_at=timezone.now())
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -75,7 +81,7 @@ class NotificationPreferenceViewSet(viewsets.ModelViewSet):
 
     serializer_class = NotificationPreferenceSerializer
     permission_classes = [permissions.IsAuthenticated]
-    filterset_fields = ["type"]
+    filterset_fields = ["category"]
     search_fields = ["type"]
     ordering_fields = ["created_at"]
     ordering = ["-created_at"]
@@ -103,7 +109,7 @@ class DeviceViewSet(viewsets.ModelViewSet):
 
     serializer_class = DeviceSerializer
     permission_classes = [permissions.IsAuthenticated]
-    filterset_fields = ["type", "is_active"]
+    filterset_fields = ["device_type", "is_active"]
     search_fields = ["name", "registration_id"]
     ordering_fields = ["created_at"]
     ordering = ["-created_at"]

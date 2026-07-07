@@ -1,13 +1,14 @@
+from django.utils.decorators import method_decorator
+from drf_spectacular.utils import extend_schema
 from rest_framework import decorators
+from rest_framework import mixins
 from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.response import Response
-from django.utils.decorators import method_decorator
-
-from apps.core.cache import biashara_cache_page
 
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
+from apps.core.cache import biashara_cache_page
 from apps.payments.models import Currency
 from apps.payments.models import ExchangeRateLog
 from apps.payments.models import Payment
@@ -23,23 +24,23 @@ class CurrencyViewSet(viewsets.ViewSet):
     """
     Read-only list of supported currencies.
     """
+
     serializer_class = CurrencySerializer
 
-    from drf_spectacular.utils import extend_schema
     @extend_schema(responses=CurrencySerializer(many=True))
     def list(self, request, *args, **kwargs):
         currencies = [{"code": c[0], "name": c[1]} for c in Currency.choices]
         return Response(CurrencySerializer(currencies, many=True).data)
 
 
-class ExchangeRateViewSet(TenantScopedViewSet):
+class ExchangeRateViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, TenantScopedViewSet):
     """
     Manage tenant exchange rates and view history.
     """
 
     serializer_class = ExchangeRateLogSerializer
     queryset = ExchangeRateLog.objects.all()
-    filterset_fields = ["currency"]
+    filterset_fields = ["to_currency"]
     search_fields = ["user__name", "user__email"]
     ordering_fields = ["created_at", "rate"]
     ordering = ["-created_at"]
@@ -60,7 +61,7 @@ class ExchangeRateViewSet(TenantScopedViewSet):
         if request.method == "GET":
             rate = CurrencyService.get_tenant_rate(request.tenant)
             return Response({"usd_to_cdf": rate})
-            
+
         serializer = ExchangeRateUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -82,7 +83,7 @@ class PaymentViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Re
 
     serializer_class = PaymentSerializer
     queryset = Payment.objects.all().select_related("sale", "customer", "user")
-    filterset_fields = ["status", "method", "currency"]
+    filterset_fields = ["status", "payment_method", "currency"]
     search_fields = ["reference", "customer__name", "customer__phone_number"]
     ordering_fields = ["amount", "created_at"]
     ordering = ["-created_at"]

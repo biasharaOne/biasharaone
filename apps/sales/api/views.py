@@ -1,9 +1,9 @@
 from django.shortcuts import get_object_or_404
+from django_fsm import TransitionNotAllowed
 from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django_fsm import TransitionNotAllowed
 
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
@@ -11,7 +11,8 @@ from apps.customers.models import Customer
 from apps.inventory.models import Warehouse
 from apps.products.models import ProductVariant
 from apps.sales.models import Sale
-from apps.sales.services.sale_service import SaleContext, SaleService
+from apps.sales.services.sale_service import SaleContext
+from apps.sales.services.sale_service import SaleService
 
 from .serializers import SaleCreateSerializer
 from .serializers import SaleSerializer
@@ -25,7 +26,7 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
 
     serializer_class = SaleSerializer
     queryset = Sale.objects.all().select_related("customer", "user").prefetch_related("items")
-    filterset_fields = ["status", "payment_status", "customer", "user"]
+    filterset_fields = ["status", "payment_method", "customer", "user"]
     search_fields = ["receipt_number", "customer__name", "customer__phone_number"]
     ordering_fields = ["total_amount", "created_at"]
     ordering = ["-created_at"]
@@ -85,7 +86,6 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
         return Response(SaleSerializer(sale).data, status=status.HTTP_201_CREATED)
 
     # --- FSM Transitions ---
-
     @action(detail=True, methods=["post"])
     def submit_for_payment(self, request, pk=None):
         sale = self.get_object()
@@ -94,7 +94,10 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
             sale.save()
             return Response({"status": sale.status}, status=status.HTTP_200_OK)
         except TransitionNotAllowed:
-            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Transition not allowed from current state."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
     @action(detail=True, methods=["post"])
     def mark_partially_paid(self, request, pk=None):
@@ -104,7 +107,10 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
             sale.save()
             return Response({"status": sale.status}, status=status.HTTP_200_OK)
         except TransitionNotAllowed:
-            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Transition not allowed from current state."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
     @action(detail=True, methods=["post"])
     def mark_paid(self, request, pk=None):
@@ -114,7 +120,10 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
             sale.save()
             return Response({"status": sale.status}, status=status.HTTP_200_OK)
         except TransitionNotAllowed:
-            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Transition not allowed from current state."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
     @action(detail=True, methods=["post"])
     def fulfill(self, request, pk=None):
@@ -124,7 +133,10 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
             sale.save()
             return Response({"status": sale.status}, status=status.HTTP_200_OK)
         except TransitionNotAllowed:
-            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Transition not allowed from current state."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
@@ -134,4 +146,7 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
             sale.save()
             return Response({"status": sale.status}, status=status.HTTP_200_OK)
         except TransitionNotAllowed:
-            return Response({"detail": "Transition not allowed from current state."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Transition not allowed from current state."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
