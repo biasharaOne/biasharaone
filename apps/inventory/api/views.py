@@ -35,13 +35,7 @@ class WarehouseViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.
     ordering_fields = ["name", "created_at"]
     ordering = ["-created_at"]
 
-    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
-    def list(self, request, *args, **kwargs):
-        return super().list(request, *args, **kwargs)
-
-    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
-    def retrieve(self, request, *args, **kwargs):
-        return super().retrieve(request, *args, **kwargs)
+    # Removed aggressive caching to ensure CRUD operations reflect instantly in the UI.
 
     capability_map = {
         "list": "inventory.view",
