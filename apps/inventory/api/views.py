@@ -35,7 +35,31 @@ class WarehouseViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.
     ordering_fields = ["name", "created_at"]
     ordering = ["-created_at"]
 
-    # Removed aggressive caching to ensure CRUD operations reflect instantly in the UI.
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+
+    def _invalidate_cache(self):
+        from apps.core.cache import BiasharaCacheService
+        tenant_id = getattr(self.request.user, "tenant_id", None)
+        if tenant_id:
+            BiasharaCacheService.clear_tenant_cache(tenant_id, "api")
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        self._invalidate_cache()
+
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        self._invalidate_cache()
+
+    def perform_destroy(self, instance):
+        super().perform_destroy(instance)
+        self._invalidate_cache()
 
     capability_map = {
         "list": "inventory.view",
