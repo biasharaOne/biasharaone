@@ -58,6 +58,13 @@ class StaffCreateSerializer(serializers.ModelSerializer):
         warehouses = validated_data.pop("assigned_warehouses", [])
         password = validated_data.pop("password")
 
+        if warehouses:
+            inactive_warehouses = [w.name for w in warehouses if not w.is_active]
+            if inactive_warehouses:
+                raise serializers.ValidationError(
+                    {"assigned_warehouses": _("Cannot assign staff to inactive warehouses: {}").format(", ".join(inactive_warehouses))}
+                )
+
         # Extract the request to get the tenant of the owner creating this user
         request = self.context.get("request")
         if not request or not hasattr(request, "user") or not request.user.tenant:
