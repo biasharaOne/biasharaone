@@ -56,7 +56,7 @@ class UserDetailsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "email", "name", "role", "is_verified", "must_change_password", "tenant", "is_onboarded")
+        fields = ("id", "email", "name", "role", "phone_number", "is_verified", "must_change_password", "tenant", "is_onboarded")
         read_only_fields = ("email", "role", "is_verified")
 
     @extend_schema_field(str)

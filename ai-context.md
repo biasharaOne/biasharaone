@@ -10,7 +10,7 @@ Biashara One Admin is the **web-based management interface** for the Biashara pl
 - **Tenant Owners** manage their boutique/retail business (inventory, sales, customers)
 - **Staff** use role-specific views (sales staff, warehouse workers, managers)
 
-**Target Users**: Business owners, store managers, inventory specialists  
+**Target Users**: Business owners, store managers, inventory specialists
 **Core Purpose**: Centralized control over retail operations (products, orders, customers, reports)
 
 ---
@@ -79,7 +79,7 @@ UI Component (renders with data)
 - **TanStack Query (React Query)** for server state (data from API)
   - Handles: caching, revalidation, pagination, optimistic updates
   - Installed via npm: `@tanstack/react-query`
-  
+
 - **Zustand** for client state (UI state, auth, tenant context)
   - Installed via npm: `zustand`
   - Stores: `useAuthStore`, `useTenantStore`, `useFilterStore` (per feature)
@@ -88,18 +88,18 @@ UI Component (renders with data)
 - **shadcn/ui** (component library built on Radix UI)
   - Pre-configured in `components.json`
   - Usage: `npx shadcn-ui@latest add button` to add components
-  
+
 - **Tailwind CSS** (utility-first styling)
   - Config: `tailwind.config.ts`
   - Custom colors/spacing in `:root` CSS variables for theming
-  
+
 - **Framer Motion** (smooth animations, transitions)
   - Used for modals, toasts, skeleton loaders, transitions
 
 ### Forms & Validation
 - **React Hook Form** (performant, minimal re-renders)
   - Integrates seamlessly with shadcn/ui inputs
-  
+
 - **Zod** (TypeScript-first schema validation)
   - Validates form inputs + API responses
   - Example: `const userSchema = z.object({ email: z.string().email() })`
@@ -377,12 +377,12 @@ apiClient.interceptors.response.use(
       // Redirect to login
       window.location.href = "/en/auth/login";
     }
-    
+
     // Toast notification for errors
     const message = error.response?.data?.detail || "An error occurred";
     // Trigger toast (assumes toast context/hook exists)
     console.error(message);
-    
+
     return Promise.reject(error);
   }
 );
@@ -564,7 +564,7 @@ import { useTranslations } from "next-intl";
 
 export function ProductsList() {
   const t = useTranslations("inventory");
-  
+
   return (
     <div>
       <h2>{t("title")}</h2>
@@ -945,7 +945,7 @@ just docker-down   # Docker Compose down
   ```typescript
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
-  
+
   useEffect(() => {
     // Fetch with debouncedSearch
   }, [debouncedSearch]);
@@ -973,7 +973,7 @@ Before submitting a component:
 ## 🐛 Debugging & Troubleshooting
 
 ### Issue: Token not being sent in requests
-**Check**: 
+**Check**:
 - Verify `useAuthStore` has token: `console.log(useAuthStore.getState())`
 - Check Axios interceptor is running
 - Verify Bearer token format in Network tab
@@ -989,7 +989,7 @@ queryClient.invalidateQueries({ queryKey: ["products"] });
 **Fix**: Add key to `messages/en.json`, `messages/fr.json`, `messages/sw.json`
 
 ### Issue: Form validation not working
-**Check**: 
+**Check**:
 - Zod schema matches field names
 - `zodResolver` is passed to `useForm`
 - Field names in `register()` match schema
@@ -1040,9 +1040,9 @@ import { useItems } from "../api/useItems";
 
 export function ItemsList() {
   const { data, isLoading } = useItems();
-  
+
   if (isLoading) return <div>Loading...</div>;
-  
+
   return (
     <ul>
       {data?.map((item) => <li key={item.id}>{item.name}</li>)}
@@ -1168,11 +1168,11 @@ import { useInventoryFilter } from "../stores/useInventoryFilter";
 describe("useInventoryFilter", () => {
   it("should update search term", () => {
     const { result } = renderHook(() => useInventoryFilter());
-    
+
     act(() => {
       result.current.setSearchTerm("test");
     });
-    
+
     expect(result.current.searchTerm).toBe("test");
   });
 });
@@ -1187,7 +1187,7 @@ import { ProductForm } from "../components/ProductForm";
 describe("ProductForm", () => {
   it("renders form fields", () => {
     render(<ProductForm />);
-    
+
     expect(screen.getByLabelText("SKU")).toBeInTheDocument();
     expect(screen.getByLabelText("Product Name")).toBeInTheDocument();
   });
@@ -1274,6 +1274,6 @@ npm run format
 
 ---
 
-**Last Updated**: April 18, 2026  
-**Maintainers**: Biashara Frontend Team  
+**Last Updated**: April 18, 2026
+**Maintainers**: Biashara Frontend Team
 **Status**: Production Ready
