@@ -128,6 +128,32 @@ class UserViewSet(
         response_serializer = self.get_serializer(user)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
+    def perform_update(self, serializer):
+        from rest_framework.exceptions import PermissionDenied
+        from apps.users.models.choices import UserRole
+        
+        instance = serializer.instance
+        # Security Threat Mitigation: Prevent modifying a TENANT_OWNER or oneself
+        if instance.role == UserRole.TENANT_OWNER and self.request.user.role != UserRole.TENANT_OWNER:
+            raise PermissionDenied("You do not have permission to modify a Tenant Owner.")
+        if instance.id == self.request.user.id and "is_active" in serializer.validated_data:
+            if not serializer.validated_data["is_active"]:
+                raise PermissionDenied("You cannot deactivate your own account.")
+        
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        from rest_framework.exceptions import PermissionDenied
+        from apps.users.models.choices import UserRole
+        
+        # Security Threat Mitigation: Prevent deleting a TENANT_OWNER or oneself
+        if instance.role == UserRole.TENANT_OWNER:
+            raise PermissionDenied("Tenant Owners cannot be deleted through this endpoint.")
+        if instance.id == self.request.user.id:
+            raise PermissionDenied("You cannot delete your own account.")
+            
+        instance.delete()
+
 
 class UserMeAPIView(GenericAPIView):
     """
