@@ -22,7 +22,7 @@ class UserSerializer(serializers.ModelSerializer[User]):
         super().__init__(*args, **kwargs)
         request = self.context.get("request")
         if request and hasattr(request, "user") and getattr(request.user, "tenant", None):
-            self.fields["assigned_warehouses"].queryset = Warehouse.objects.filter(tenant=request.user.tenant)
+            self.fields["assigned_warehouses"].child_relation.queryset = Warehouse.objects.filter(tenant=request.user.tenant)
 
     class Meta:
         model = User
