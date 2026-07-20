@@ -9,6 +9,7 @@ class UserSerializer(serializers.ModelSerializer[User]):
     tenant = TenantSerializer(read_only=True)
     role = serializers.SerializerMethodField()
     is_onboarded = serializers.SerializerMethodField()
+    assigned_warehouses = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -16,12 +17,15 @@ class UserSerializer(serializers.ModelSerializer[User]):
             "id",
             "name",
             "email",
+            "username",
             "role",
             "phone_number",
+            "is_active",
             "is_verified",
             "must_change_password",
             "tenant",
             "is_onboarded",
+            "assigned_warehouses",
             "url",
         ]
 
@@ -41,6 +45,13 @@ class UserSerializer(serializers.ModelSerializer[User]):
             if request.auth.get("is_impersonated"):
                 return True
         return obj.is_onboarded
+
+    @extend_schema_field(list)
+    def get_assigned_warehouses(self, obj):
+        return [
+            {"id": str(w.id), "name": w.name, "code": w.code}
+            for w in obj.assigned_warehouses.all()
+        ]
 
 
 class UserDetailsSerializer(serializers.ModelSerializer):
