@@ -43,7 +43,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         _("Role"),
         max_length=50,
         choices=UserRole.choices,
-        default=UserRole.OWNER,
+        default=UserRole.TENANT_OWNER,
         help_text=_("The user's role within the tenant organization."),
     )
     assigned_warehouses = models.ManyToManyField(
@@ -93,7 +93,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
 
     def is_owner(self) -> bool:
         # This is only for the owner of the tenant, not for the system admin
-        return self.role == UserRole.OWNER
+        return self.role == UserRole.TENANT_OWNER
 
     def is_staff_member(self) -> bool:
         """Returns True if the user is any type of operational staff (Manager or Cashier)."""
@@ -127,7 +127,7 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         """
         if self.is_superuser or self.role in [UserRole.ADMIN, UserRole.STAFF_MANAGER, UserRole.STAFF_CASHIER]:
             return True
-        if self.role == UserRole.OWNER and self.tenant:
+        if self.role == UserRole.TENANT_OWNER and self.tenant:
             tenant = self.tenant
             profile = getattr(tenant, "business_profile", None)
 

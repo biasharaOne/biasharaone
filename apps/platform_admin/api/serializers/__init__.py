@@ -155,7 +155,7 @@ class TenantCreateSerializer(serializers.Serializer):
                     password=None,
                     tenant=tenant,
                     name=validated_data["admin_name"],
-                    role=UserRole.OWNER,
+                    role=UserRole.TENANT_OWNER,
                     is_active=True,
                     is_verified=True,
                 )

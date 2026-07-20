@@ -7,7 +7,7 @@ from apps.users.tests.factories import UserFactory
 @pytest.mark.django_db
 class TestCapabilitySystem:
     def test_owner_has_universal_capability(self):
-        owner = UserFactory(role=UserRole.OWNER)
+        owner = UserFactory(role=UserRole.TENANT_OWNER)
         assert owner.has_capability("any.action") is True
         assert owner.has_capability("god.mode") is True
 
@@ -25,7 +25,7 @@ class TestCapabilitySystem:
 @pytest.mark.django_db
 class TestRoleSignals:
     def test_owner_is_not_staff(self):
-        owner = UserFactory(role=UserRole.OWNER)
+        owner = UserFactory(role=UserRole.TENANT_OWNER)
         # Verify signal forces is_staff to False for security
         assert owner.is_staff is False
 

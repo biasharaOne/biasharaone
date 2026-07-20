@@ -31,7 +31,7 @@ class IsTenantOwner(BasePermission):
         if cached is not None:
             return cached
 
-        has_perm = True if request.user.is_superuser else request.user.role == UserRole.OWNER
+        has_perm = True if request.user.is_superuser else request.user.role == UserRole.TENANT_OWNER
 
         PermissionCacheService.set_permission(request.user.id, "tenant_owner", has_perm)
         return has_perm
@@ -48,7 +48,7 @@ class IsTenantOwnerOrAdmin(BasePermission):
         if cached is not None:
             return cached
 
-        has_perm = True if request.user.is_superuser else request.user.role in [UserRole.OWNER, UserRole.ADMIN]
+        has_perm = True if request.user.is_superuser else request.user.role in [UserRole.TENANT_OWNER, UserRole.ADMIN]
 
         PermissionCacheService.set_permission(request.user.id, "tenant_owner_or_admin", has_perm)
         return has_perm
@@ -65,6 +65,6 @@ class IsTenantOwnerOrSystemAdmin(BasePermission):
         if cached is not None:
             return cached
 
-        has_perm = request.user.is_superuser or request.user.role == UserRole.OWNER
+        has_perm = request.user.is_superuser or request.user.role == UserRole.TENANT_OWNER
         PermissionCacheService.set_permission(request.user.id, "tenant_owner_or_system_admin", has_perm)
         return has_perm

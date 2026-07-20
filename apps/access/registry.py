@@ -4,7 +4,7 @@ from apps.users.models.choices import UserRole
 # Use '*' for universal access
 
 ROLE_CAPABILITIES = {
-    UserRole.OWNER: [
+    UserRole.TENANT_OWNER: [
         "*",
     ],
     UserRole.ADMIN: [

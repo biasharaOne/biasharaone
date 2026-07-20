@@ -75,7 +75,7 @@ class TenantImpersonationTokenAPIView(APIView):
             tenant = Tenant.objects.get(pk=pk)
 
             # 1. Prioritize the OWNER of the tenant for the most accurate support view
-            target_user = User.objects.filter(tenant=tenant, role=UserRole.OWNER).first()
+            target_user = User.objects.filter(tenant=tenant, role=UserRole.TENANT_OWNER).first()
 
             # 2. Fallback to any ADMIN in that tenant
             if not target_user:

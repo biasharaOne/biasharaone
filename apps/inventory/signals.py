@@ -56,7 +56,7 @@ def check_low_stock(sender, instance, **kwargs):
         from apps.users.models.choices import UserRole
 
         # Find the owner(s) of the tenant to notify
-        owners = User.objects.filter(tenant=tenant, role=UserRole.OWNER)
+        owners = User.objects.filter(tenant=tenant, role=UserRole.TENANT_OWNER)
 
         for owner in owners:
             NotificationHub.trigger(
