@@ -169,12 +169,13 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
 
             PermissionCacheService.invalidate_user_permissions(self.id)
 
-    def delete(self, using=None, keep_parents=False):
+    def delete(self, using=None, keep_parents=False):  # noqa: FBT002
         """
-        Soft delete the user. Appends a unique suffix to the username and email 
+        Soft delete the user. Appends a unique suffix to the username and email
         to free them up for future staff creation while maintaining the soft-delete record.
         """
         import uuid
+
         if self.username and not self.username.endswith("_deleted"):
             self.username = f"{self.username}_deleted_{uuid.uuid4().hex[:8]}"
         if self.email and not self.email.endswith("_deleted"):
@@ -187,9 +188,10 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         Restore a soft-deleted user. Removes the unique suffix from the username and email.
         """
         import re
+
         if self.username:
-            self.username = re.sub(r'_deleted_[a-f0-9]+$', '', self.username)
+            self.username = re.sub(r"_deleted_[a-f0-9]+$", "", self.username)
         if self.email:
-            self.email = re.sub(r'_deleted_[a-f0-9]+$', '', self.email)
+            self.email = re.sub(r"_deleted_[a-f0-9]+$", "", self.email)
         self.save(update_fields=["username", "email"])
         super().restore()

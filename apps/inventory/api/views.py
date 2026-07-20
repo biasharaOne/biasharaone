@@ -35,7 +35,7 @@ class WarehouseViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.
     ordering_fields = ["name", "created_at"]
     ordering = ["-created_at"]
 
-    # Removed backend caching. We now rely on frontend caching (e.g. TanStack Query) 
+    # Removed backend caching. We now rely on frontend caching (e.g. TanStack Query)
     # to distribute the load and ensure the UI is always responsive and accurate.
 
     capability_map = {

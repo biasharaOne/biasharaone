@@ -15,14 +15,16 @@ class UserSerializer(serializers.ModelSerializer[User]):
     assigned_warehouses = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=Warehouse.objects.none(),
-        required=False
+        required=False,
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         request = self.context.get("request")
         if request and hasattr(request, "user") and getattr(request.user, "tenant", None):
-            self.fields["assigned_warehouses"].child_relation.queryset = Warehouse.objects.filter(tenant=request.user.tenant)
+            self.fields["assigned_warehouses"].child_relation.queryset = Warehouse.objects.filter(  # type: ignore[attr-defined]
+                tenant=request.user.tenant,
+            )
 
     class Meta:
         model = User
@@ -61,10 +63,9 @@ class UserSerializer(serializers.ModelSerializer[User]):
             ret["role"] = instance.role.upper()
         else:
             ret["role"] = None
-            
+
         ret["assigned_warehouses"] = [
-            {"id": str(w.id), "name": w.name, "code": w.code}
-            for w in instance.assigned_warehouses.all()
+            {"id": str(w.id), "name": w.name, "code": w.code} for w in instance.assigned_warehouses.all()
         ]
         return ret
 
@@ -91,7 +92,17 @@ class UserDetailsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "email", "name", "role", "phone_number", "is_verified", "must_change_password", "tenant", "is_onboarded")
+        fields = (
+            "id",
+            "email",
+            "name",
+            "role",
+            "phone_number",
+            "is_verified",
+            "must_change_password",
+            "tenant",
+            "is_onboarded",
+        )
         read_only_fields = ("email", "role", "is_verified")
 
     @extend_schema_field(str)
