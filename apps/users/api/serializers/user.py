@@ -1,16 +1,28 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.inventory.models.warehouse import Warehouse
 from apps.tenants.api.serializers import TenantSerializer
 from apps.users.models import User
+from apps.users.models.choices import UserRole
 
 
 class UserSerializer(serializers.ModelSerializer[User]):
     tenant = TenantSerializer(read_only=True)
-    role = serializers.SerializerMethodField()
     is_onboarded = serializers.SerializerMethodField()
-    assigned_warehouses = serializers.SerializerMethodField()
     password = serializers.CharField(write_only=True, required=False)
+    role = serializers.ChoiceField(choices=UserRole.choices, required=False)
+    assigned_warehouses = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Warehouse.objects.none(),
+        required=False
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get("request")
+        if request and hasattr(request, "user") and getattr(request.user, "tenant", None):
+            self.fields["assigned_warehouses"].queryset = Warehouse.objects.filter(tenant=request.user.tenant)
 
     class Meta:
         model = User
@@ -43,9 +55,18 @@ class UserSerializer(serializers.ModelSerializer[User]):
             instance.save(update_fields=["password"])
         return instance
 
-    @extend_schema_field(str)
-    def get_role(self, obj):
-        return obj.role.upper() if obj.role else None
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        if instance.role:
+            ret["role"] = instance.role.upper()
+        else:
+            ret["role"] = None
+            
+        ret["assigned_warehouses"] = [
+            {"id": str(w.id), "name": w.name, "code": w.code}
+            for w in instance.assigned_warehouses.all()
+        ]
+        return ret
 
     @extend_schema_field(bool)
     def get_is_onboarded(self, obj):
@@ -55,13 +76,6 @@ class UserSerializer(serializers.ModelSerializer[User]):
             if request.auth.get("is_impersonated"):
                 return True
         return obj.is_onboarded
-
-    @extend_schema_field(list)
-    def get_assigned_warehouses(self, obj):
-        return [
-            {"id": str(w.id), "name": w.name, "code": w.code}
-            for w in obj.assigned_warehouses.all()
-        ]
 
 
 class UserDetailsSerializer(serializers.ModelSerializer):
