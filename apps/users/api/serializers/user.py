@@ -10,6 +10,7 @@ class UserSerializer(serializers.ModelSerializer[User]):
     role = serializers.SerializerMethodField()
     is_onboarded = serializers.SerializerMethodField()
     assigned_warehouses = serializers.SerializerMethodField()
+    password = serializers.CharField(write_only=True, required=False)
 
     class Meta:
         model = User
@@ -26,12 +27,21 @@ class UserSerializer(serializers.ModelSerializer[User]):
             "tenant",
             "is_onboarded",
             "assigned_warehouses",
+            "password",
             "url",
         ]
 
         extra_kwargs = {
             "url": {"view_name": "api:users:user-detail", "lookup_field": "pk"},
         }
+
+    def update(self, instance, validated_data):
+        password = validated_data.pop("password", None)
+        instance = super().update(instance, validated_data)
+        if password:
+            instance.set_password(password)
+            instance.save(update_fields=["password"])
+        return instance
 
     @extend_schema_field(str)
     def get_role(self, obj):
