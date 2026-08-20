@@ -1,3 +1,4 @@
+from django.db.models import Sum
 from rest_framework import serializers
 
 from apps.products.models import Product
@@ -12,7 +13,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
     url = serializers.CharField(source="image_url", read_only=True)
 
-    class Meta:
+    class Meta:  # type: ignore
         model = ProductImage
         fields = ["id", "image", "url", "alt_text", "is_feature", "order"]
 
@@ -20,27 +21,40 @@ class ProductImageSerializer(serializers.ModelSerializer):
 class ProductVariantSerializer(serializers.ModelSerializer):
     """
     Detailed variant serializer including attribute values and specific pricing.
+    total_stock is a computed field that aggregates quantity from inventory.Stock.
     """
 
     images = ProductImageSerializer(many=True, read_only=True)
+    total_stock = serializers.SerializerMethodField()
 
-    class Meta:
+    class Meta:  # type: ignore
         model = ProductVariant
         fields: list[str] = [
             "id",
+            "product",
             "sku",
             "barcode",
             "price",
             "compare_at_price",
             "cost_price",
-            "stock_quantity",
-            "low_stock_threshold",
             "unit_of_measure",
             "weight",
             "attributes",
             "images",
             "is_active",
+            "total_stock",
         ]
+        extra_kwargs = {
+            "product": {"required": False, "read_only": True},
+        }
+
+    def get_total_stock(self, obj: ProductVariant) -> int:
+        """
+        Aggregate quantity across all warehouses from inventory.Stock.
+        Returns 0 if no stock records exist for this variant.
+        """
+        total = obj.stocks.aggregate(total=Sum("quantity"))["total"]
+        return int(total) if total is not None else 0
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -49,11 +63,11 @@ class ProductSerializer(serializers.ModelSerializer):
     Nests variants and categories for a complete representation.
     """
 
-    variants = ProductVariantSerializer(many=True, read_only=True)
+    variants = ProductVariantSerializer(many=True, required=False)
     images = ProductImageSerializer(many=True, read_only=True)
     category_name = serializers.ReadOnlyField(source="category.name")
 
-    class Meta:
+    class Meta:  # type: ignore
         model = Product
         fields = [
             "id",
@@ -67,5 +81,44 @@ class ProductSerializer(serializers.ModelSerializer):
             "variants",
             "images",
             "created_at",
+            "updated_at",
         ]
-        read_only_fields = ["id", "slug", "created_at"]
+        read_only_fields = ["id", "slug", "created_at", "updated_at"]
+
+    def create(self, validated_data):
+        variants_data = validated_data.pop("variants", [])
+        product = Product.objects.create(**validated_data)
+        for variant_data in variants_data:
+            ProductVariant.objects.create(product=product, **variant_data)
+        return product
+
+    def update(self, instance, validated_data):
+        variants_data = validated_data.pop("variants", None)
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        if variants_data is not None:
+            # We assume frontend sends the full list of variants to keep
+            # Existing variants not in the list will be deleted
+            existing_variants = {v.id: v for v in instance.variants.all()}
+            incoming_ids = [v.get("id") for v in variants_data if v.get("id") is not None]
+
+            # Delete removed variants
+            for variant_id, variant in existing_variants.items():
+                if variant_id not in incoming_ids:
+                    variant.delete()
+
+            # Create or update variants
+            for variant_data in variants_data:
+                variant_id = variant_data.get("id")
+                if variant_id and variant_id in existing_variants:
+                    variant = existing_variants[variant_id]
+                    for attr, value in variant_data.items():
+                        setattr(variant, attr, value)
+                    variant.save()
+                else:
+                    ProductVariant.objects.create(product=instance, **variant_data)
+
+        return instance
