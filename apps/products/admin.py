@@ -32,7 +32,7 @@ class CategoryAdmin(admin.ModelAdmin):
 class ProductVariantInline(admin.TabularInline):
     model = ProductVariant
     extra = 1
-    fields = ("sku", "price", "price_currency", "stock_quantity", "is_active")
+    fields = ("sku", "price", "price_currency", "unit_of_measure", "is_active")
 
 
 class ProductImageInline(admin.TabularInline):
@@ -74,7 +74,7 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):
-    list_display = ("sku", "product", "price", "price_currency", "stock_quantity", "is_active")
+    list_display = ("sku", "product", "price", "price_currency", "total_stock", "is_active")
     list_filter = ("product__tenant", "is_active", "unit_of_measure")
     search_fields = ("sku", "barcode", "product__name")
     autocomplete_fields = ["product"]
@@ -94,9 +94,9 @@ class ProductVariantAdmin(admin.ModelAdmin):
             },
         ),
         (
-            _("Inventory"),
+            _("Logistics"),
             {
-                "fields": (("stock_quantity", "low_stock_threshold"), "unit_of_measure", "weight"),
+                "fields": ("unit_of_measure", "weight"),
             },
         ),
         (
@@ -119,6 +119,13 @@ class ProductVariantAdmin(admin.ModelAdmin):
             },
         ),
     )
+
+    @admin.display(description=_("Total Stock"))
+    def total_stock(self, obj):
+        from django.db.models import Sum
+
+        total = obj.stocks.aggregate(total=Sum("quantity"))["total"]
+        return int(total) if total is not None else 0
 
 
 @admin.register(ProductImage)
