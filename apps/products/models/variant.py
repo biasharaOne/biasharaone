@@ -1,9 +1,22 @@
+from typing import TYPE_CHECKING
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.managers.soft_delete import SoftDeleteManager
 from apps.core.managers.soft_delete import SoftDeleteQuerySet
 from apps.core.models.base import SoftDeleteModel
+
+if TYPE_CHECKING:
+    import uuid
+
+    from django.db.models.manager import Manager
+
+    from apps.inventory.models.adjustment import StockAdjustmentItem
+    from apps.inventory.models.movement import StockMovement
+    from apps.inventory.models.stock import Stock
+    from apps.products.models.image import ProductImage
+    from apps.sales.models.sale_item import SaleItem
 
 
 class ProductVariantQuerySet(SoftDeleteQuerySet):
@@ -24,6 +37,14 @@ class ProductVariant(SoftDeleteModel):
     The actual sellable SKU level item.
     Holds price, stock, and specific attributes.
     """
+
+    if TYPE_CHECKING:
+        product_id: uuid.UUID
+        stocks: Manager[Stock]
+        images: Manager[ProductImage]
+        movements: Manager[StockMovement]
+        adjustment_items: Manager[StockAdjustmentItem]
+        sale_items: Manager[SaleItem]
 
     product = models.ForeignKey(
         "products.Product",
@@ -61,10 +82,6 @@ class ProductVariant(SoftDeleteModel):
         max_length=3,
         default="USD",
     )
-
-    # Inventory
-    stock_quantity = models.IntegerField(_("Stock Quantity"), default=0)
-    low_stock_threshold = models.IntegerField(_("Low Stock Threshold"), default=5)
 
     # Local Realities & Dimensions
     unit_of_measure = models.CharField(
