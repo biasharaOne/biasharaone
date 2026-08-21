@@ -18,7 +18,7 @@ class SaleFactory(DjangoModelFactory):
     total_amount = factory.fuzzy.FuzzyDecimal(0, 10000, precision=2)
     paid_amount = factory.fuzzy.FuzzyDecimal(0, 10000, precision=2)
     debt_amount = factory.LazyAttribute(lambda o: o.total_amount - o.paid_amount)
-    status = "COMPLETED"
+    status = Sale.SaleStatus.PAID
 
 
 class SaleItemFactory(DjangoModelFactory):
