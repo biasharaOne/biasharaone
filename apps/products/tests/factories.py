@@ -40,4 +40,3 @@ class ProductVariantFactory(DjangoModelFactory):
     sku = Faker("uuid4")
     price = factory.fuzzy.FuzzyDecimal(10.0, 1000.0, precision=2)
     cost_price = factory.fuzzy.FuzzyDecimal(5.0, 500.0, precision=2)
-    stock_quantity = factory.fuzzy.FuzzyInteger(0, 100)
