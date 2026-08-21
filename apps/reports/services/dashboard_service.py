@@ -1,18 +1,24 @@
 from datetime import timedelta
 
 from django.db.models import Count
+from django.db.models import DecimalField
 from django.db.models import F
 from django.db.models import Q
 from django.db.models import Sum
+from django.db.models import Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.customers.models import Customer
 from apps.finance.models import DebtRecord
+from apps.inventory.models import Stock
 from apps.payments.models import Payment
 from apps.products.models import Category
 from apps.products.models import ProductVariant
 from apps.sales.models import Sale
 from apps.sales.models import SaleItem
+
+COMPLETED_SALE_STATUSES = [Sale.SaleStatus.PAID, Sale.SaleStatus.FULFILLED]
 
 
 class DashboardService:
@@ -36,7 +42,7 @@ class DashboardService:
             Sale.objects.filter(
                 tenant=tenant,
                 created_at__gte=today_start,
-                status="COMPLETED",
+                status__in=COMPLETED_SALE_STATUSES,
             ).aggregate(total=Sum("total_amount"))["total"]
             or 0
         )
@@ -45,7 +51,7 @@ class DashboardService:
             Sale.objects.filter(
                 tenant=tenant,
                 created_at__gte=thirty_days_ago,
-                status="COMPLETED",
+                status__in=COMPLETED_SALE_STATUSES,
             ).aggregate(total=Sum("total_amount"))["total"]
             or 0
         )
@@ -61,7 +67,7 @@ class DashboardService:
         pending_payments = (
             Payment.objects.filter(
                 tenant=tenant,
-                status="PENDING",
+                status=Payment.PaymentStatus.PENDING,
             ).aggregate(total=Sum("amount"))["total"]
             or 0
         )
@@ -95,7 +101,7 @@ class DashboardService:
         distribution = (
             Sale.objects.filter(
                 tenant=tenant,
-                status="COMPLETED",
+                status__in=COMPLETED_SALE_STATUSES,
             )
             .values("payment_method")
             .annotate(
@@ -118,7 +124,7 @@ class DashboardService:
             day_total = (
                 Sale.objects.filter(
                     tenant=tenant,
-                    status="COMPLETED",
+                    status__in=COMPLETED_SALE_STATUSES,
                     created_at__date=date,
                 ).aggregate(total=Sum("total_amount"))["total"]
                 or 0
@@ -137,24 +143,38 @@ class DashboardService:
     def get_inventory_analytics(tenant):
         """
         Deep inventory intelligence: valuation, health, and category distribution.
+        Aggregates multi-warehouse stock levels from the Stock model.
         """
         # 1. Base Query
         variants = ProductVariant.objects.filter(product__tenant=tenant, is_active=True)
 
-        # 2. Aggregations (Valuation & Health)
-        stats = variants.aggregate(
-            total_items=Count("id"),
-            out_of_stock=Count("id", filter=Q(stock_quantity__lte=0)),
-            low_stock=Count("id", filter=Q(stock_quantity__gt=0, stock_quantity__lte=F("low_stock_threshold"))),
-            total_valuation=Sum(F("stock_quantity") * F("cost_price")),
+        # 2. Annotate variants with aggregate stock and threshold across warehouses
+        variants_annotated = variants.annotate(
+            total_stock=Coalesce(Sum("stocks__quantity"), Value(0, output_field=DecimalField())),
+            threshold=Coalesce(Sum("stocks__low_stock_threshold"), Value(5)),
+        )
+
+        total_items = variants.count()
+        out_of_stock = sum(1 for v in variants_annotated if getattr(v, "total_stock", 0) <= 0)
+        low_stock = sum(1 for v in variants_annotated if 0 < getattr(v, "total_stock", 0) <= getattr(v, "threshold", 5))
+        healthy = total_items - out_of_stock - low_stock
+
+        total_valuation = (
+            Stock.objects.filter(tenant=tenant, variant__is_active=True).aggregate(
+                total=Sum(F("quantity") * F("variant__cost_price")),
+            )["total"]
+            or 0
         )
 
         # 3. Category Distribution
         category_stats = (
             Category.objects.filter(tenant=tenant)
             .annotate(
-                valuation=Sum(F("products__variants__stock_quantity") * F("products__variants__cost_price")),
-                item_count=Count("products__variants"),
+                valuation=Coalesce(
+                    Sum(F("products__variants__stocks__quantity") * F("products__variants__cost_price")),
+                    Value(0, output_field=DecimalField()),
+                ),
+                item_count=Count("products__variants", distinct=True),
             )
             .filter(item_count__gt=0)
             .values("name", "valuation", "item_count")
@@ -163,14 +183,14 @@ class DashboardService:
 
         return {
             "valuation": {
-                "total": float(stats["total_valuation"] or 0),
+                "total": float(total_valuation),
                 "currency": tenant.base_currency,
             },
             "health": {
-                "total_variants": stats["total_items"],
-                "out_of_stock": stats["out_of_stock"],
-                "low_stock": stats["low_stock"],
-                "healthy": stats["total_items"] - stats["out_of_stock"] - stats["low_stock"],
+                "total_variants": total_items,
+                "out_of_stock": out_of_stock,
+                "low_stock": low_stock,
+                "healthy": healthy,
             },
             "distribution": list(category_stats),
         }
@@ -193,10 +213,9 @@ class DashboardService:
         )
 
         # 2. Profitability Analysis
-        # Note: Using current cost price as snapshot
         profit_data = SaleItem.objects.filter(
             sale__tenant=tenant,
-            sale__status="COMPLETED",
+            sale__status__in=COMPLETED_SALE_STATUSES,
         ).aggregate(
             revenue=Sum("subtotal"),
             calculated_cost=Sum(F("quantity") * F("variant__cost_price")),
@@ -209,11 +228,16 @@ class DashboardService:
 
         # 3. Reconciliation
         total_sales = (
-            Sale.objects.filter(tenant=tenant, status="COMPLETED").aggregate(Sum("total_amount"))["total_amount__sum"]
+            Sale.objects.filter(tenant=tenant, status__in=COMPLETED_SALE_STATUSES).aggregate(
+                Sum("total_amount"),
+            )["total_amount__sum"]
             or 0
         )
         total_payments = (
-            Payment.objects.filter(tenant=tenant, status="COMPLETED").aggregate(Sum("amount"))["amount__sum"] or 0
+            Payment.objects.filter(tenant=tenant, status=Payment.PaymentStatus.SUCCESS).aggregate(
+                Sum("amount"),
+            )["amount__sum"]
+            or 0
         )
 
         return {
