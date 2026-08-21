@@ -50,7 +50,7 @@ def check_low_stock(sender, instance, **kwargs):
 
     total_stock = variant.stocks.filter(tenant=tenant).aggregate(total=Sum("quantity"))["total"] or 0
 
-    if total_stock <= variant.low_stock_threshold:
+    if total_stock <= instance.low_stock_threshold:
         from apps.notifications.services import NotificationHub
         from apps.users.models import User
         from apps.users.models.choices import UserRole
@@ -66,6 +66,6 @@ def check_low_stock(sender, instance, **kwargs):
                 context={
                     "sku": variant.sku,
                     "stock": str(total_stock),
-                    "threshold": str(variant.low_stock_threshold),
+                    "threshold": str(instance.low_stock_threshold),
                 },
             )
