@@ -1,6 +1,11 @@
 import csv
 import io
 
+from django.db.models import DecimalField
+from django.db.models import Sum
+from django.db.models import Value
+from django.db.models.functions import Coalesce
+
 from apps.finance.models import DebtRecord
 from apps.products.models import ProductVariant
 from apps.sales.models import Sale
@@ -24,20 +29,23 @@ class ExportService:
             ["SKU", "Product Name", "Category", "Stock Quantity", "Cost Price", "Total Valuation", "Currency"],
         )
 
-        variants = ProductVariant.objects.filter(product__tenant=tenant, is_active=True).select_related(
-            "product",
-            "product__category",
+        variants = (
+            ProductVariant.objects.filter(product__tenant=tenant, is_active=True)
+            .select_related("product", "product__category")
+            .annotate(total_stock=Coalesce(Sum("stocks__quantity"), Value(0, output_field=DecimalField())))
         )
 
         for v in variants:
-            valuation = float(v.stock_quantity * (v.cost_price or 0))
+            total_stock = float(getattr(v, "total_stock", 0))
+            cost_price = float(v.cost_price or 0)
+            valuation = round(total_stock * cost_price, 2)
             writer.writerow(
                 [
                     v.sku,
                     v.product.name,
                     v.product.category.name if v.product.category else "Uncategorized",
-                    v.stock_quantity,
-                    float(v.cost_price or 0),
+                    total_stock,
+                    cost_price,
                     valuation,
                     v.cost_price_currency,
                 ],
@@ -82,7 +90,10 @@ class ExportService:
         # Header
         writer.writerow(["Order ID", "Customer", "Date", "Payment Method", "Total Amount", "Status", "Currency"])
 
-        sales = Sale.objects.filter(tenant=tenant, status="COMPLETED").select_related("customer")
+        sales = Sale.objects.filter(
+            tenant=tenant,
+            status__in=[Sale.SaleStatus.PAID, Sale.SaleStatus.FULFILLED],
+        ).select_related("customer")
 
         for sale in sales:
             writer.writerow(
