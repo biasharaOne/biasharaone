@@ -83,3 +83,15 @@ class TestInventoryLogic:
         assert Stock.objects.get(warehouse=warehouse, variant=variant).quantity == 60
         assert Stock.objects.get(warehouse=wh2, variant=variant).quantity == 40
         assert StockMovement.objects.count() == 3  # 1 Receipt + 2 Transfer movements (Out/In)
+
+    def test_stock_low_stock_threshold_and_signal(self, tenant_user, warehouse, variant):
+        """Verify that Stock creates correctly with low_stock_threshold and signal fires without error."""
+        stock = Stock.objects.create(
+            tenant=tenant_user.tenant,
+            warehouse=warehouse,
+            variant=variant,
+            quantity=3,
+            low_stock_threshold=5,
+        )
+        assert stock.low_stock_threshold == 5
+        assert stock.quantity == 3
