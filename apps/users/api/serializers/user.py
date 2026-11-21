@@ -10,6 +10,7 @@ from apps.users.models.choices import UserRole
 class UserSerializer(serializers.ModelSerializer[User]):
     tenant = TenantSerializer(read_only=True)
     is_onboarded = serializers.SerializerMethodField()
+    has_pin = serializers.SerializerMethodField()
     password = serializers.CharField(write_only=True, required=False)
     role = serializers.ChoiceField(choices=UserRole.choices, required=False)
     assigned_warehouses = serializers.PrimaryKeyRelatedField(
@@ -17,6 +18,9 @@ class UserSerializer(serializers.ModelSerializer[User]):
         queryset=Warehouse.objects.none(),
         required=False,
     )
+
+    def get_has_pin(self, obj: User) -> bool:
+        return obj.has_pin
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -40,6 +44,7 @@ class UserSerializer(serializers.ModelSerializer[User]):
             "must_change_password",
             "tenant",
             "is_onboarded",
+            "has_pin",
             "assigned_warehouses",
             "password",
             "url",
