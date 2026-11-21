@@ -165,3 +165,76 @@ class CashierAuthenticationTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("pin_confirm", str(response.data))
+
+    def test_user_has_pin_property_and_serializer_field(self):
+        """Verify that has_pin property and UserSerializer field accurately reflect PIN state."""
+        self.assertTrue(self.cashier.has_pin)
+        self.assertFalse(self.owner.has_pin)
+
+        me_url = reverse("api:users:user-me", kwargs={"version": "v1"})
+
+        # Check cashier /me response
+        self.client.force_authenticate(user=self.cashier)
+        cashier_res = self.client.get(me_url)
+        self.assertEqual(cashier_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(cashier_res.data["has_pin"])
+
+        # Check owner /me response
+        self.client.force_authenticate(user=self.owner)
+        owner_res = self.client.get(me_url)
+        self.assertEqual(owner_res.status_code, status.HTTP_200_OK)
+        self.assertFalse(owner_res.data["has_pin"])
+
+    def test_manager_can_set_and_modify_own_pin(self):
+        """Store manager/owner can set and modify their own PIN without passing user_id."""
+        self.client.force_authenticate(user=self.owner)
+
+        # 1. Set own PIN
+        payload = {
+            "pin": "7788",
+            "pin_confirm": "7788",
+        }
+        response = self.client.post(self.set_pin_url, payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.has_pin)
+        self.assertTrue(self.owner.check_pin("7788"))
+
+        # 2. Modify own PIN to a new value
+        modify_payload = {
+            "pin": "9900",
+            "pin_confirm": "9900",
+        }
+        modify_response = self.client.post(self.set_pin_url, modify_payload, format="json")
+        self.assertEqual(modify_response.status_code, status.HTTP_200_OK)
+
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.check_pin("9900"))
+        self.assertFalse(self.owner.check_pin("7788"))
+
+    def test_staff_creation_is_password_only_without_pin(self):
+        """Staff creation requires username and password, with no PIN required or assigned initially."""
+        from apps.users.api.serializers.staff import StaffCreateSerializer
+
+        # Test request context with owner
+        from rest_framework.test import APIRequestFactory
+        factory = APIRequestFactory()
+        request = factory.post("/api/v1/users/staff/")
+        request.user = self.owner
+
+        data = {
+            "name": "New Cashier Bob",
+            "username": "cashier_bob_pw",
+            "password": "Password12345!",
+            "role": "staff_cashier",
+        }
+        serializer = StaffCreateSerializer(data=data, context={"request": request})
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        created_user = serializer.save()
+
+        self.assertEqual(created_user.username, "cashier_bob_pw")
+        self.assertTrue(created_user.check_password("Password12345!"))
+        # PIN is NOT set initially
+        self.assertFalse(created_user.has_pin)
+        self.assertIsNone(created_user.pin)
