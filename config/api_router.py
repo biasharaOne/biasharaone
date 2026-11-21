@@ -4,6 +4,7 @@ from django.urls import path
 from apps.core.api.views import HealthCheckView
 from apps.core.api.views import SystemMetricsAPIView
 from apps.core.api.views import csrf_token_view
+from apps.users.api.views import CashierPinLoginAPIView
 
 # No root routers needed at this level anymore, all apps manage their own.
 app_name = "api"
@@ -11,6 +12,8 @@ urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),
     path("health/metrics/", SystemMetricsAPIView.as_view(), name="health-metrics"),
     path("csrf/", csrf_token_view, name="csrf"),
+    # Route alias for edge POS terminals
+    path("auth/cashier-login/", CashierPinLoginAPIView.as_view(), name="cashier-login-root"),
     # Include app-level routers
     path("users/", include("apps.users.api.urls")),
     path("tenants/", include("apps.tenants.api.urls")),
