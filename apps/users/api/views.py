@@ -1,3 +1,5 @@
+import logging
+
 from dj_rest_auth.jwt_auth import set_jwt_cookies
 from dj_rest_auth.views import LoginView
 from dj_rest_auth.views import PasswordResetConfirmView
@@ -257,6 +259,8 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied
 
+logger = logging.getLogger(__name__)
+
 
 class CashierPinLoginAPIView(APIView):
     """
@@ -274,7 +278,14 @@ class CashierPinLoginAPIView(APIView):
     )
     def post(self, request, *args, **kwargs):
         serializer = CashierPinLoginSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            logger.warning(
+                "Cashier login rejected for identifier '%s': %s",
+                request.data.get("identifier"),
+                serializer.errors,
+            )
+            serializer.is_valid(raise_exception=True)
+
         user = serializer.validated_data["user"]
 
         refresh = RefreshToken.for_user(user)
