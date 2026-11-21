@@ -82,6 +82,7 @@ THIRD_PARTY_APPS = [
     "allauth.account",
     "allauth.mfa",
     "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "channels",
     "django_celery_beat",
     "rest_framework",
@@ -131,7 +132,7 @@ AUTHENTICATION_BACKENDS = [
 # https://docs.djangoproject.com/en/dev/ref/settings/#auth-user-model
 AUTH_USER_MODEL = "users.User"
 # https://docs.djangoproject.com/en/dev/ref/settings/#login-redirect-url
-LOGIN_REDIRECT_URL = "users:redirect"
+LOGIN_REDIRECT_URL = "/"
 # https://docs.djangoproject.com/en/dev/ref/settings/#login-url
 LOGIN_URL = "account_login"
 
@@ -360,6 +361,7 @@ ACCOUNT_LOGIN_METHODS = {"email", "username"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 # https://docs.allauth.org/en/latest/account/configuration.html
 ACCOUNT_USER_MODEL_USERNAME_FIELD = "username"
+ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_EMAIL_VERIFICATION = "optional"
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
@@ -464,7 +466,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Documentation of API endpoints of Biashara One Platform API",
     "VERSION": "1.0.0",
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
-    "SCHEMA_PATH_PREFIX": "/api/",
+    "SCHEMA_PATH_PREFIX": r"^/api/v[0-9]+/",
     "ENUM_NAME_OVERRIDES": {
         "SaleStatusEnum": "apps.sales.models.sale.Sale.SaleStatus",
         "PaymentStatusEnum": "apps.payments.models.payment.Payment.PaymentStatus",
@@ -475,3 +477,10 @@ SPECTACULAR_SETTINGS = {
 }
 # Your stuff...
 # ------------------------------------------------------------------------------
+# EDGE APPLIANCE / OFFLINEBOX CONFIGURATION
+# ------------------------------------------------------------------------------
+# Defines whether this node operates as a standalone on-premise edge appliance (e.g. Raspberry Pi 4)
+IS_EDGE_NODE = env.bool("IS_EDGE_NODE", default=False)
+EDGE_NODE_ID = env("EDGE_NODE_ID", default="")
+EDGE_STORE_ID = env("EDGE_STORE_ID", default="")
+
