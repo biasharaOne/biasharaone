@@ -5,12 +5,14 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.managers.soft_delete import SoftDeleteManager
+from apps.core.uuid7 import is_valid_uuid7, uuid7
 
 
 class BaseModel(models.Model):
     """
     Base abstract model providing UUID primary keys and timestamps.
     Used by all models in the Biashara platform.
+    Supports time-sortable UUIDv7 for conflict-free edge synchronization.
     """
 
     id = models.UUIDField(
@@ -27,6 +29,15 @@ class BaseModel(models.Model):
         auto_now=True,
         verbose_name=_("Updated at"),
     )
+
+    @classmethod
+    def generate_uuid7(cls) -> uuid.UUID:
+        """Generates an RFC 9562 time-sortable UUIDv7 for offline-first replication."""
+        return uuid7()
+
+    def has_uuid7_id(self) -> bool:
+        """Returns True if this instance's primary key is an RFC 9562 UUIDv7."""
+        return is_valid_uuid7(self.id)
 
     class Meta:
         abstract = True
