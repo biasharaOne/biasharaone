@@ -149,6 +149,13 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         return check_password(str(raw_pin).strip(), self.pin)
 
     @property
+    def has_pin(self) -> bool:
+        """
+        Returns True if this user has an active cashier POS PIN configured.
+        """
+        return bool(self.pin)
+
+    @property
     def is_onboarded(self) -> bool:
         """
         Determines if the user has completed the onboarding process.
