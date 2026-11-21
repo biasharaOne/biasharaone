@@ -9,7 +9,7 @@ from apps.users.models.choices import UserRole
 
 class CashierPinLoginSerializer(serializers.Serializer):
     """
-    Serializer for rapid offline or online cashier authentication via numeric PIN.
+    Serializer for rapid offline or online cashier authentication via numeric PIN or password.
     Supports login via username, email, or phone number.
     """
 
@@ -18,21 +18,31 @@ class CashierPinLoginSerializer(serializers.Serializer):
         help_text=_("Cashier username, email address, or phone number."),
     )
     pin = serializers.CharField(
-        required=True,
+        required=False,
+        allow_blank=True,
+        default="",
         write_only=True,
         style={"input_type": "password"},
-        help_text=_("4 to 6 digit numeric cashier PIN."),
+        help_text=_("4-digit numeric cashier PIN."),
     )
-
-    def validate_pin(self, value):
-        cleaned_pin = str(value).strip()
-        if not re.match(r"^\d{4,6}$", cleaned_pin):
-            raise serializers.ValidationError(_("PIN must be a 4 to 6 digit numeric code."))
-        return cleaned_pin
+    password = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        default="",
+        write_only=True,
+        style={"input_type": "password"},
+        help_text=_("Account password (for cashiers without an initialized PIN or initial setup)."),
+    )
 
     def validate(self, attrs):
         identifier = attrs.get("identifier", "").strip()
-        pin = attrs.get("pin")
+        pin = attrs.get("pin", "").strip() if attrs.get("pin") else ""
+        password = attrs.get("password", "")
+
+        if not pin and not password:
+            raise serializers.ValidationError(
+                {"detail": _("Please provide your 4-digit PIN or account password to log in.")}
+            )
 
         # Find user across allowed identifier fields
         try:
@@ -68,13 +78,30 @@ class CashierPinLoginSerializer(serializers.Serializer):
                 {"detail": _("Access denied. Cashier login is only allowed for operational staff.")}
             )
 
-        if not user.pin:
-            raise serializers.ValidationError(
-                {"detail": _("No PIN is configured for this account. Please set a PIN first or use standard password login.")}
-            )
+        # Authentication check
+        authenticated = False
 
-        if not user.check_pin(pin):
-            raise serializers.ValidationError({"detail": _("Invalid PIN provided.")})
+        # 1. Check password if password provided
+        if password and user.check_password(password):
+            authenticated = True
+        # 2. Check PIN if pin provided
+        elif pin:
+            if user.pin and user.check_pin(pin):
+                authenticated = True
+            elif user.check_password(pin):
+                # User typed password in the credential box
+                authenticated = True
+            elif not user.pin:
+                raise serializers.ValidationError(
+                    {"detail": _("No PIN is configured for this account. Please sign in with your password.")}
+                )
+            else:
+                raise serializers.ValidationError({"detail": _("Invalid PIN provided.")})
+        else:
+            raise serializers.ValidationError({"detail": _("Invalid password provided.")})
+
+        if not authenticated:
+            raise serializers.ValidationError({"detail": _("Invalid credentials provided.")})
 
         attrs["user"] = user
         return attrs
