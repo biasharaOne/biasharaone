@@ -14,6 +14,9 @@ class CashierAuthenticationTests(APITestCase):
     """
 
     def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
         # Create a test tenant
         self.tenant = Tenant.objects.create(
             name="Alpha Retail Edge",
@@ -238,3 +241,35 @@ class CashierAuthenticationTests(APITestCase):
         # PIN is NOT set initially
         self.assertFalse(created_user.has_pin)
         self.assertIsNone(created_user.pin)
+
+    def test_cashier_without_pin_can_login_with_password(self):
+        """A newly created cashier who has no PIN can log in directly using their password."""
+        # Cashier Bob has no PIN
+        bob = User.objects.create_user(
+            username="cashier_bob_no_pin",
+            password="SecurePassword123!",
+            role=UserRole.STAFF_CASHIER,
+            tenant=self.tenant,
+        )
+        self.assertFalse(bob.has_pin)
+
+        payload = {
+            "identifier": "cashier_bob_no_pin",
+            "password": "SecurePassword123!",
+        }
+        response = self.client.post(self.login_url, payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
+        self.assertEqual(response.data["user"]["username"], "cashier_bob_no_pin")
+        self.assertFalse(response.data["user"]["has_pin"])
+
+    def test_cashier_login_with_root_alias_url(self):
+        """POS edge root alias /api/v1/auth/cashier-login/ resolves and authenticates correctly."""
+        root_url = reverse("api:cashier-login-root", kwargs={"version": "v1"})
+        payload = {
+            "identifier": "cashier_alice",
+            "pin": "1234",
+        }
+        response = self.client.post(root_url, payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
