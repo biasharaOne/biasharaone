@@ -73,6 +73,13 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         default=False,
         help_text=_("Designates whether this user is an employee of the Biashara One Platform itself."),
     )
+    pin = models.CharField(
+        _("Cashier PIN"),
+        max_length=128,
+        blank=True,
+        null=True,
+        help_text=_("Hashed 4-6 digit numeric PIN for cashier POS terminal quick login."),
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -117,6 +124,29 @@ class User(AbstractUser, SoftDeleteModel, CapabilityMixin):
         """System Administrators are SuperUsers who manage the entire platform."""
         # This can login to the frontend and backend admin
         return self.is_superuser
+
+    def set_pin(self, raw_pin: str) -> None:
+        """
+        Hashes and sets the cashier's 4-6 digit numeric PIN using Django's password hasher.
+        """
+        import re
+        from django.contrib.auth.hashers import make_password
+        from django.core.exceptions import ValidationError
+
+        raw_str = str(raw_pin).strip()
+        if not re.match(r"^\d{4,6}$", raw_str):
+            raise ValidationError(_("PIN must be a 4 to 6 digit numeric code."))
+        self.pin = make_password(raw_str)
+
+    def check_pin(self, raw_pin: str) -> bool:
+        """
+        Verifies the raw numeric PIN against the stored hash.
+        """
+        from django.contrib.auth.hashers import check_password
+
+        if not self.pin:
+            return False
+        return check_password(str(raw_pin).strip(), self.pin)
 
     @property
     def is_onboarded(self) -> bool:
