@@ -44,10 +44,11 @@ class CashierPinLoginSerializer(serializers.Serializer):
                 {"detail": _("Please provide your 4-digit PIN or account password to log in.")}
             )
 
-        # Find user across allowed identifier fields
+        # Find user across allowed identifier fields (username, name, email, or phone)
         try:
             user = User.objects.get(
                 Q(username__iexact=identifier)
+                | Q(name__iexact=identifier)
                 | Q(email__iexact=identifier)
                 | Q(phone_number=identifier)
             )
@@ -56,8 +57,8 @@ class CashierPinLoginSerializer(serializers.Serializer):
                 {"detail": _("Invalid credentials or cashier not found.")}
             )
         except User.MultipleObjectsReturned:
-            # Fall back to exact username match if duplicates exist across fields
-            user = User.objects.filter(username__iexact=identifier).first()
+            # Fall back to exact username or name match if duplicates exist across fields
+            user = User.objects.filter(Q(username__iexact=identifier) | Q(name__iexact=identifier)).first()
             if not user:
                 raise serializers.ValidationError(
                     {"detail": _("Multiple matching users found. Please use your exact username.")}
