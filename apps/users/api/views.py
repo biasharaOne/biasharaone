@@ -28,6 +28,8 @@ from apps.users.models import User
 
 from .serializers import TenantRegistrationSerializer
 from .serializers import UserSerializer
+from .serializers.pin import CashierPinLoginSerializer
+from .serializers.pin import SetCashierPinSerializer
 from .serializers.staff import StaffCreateSerializer
 
 
@@ -41,6 +43,16 @@ class ThrottledPasswordResetView(PasswordResetView):
 
 class ThrottledPasswordResetConfirmView(PasswordResetConfirmView):
     throttle_classes = [AuthRateThrottle]
+
+
+from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
+from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from dj_rest_auth.registration.views import SocialLoginView
+
+class GoogleLogin(SocialLoginView):
+    adapter_class = GoogleOAuth2Adapter
+    client_class = OAuth2Client
+    callback_url = "postmessage" # Required for modern @react-oauth/google token flow
 
 
 class TenantRegistrationCreationAPIView(APIView):
@@ -239,3 +251,83 @@ class ImpersonationSessionCreationAPIView(APIView):
 
         except (ImpersonationToken.DoesNotExist, ValueError):
             return Response({"detail": "Invalid token provided."}, status=status.HTTP_404_NOT_FOUND)
+
+
+from django.conf import settings
+from django.utils.translation import gettext_lazy as _
+from rest_framework.exceptions import PermissionDenied
+
+
+class CashierPinLoginAPIView(APIView):
+    """
+    Offline and online rapid cashier login using numeric PIN.
+    Issues JWT access/refresh tokens scoped to the cashier and tenant.
+    """
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(
+        request=CashierPinLoginSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        description="Authenticate a POS cashier terminal using a numeric PIN.",
+    )
+    def post(self, request, *args, **kwargs):
+        serializer = CashierPinLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+
+        refresh = RefreshToken.for_user(user)
+        refresh["tenant_id"] = str(user.tenant.id) if user.tenant else None
+        refresh["role"] = user.role
+        refresh["name"] = user.name
+        refresh["is_offline_edge"] = getattr(settings, "IS_EDGE_NODE", False)
+
+        response = Response(
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "user": UserSerializer(user, context={"request": request}).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+        set_jwt_cookies(response, str(refresh.access_token), str(refresh))
+        return response
+
+
+class SetCashierPinAPIView(APIView):
+    """
+    Sets or updates the cashier PIN for a user.
+    Owners/Managers can update PINs for staff in their tenant.
+    Staff can also update their own PIN.
+    """
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        request=SetCashierPinSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        description="Set or change a cashier's 4-6 digit numeric PIN.",
+    )
+    def post(self, request, *args, **kwargs):
+        target_user = request.user
+        target_user_id = request.data.get("user_id")
+
+        if target_user_id and str(target_user_id) != str(request.user.id):
+            if not (request.user.is_owner() or request.user.is_staff_manager() or request.user.is_superuser):
+                raise PermissionDenied(_("Only owners or managers can set staff PINs."))
+            try:
+                target_user = User.objects.get(id=target_user_id, tenant=request.user.tenant)
+            except User.DoesNotExist:
+                return Response({"detail": _("Staff member not found.")}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = SetCashierPinSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(target_user)
+
+        return Response(
+            {"detail": _("Cashier PIN set successfully.")},
+            status=status.HTTP_200_OK,
+        )
+
