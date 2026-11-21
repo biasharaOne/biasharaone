@@ -5,12 +5,17 @@ from rest_framework.routers import DefaultRouter
 from rest_framework.routers import SimpleRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .views import ImpersonationSessionCreationAPIView
-from .views import TenantRegistrationCreationAPIView
-from .views import ThrottledLoginView
-from .views import ThrottledPasswordResetView
-from .views import UserMeAPIView
-from .views import UserViewSet
+from .views import (
+    CashierPinLoginAPIView,
+    ImpersonationSessionCreationAPIView,
+    SetCashierPinAPIView,
+    TenantRegistrationCreationAPIView,
+    ThrottledLoginView,
+    ThrottledPasswordResetView,
+    UserMeAPIView,
+    UserViewSet,
+    GoogleLogin,
+)
 
 router = DefaultRouter() if settings.DEBUG else SimpleRouter()
 
@@ -31,6 +36,9 @@ urlpatterns = [
     path("auth/impersonation-sessions/", ImpersonationSessionCreationAPIView.as_view(), name="impersonate-exchange"),
     path("me/", UserMeAPIView.as_view(), name="user-me"),
     path("auth/login/", ThrottledLoginView.as_view(), name="rest_login"),
+    path("auth/cashier-login/", CashierPinLoginAPIView.as_view(), name="cashier-login"),
+    path("auth/set-pin/", SetCashierPinAPIView.as_view(), name="set-cashier-pin"),
+    path("auth/google/", GoogleLogin.as_view(), name="google_login"),
     path("auth/password/reset/", ThrottledPasswordResetView.as_view(), name="rest_password_reset"),
     # The default confirm view requires uidb64 and token in the url, but dj-rest-auth sometimes posts them.
     # The urls.py below defines it for GET/POST.
