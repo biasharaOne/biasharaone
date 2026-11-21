@@ -11,6 +11,7 @@ class StaffCreateSerializer(serializers.ModelSerializer):
     """
     Serializer for creating a new staff member (Manager or Cashier) within a tenant.
     Requires username and initial password. Automatically sets must_change_password=True.
+    No PIN is required at creation; PINs are assigned/managed separately.
     """
 
     password = serializers.CharField(
@@ -24,13 +25,6 @@ class StaffCreateSerializer(serializers.ModelSerializer):
         required=True,
         help_text=_("The operational role for the staff member."),
     )
-    pin = serializers.CharField(
-        write_only=True,
-        required=False,
-        allow_blank=True,
-        style={"input_type": "password"},
-        help_text=_("Optional initial 4-6 digit numeric PIN for cashier POS terminal login."),
-    )
 
     class Meta:
         model = User
@@ -42,19 +36,9 @@ class StaffCreateSerializer(serializers.ModelSerializer):
             "phone_number",
             "role",
             "password",
-            "pin",
             "assigned_warehouses",
         )
         read_only_fields = ("id",)
-
-    def validate_pin(self, value):
-        if value:
-            import re
-            cleaned_pin = str(value).strip()
-            if not re.match(r"^\d{4,6}$", cleaned_pin):
-                raise serializers.ValidationError(_("PIN must be a 4 to 6 digit numeric code."))
-            return cleaned_pin
-        return value
 
     def validate_username(self, value):
         if not value:
@@ -74,7 +58,6 @@ class StaffCreateSerializer(serializers.ModelSerializer):
         # Extract fields that need special handling
         warehouses = validated_data.pop("assigned_warehouses", [])
         password = validated_data.pop("password")
-        pin = validated_data.pop("pin", None)
 
         if warehouses:
             inactive_warehouses = [w.name for w in warehouses if not w.is_active]
@@ -105,8 +88,6 @@ class StaffCreateSerializer(serializers.ModelSerializer):
 
         # Set password properly
         user.set_password(password)
-        if pin:
-            user.set_pin(pin)
         user.save()
 
         # Assign warehouses
