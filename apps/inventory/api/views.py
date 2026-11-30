@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
 from apps.core.cache import biashara_cache_page
+from apps.inventory.models import InventoryAdjustment
 from apps.inventory.models import Stock
 from apps.inventory.models import StockMovement
 from apps.inventory.models import Warehouse
@@ -109,6 +110,51 @@ class StockReceiptAPIView(GenericAPIView):
             movement_type=StockMovement.MovementType.RECEIPT,
             reference=serializer.validated_data.get("reference", ""),
             metadata=serializer.validated_data.get("metadata", {}),
+        )
+
+        return Response(StockSerializer(stock).data, status=status.HTTP_201_CREATED)
+
+
+class StockAdjustmentAPIView(GenericAPIView):
+    """
+    Adjust stock for inventory corrections, loss, damage, expired goods, or count discrepancies.
+    """
+
+    serializer_class = StockActionSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        variant = get_object_or_404(ProductVariant, id=serializer.validated_data["variant_id"])
+        warehouse = get_object_or_404(
+            Warehouse,
+            id=serializer.validated_data["warehouse_id"],
+            tenant=request.user.tenant,
+        )
+
+        stock, _movement = InventoryService.update_stock(
+            variant=variant,
+            warehouse=warehouse,
+            quantity_change=serializer.validated_data["quantity"],
+            user=request.user,
+            movement_type=StockMovement.MovementType.ADJUSTMENT,
+            reference=serializer.validated_data.get("reference", ""),
+            metadata=serializer.validated_data.get("metadata", {}),
+        )
+
+        reason = serializer.validated_data.get("metadata", {}).get("reason", "CORRECTION")
+        notes = serializer.validated_data.get("reference", "")
+        InventoryAdjustment.objects.create(
+            tenant=request.user.tenant,
+            warehouse=warehouse,
+            user=request.user,
+            variant=variant,
+            reason=reason,
+            quantity_change=serializer.validated_data["quantity"],
+            status="APPROVED",
+            notes=notes,
         )
 
         return Response(StockSerializer(stock).data, status=status.HTTP_201_CREATED)
