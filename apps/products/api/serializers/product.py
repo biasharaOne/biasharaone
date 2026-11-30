@@ -1,6 +1,12 @@
+from decimal import Decimal
+
+from django.db import transaction
 from django.db.models import Sum
 from rest_framework import serializers
 
+from apps.inventory.models import Stock
+from apps.inventory.models import StockMovement
+from apps.inventory.models import Warehouse
 from apps.products.models import Product
 from apps.products.models import ProductImage
 from apps.products.models import ProductVariant
@@ -25,6 +31,13 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     """
 
     images = ProductImageSerializer(many=True, read_only=True)
+    stock_quantity = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        required=False,
+        default=Decimal("0"),
+        write_only=True,
+    )
     total_stock = serializers.SerializerMethodField()
 
     class Meta:  # type: ignore
@@ -45,10 +58,19 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "images",
             "is_active",
             "total_stock",
+            "stock_quantity",
         ]
         extra_kwargs = {
             "product": {"required": False, "read_only": True},
         }
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Mirror total_stock into stock_quantity so both frontend contracts are satisfied
+        total = self.get_total_stock(instance)
+        data["total_stock"] = total
+        data["stock_quantity"] = total
+        return data
 
     def validate(self, attrs):
         request = self.context.get("request")
@@ -134,14 +156,59 @@ class ProductSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "slug", "created_at", "updated_at"]
 
+    @transaction.atomic
     def create(self, validated_data):
+        request = self.context.get("request")
+        user = request.user if request and hasattr(request, "user") and request.user.is_authenticated else None
+        tenant = getattr(request, "tenant", None) if request else None
+
         variants_data = validated_data.pop("variants", [])
         product = Product.objects.create(**validated_data)
+        if not tenant:
+            tenant = product.tenant
+
         for variant_data in variants_data:
-            ProductVariant.objects.create(product=product, **variant_data)
+            stock_qty = variant_data.pop("stock_quantity", Decimal("0")) or Decimal("0")
+            variant = ProductVariant.objects.create(product=product, **variant_data)
+
+            # Ensure default active warehouse exists for the tenant
+            warehouse = Warehouse.objects.filter(tenant=tenant, is_active=True).first()
+            if not warehouse:
+                warehouse, _ = Warehouse.objects.get_or_create(
+                    tenant=tenant,
+                    code="MAIN",
+                    defaults={"name": "Main Store", "is_active": True},
+                )
+
+            # Record initial inventory stock snapshot
+            Stock.objects.create(
+                tenant=tenant,
+                warehouse=warehouse,
+                variant=variant,
+                quantity=Decimal(str(stock_qty)),
+            )
+
+            # Record immutable stock movement receipt if initial quantity is positive
+            if Decimal(str(stock_qty)) > 0:
+                StockMovement.objects.create(
+                    tenant=tenant,
+                    variant=variant,
+                    to_warehouse=warehouse,
+                    quantity=Decimal(str(stock_qty)),
+                    type=StockMovement.MovementType.RECEIPT,
+                    user=user,
+                    reference="Initial Stock",
+                    metadata={"source": "product_creation"},
+                )
+
         return product
 
+    @transaction.atomic
     def update(self, instance, validated_data):
+        request = self.context.get("request")
+        user = request.user if request and hasattr(request, "user") and request.user.is_authenticated else None
+        tenant = getattr(request, "tenant", None) or instance.tenant
+
         variants_data = validated_data.pop("variants", None)
 
         for attr, value in validated_data.items():
@@ -162,12 +229,70 @@ class ProductSerializer(serializers.ModelSerializer):
             # Create or update variants
             for variant_data in variants_data:
                 variant_id = variant_data.get("id")
+                stock_qty = variant_data.pop("stock_quantity", None)
+
                 if variant_id and variant_id in existing_variants:
                     variant = existing_variants[variant_id]
                     for attr, value in variant_data.items():
                         setattr(variant, attr, value)
                     variant.save()
+
+                    if stock_qty is not None:
+                        warehouse = Warehouse.objects.filter(tenant=tenant, is_active=True).first()
+                        if not warehouse:
+                            warehouse, _ = Warehouse.objects.get_or_create(
+                                tenant=tenant,
+                                code="MAIN",
+                                defaults={"name": "Main Store", "is_active": True},
+                            )
+                        stock, created = Stock.objects.get_or_create(
+                            tenant=tenant,
+                            warehouse=warehouse,
+                            variant=variant,
+                            defaults={"quantity": Decimal(str(stock_qty))},
+                        )
+                        target_qty = Decimal(str(stock_qty))
+                        if not created and stock.quantity != target_qty:
+                            diff = target_qty - stock.quantity
+                            stock.quantity = target_qty
+                            stock.save()
+                            StockMovement.objects.create(
+                                tenant=tenant,
+                                variant=variant,
+                                from_warehouse=warehouse if diff < 0 else None,
+                                to_warehouse=warehouse if diff > 0 else None,
+                                quantity=abs(diff),
+                                type=StockMovement.MovementType.ADJUSTMENT,
+                                user=user,
+                                reference="Product Stock Edit",
+                                metadata={"source": "product_dialog"},
+                            )
                 else:
-                    ProductVariant.objects.create(product=instance, **variant_data)
+                    variant = ProductVariant.objects.create(product=instance, **variant_data)
+                    warehouse = Warehouse.objects.filter(tenant=tenant, is_active=True).first()
+                    if not warehouse:
+                        warehouse, _ = Warehouse.objects.get_or_create(
+                            tenant=tenant,
+                            code="MAIN",
+                            defaults={"name": "Main Store", "is_active": True},
+                        )
+                    target_qty = Decimal(str(stock_qty or 0))
+                    Stock.objects.create(
+                        tenant=tenant,
+                        warehouse=warehouse,
+                        variant=variant,
+                        quantity=target_qty,
+                    )
+                    if target_qty > 0:
+                        StockMovement.objects.create(
+                            tenant=tenant,
+                            variant=variant,
+                            to_warehouse=warehouse,
+                            quantity=target_qty,
+                            type=StockMovement.MovementType.RECEIPT,
+                            user=user,
+                            reference="Initial Stock",
+                            metadata={"source": "product_creation"},
+                        )
 
         return instance
