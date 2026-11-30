@@ -35,8 +35,10 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "sku",
             "barcode",
             "price",
+            "price_currency",
             "compare_at_price",
             "cost_price",
+            "cost_price_currency",
             "unit_of_measure",
             "weight",
             "attributes",
@@ -47,6 +49,53 @@ class ProductVariantSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             "product": {"required": False, "read_only": True},
         }
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        if request and hasattr(request, "tenant") and request.tenant:
+            tenant = request.tenant
+            base_currency = getattr(tenant, "base_currency", "CDF") or "CDF"
+
+            # Check price_currency exchange rate
+            price_curr = attrs.get("price_currency")
+            if price_curr and price_curr != base_currency:
+                rates = tenant.settings.get("exchange_rates", {}) if getattr(tenant, "settings", None) else {}
+                has_rate = (
+                    price_curr in rates
+                    or (base_currency == "USD" and price_curr == "CDF" and tenant.current_exchange_rate)
+                    or (base_currency == "CDF" and price_curr == "USD" and tenant.current_exchange_rate)
+                )
+                if not has_rate:
+                    raise serializers.ValidationError(
+                        {
+                            "price_currency": (
+                                f"No exchange rate configured for {price_curr}. "
+                                "Please configure its exchange rate in Financial Settings first."
+                            )
+                        }
+                    )
+
+            # Check cost_price_currency exchange rate
+            cost_price = attrs.get("cost_price")
+            cost_curr = attrs.get("cost_price_currency")
+            if cost_price and cost_price > 0 and cost_curr and cost_curr != base_currency:
+                rates = tenant.settings.get("exchange_rates", {}) if getattr(tenant, "settings", None) else {}
+                has_rate = (
+                    cost_curr in rates
+                    or (base_currency == "USD" and cost_curr == "CDF" and tenant.current_exchange_rate)
+                    or (base_currency == "CDF" and cost_curr == "USD" and tenant.current_exchange_rate)
+                )
+                if not has_rate:
+                    raise serializers.ValidationError(
+                        {
+                            "cost_price_currency": (
+                                f"No exchange rate configured for {cost_curr}. "
+                                "Please configure its exchange rate in Financial Settings first."
+                            )
+                        }
+                    )
+
+        return super().validate(attrs)
 
     def get_total_stock(self, obj: ProductVariant) -> int:
         """
