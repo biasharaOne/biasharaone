@@ -31,6 +31,7 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     total_stock is a computed field that aggregates quantity from inventory.Stock.
     """
 
+    id = serializers.UUIDField(required=False)
     images = ProductImageSerializer(many=True, read_only=True)
     product_id = serializers.ReadOnlyField(source="product.id")
     product_name = serializers.ReadOnlyField(source="product.name")
@@ -109,6 +110,31 @@ class ProductVariantSerializer(serializers.ModelSerializer):
                     }
                 )
 
+            # Enforce per-tenant SKU & non-empty barcode uniqueness for standalone variant calls
+            # (Nested ProductSerializer.validate handles payload-wide checks including variant id exclusion.)
+            if not self.parent:
+                sku = (attrs.get("sku") or "").strip()
+                barcode = (attrs.get("barcode") or "").strip()
+                exclude_pk = self.instance.pk if self.instance else None
+
+                if sku:
+                    sku_qs = ProductVariant.objects.filter(product__tenant=tenant, sku=sku)
+                    if exclude_pk:
+                        sku_qs = sku_qs.exclude(pk=exclude_pk)
+                    if sku_qs.exists():
+                        raise serializers.ValidationError(
+                            {"sku": f"A product with SKU '{sku}' already exists."}
+                        )
+
+                if barcode:
+                    bc_qs = ProductVariant.objects.filter(product__tenant=tenant, barcode=barcode)
+                    if exclude_pk:
+                        bc_qs = bc_qs.exclude(pk=exclude_pk)
+                    if bc_qs.exists():
+                        raise serializers.ValidationError(
+                            {"barcode": f"A product with barcode '{barcode}' already exists."}
+                        )
+
         return super().validate(attrs)
 
     def get_total_stock(self, obj: ProductVariant) -> int:
@@ -148,6 +174,54 @@ class ProductSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "slug", "created_at", "updated_at"]
 
+    def validate(self, attrs):
+        request = self.context.get("request")
+        tenant = getattr(request, "tenant", None) if request else None
+        if not tenant and self.instance:
+            tenant = self.instance.tenant
+
+        variants_data = attrs.get("variants")
+        if tenant and variants_data:
+            seen_skus: set[str] = set()
+            seen_barcodes: set[str] = set()
+
+            for v_data in variants_data:
+                v_id = v_data.get("id")
+                sku = (v_data.get("sku") or "").strip()
+                barcode = (v_data.get("barcode") or "").strip()
+
+                if sku:
+                    if sku in seen_skus:
+                        raise serializers.ValidationError(
+                            {"variants": f"Duplicate SKU '{sku}' in request."}
+                        )
+                    seen_skus.add(sku)
+
+                    sku_qs = ProductVariant.objects.filter(product__tenant=tenant, sku=sku)
+                    if v_id:
+                        sku_qs = sku_qs.exclude(pk=v_id)
+                    if sku_qs.exists():
+                        raise serializers.ValidationError(
+                            {"variants": f"A product with SKU '{sku}' already exists."}
+                        )
+
+                if barcode:
+                    if barcode in seen_barcodes:
+                        raise serializers.ValidationError(
+                            {"variants": f"Duplicate barcode '{barcode}' in request."}
+                        )
+                    seen_barcodes.add(barcode)
+
+                    bc_qs = ProductVariant.objects.filter(product__tenant=tenant, barcode=barcode)
+                    if v_id:
+                        bc_qs = bc_qs.exclude(pk=v_id)
+                    if bc_qs.exists():
+                        raise serializers.ValidationError(
+                            {"variants": f"A product with barcode '{barcode}' already exists."}
+                        )
+
+        return super().validate(attrs)
+
     @transaction.atomic
     def create(self, validated_data):
         request = self.context.get("request")
@@ -162,6 +236,7 @@ class ProductSerializer(serializers.ModelSerializer):
         base_currency = getattr(tenant, "base_currency", "CDF") or "CDF"
 
         for variant_data in variants_data:
+            variant_data.pop("id", None)
             stock_qty = variant_data.pop("stock_quantity", Decimal("0")) or Decimal("0")
             variant_data.setdefault("price_currency", base_currency)
             variant_data.setdefault("cost_price_currency", base_currency)
@@ -220,14 +295,16 @@ class ProductSerializer(serializers.ModelSerializer):
             existing_variants = {v.id: v for v in instance.variants.all()}
             incoming_ids = [v.get("id") for v in variants_data if v.get("id") is not None]
 
-            # Delete removed variants
+            # Delete removed variants (and soft-delete their stock snapshots)
             for variant_id, variant in existing_variants.items():
                 if variant_id not in incoming_ids:
+                    for stock_row in variant.stocks.all():
+                        stock_row.delete()
                     variant.delete()
 
             # Create or update variants
             for variant_data in variants_data:
-                variant_id = variant_data.get("id")
+                variant_id = variant_data.pop("id", None)
                 stock_qty = variant_data.pop("stock_quantity", None)
 
                 if variant_id and variant_id in existing_variants:
