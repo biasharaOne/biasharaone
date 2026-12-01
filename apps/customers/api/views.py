@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 from django.shortcuts import get_object_or_404
-from django.utils.decorators import method_decorator
 from rest_framework import permissions
 from rest_framework import status
 from rest_framework import viewsets
@@ -11,7 +10,6 @@ from rest_framework.response import Response
 from apps.access.permissions import HasCapabilityPermission
 from apps.core.api.mixins import CapabilityPermissionMixin
 from apps.core.api.views import TenantScopedViewSet
-from apps.core.cache import biashara_cache_page
 from apps.customers.models import Customer
 from apps.customers.services.customer_service import CustomerService
 from apps.finance.api.serializers import DebtPaymentSerializer
@@ -32,17 +30,9 @@ class CustomerViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.M
     serializer_class = CustomerSerializer
     queryset = Customer.objects.all()
     filterset_fields = ["is_active"]
-    search_fields = ["name", "email", "phone_number"]
+    search_fields = ["name", "email", "phone"]
     ordering_fields = ["name", "created_at", "total_debt"]
     ordering = ["-created_at"]
-
-    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
-    def list(self, request, *args, **kwargs):
-        return super().list(request, *args, **kwargs)
-
-    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
-    def retrieve(self, request, *args, **kwargs):
-        return super().retrieve(request, *args, **kwargs)
 
     capability_map = {
         "list": "customers.view",
