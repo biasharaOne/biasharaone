@@ -40,18 +40,20 @@ class CurrencyService:
         base = getattr(tenant, "base_currency", None) or "CDF"
         rates = (tenant.settings or {}).get("exchange_rates", {}) if getattr(tenant, "settings", None) else {}
 
-        # If from_currency is base, look up to_currency strictly from configured rates
+        # Convention: settings['exchange_rates'][secondary] = how many base units equal 1 secondary unit
+        # e.g. for base='RWF' and rates={'USD': 2300}: 1 USD = 2300 RWF.
+        # If from_currency is base, divide by rate (invert) to get secondary currency.
         if from_currency == base:
             rate_val = rates.get(to_currency)
             if rate_val is not None and Decimal(str(rate_val)) > 0:
-                return Decimal(str(rate_val))
+                return Decimal("1.0") / Decimal(str(rate_val))
             return Decimal("1.0")
 
-        # If to_currency is base, look up from_currency strictly from configured rates and invert
+        # If to_currency is base, multiply directly by configured rate.
         if to_currency == base:
             rate_val = rates.get(from_currency)
             if rate_val is not None and Decimal(str(rate_val)) > 0:
-                return Decimal("1.0") / Decimal(str(rate_val))
+                return Decimal(str(rate_val))
             return Decimal("1.0")
 
         # Cross-rate (e.g. EUR to CDF where USD is base)
