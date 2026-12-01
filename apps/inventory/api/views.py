@@ -52,22 +52,20 @@ class WarehouseViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.
 class StockViewSet(TenantScopedViewSet, viewsets.ReadOnlyModelViewSet):
     """
     Read-only view of current stock levels per warehouse/variant.
+    Caching disabled so stock mutations reflect immediately in UI tables.
     """
 
     serializer_class = StockSerializer
-    queryset = Stock.objects.all().select_related("warehouse", "variant", "variant__product")
+    queryset = Stock.objects.all().select_related(
+        "warehouse",
+        "variant",
+        "variant__product",
+        "variant__product__category",
+    )
     filterset_fields = ["warehouse", "variant", "variant__sku"]
-    search_fields = ["variant__product__name", "variant__sku"]
+    search_fields = ["variant__product__name", "variant__sku", "variant__barcode"]
     ordering_fields = ["quantity", "last_counted_at"]
     ordering = ["-quantity"]
-
-    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
-    def list(self, request, *args, **kwargs):
-        return super().list(request, *args, **kwargs)
-
-    @method_decorator(biashara_cache_page(60 * 60))  # 1 hour
-    def retrieve(self, request, *args, **kwargs):
-        return super().retrieve(request, *args, **kwargs)
 
 
 class StockMovementViewSet(TenantScopedViewSet, viewsets.ReadOnlyModelViewSet):
@@ -102,6 +100,7 @@ class StockReceiptAPIView(GenericAPIView):
             tenant=request.user.tenant,
         )
 
+        base_currency = getattr(request.user.tenant, "base_currency", "CDF") or "CDF"
         stock, _movement = InventoryService.update_stock(
             variant=variant,
             warehouse=warehouse,
@@ -110,6 +109,8 @@ class StockReceiptAPIView(GenericAPIView):
             movement_type=StockMovement.MovementType.RECEIPT,
             reference=serializer.validated_data.get("reference", ""),
             metadata=serializer.validated_data.get("metadata", {}),
+            unit_cost=serializer.validated_data.get("unit_cost"),
+            currency=serializer.validated_data.get("currency") or base_currency,
         )
 
         return Response(StockSerializer(stock).data, status=status.HTTP_201_CREATED)
