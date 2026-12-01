@@ -84,7 +84,7 @@ class PaymentViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Re
     serializer_class = PaymentSerializer
     queryset = Payment.objects.all().select_related("sale", "customer", "user")
     filterset_fields = ["status", "payment_method", "currency"]
-    search_fields = ["reference", "customer__name", "customer__phone_number"]
+    search_fields = ["reference", "customer__name", "customer__phone"]
     ordering_fields = ["amount", "created_at"]
     ordering = ["-created_at"]
 
