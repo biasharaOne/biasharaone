@@ -9,6 +9,26 @@ class CurrencyService:
     """
 
     @staticmethod
+    def has_configured_rate(tenant, currency) -> bool:
+        """
+        Returns True only when currency matches tenant.base_currency or has an explicit
+        positive rate registered in tenant.settings['exchange_rates'].
+        """
+        if not currency:
+            return True
+
+        base = getattr(tenant, "base_currency", None) or "CDF"
+        if currency == base:
+            return True
+
+        rates = (tenant.settings or {}).get("exchange_rates", {}) if getattr(tenant, "settings", None) else {}
+        rate_val = rates.get(currency)
+        try:
+            return rate_val is not None and Decimal(str(rate_val)) > 0
+        except Exception:
+            return False
+
+    @staticmethod
     def get_exchange_rate(tenant, from_currency, to_currency):
         """
         Dynamically calculates the exchange rate from from_currency to to_currency
@@ -17,29 +37,44 @@ class CurrencyService:
         if from_currency == to_currency:
             return Decimal("1.0")
 
-        base = tenant.base_currency or "USD"
-        rates = tenant.settings.get("exchange_rates", {})
+        base = getattr(tenant, "base_currency", None) or "CDF"
+        rates = (tenant.settings or {}).get("exchange_rates", {}) if getattr(tenant, "settings", None) else {}
 
-        # If from_currency is base, look up to_currency
+        # If from_currency is base, look up to_currency strictly from configured rates
         if from_currency == base:
-            # Fallback to legacy column if not in JSON for CDF
-            if to_currency == "CDF" and "CDF" not in rates:
-                return tenant.current_exchange_rate
             rate_val = rates.get(to_currency)
-            return Decimal(str(rate_val)) if rate_val else Decimal("1.0")
+            if rate_val is not None and Decimal(str(rate_val)) > 0:
+                return Decimal(str(rate_val))
+            return Decimal("1.0")
 
-        # If to_currency is base, look up from_currency and invert
+        # If to_currency is base, look up from_currency strictly from configured rates and invert
         if to_currency == base:
-            if from_currency == "CDF" and "CDF" not in rates:
-                legacy_rate = tenant.current_exchange_rate
-                return Decimal("1.0") / legacy_rate if legacy_rate else Decimal("1.0")
             rate_val = rates.get(from_currency)
-            return Decimal("1.0") / Decimal(str(rate_val)) if rate_val else Decimal("1.0")
+            if rate_val is not None and Decimal(str(rate_val)) > 0:
+                return Decimal("1.0") / Decimal(str(rate_val))
+            return Decimal("1.0")
 
         # Cross-rate (e.g. EUR to CDF where USD is base)
         rate_from_to_base = CurrencyService.get_exchange_rate(tenant, from_currency, base)
         rate_base_to_to = CurrencyService.get_exchange_rate(tenant, base, to_currency)
         return rate_from_to_base * rate_base_to_to
+
+    @staticmethod
+    def convert_to_base(tenant, amount, from_currency):
+        """
+        Converts an amount from its source currency into tenant.base_currency.
+        """
+        if amount is None:
+            return Decimal("0.00")
+
+        base = getattr(tenant, "base_currency", None) or "CDF"
+        src = from_currency or base
+        dec_amount = Decimal(str(amount))
+        if src == base:
+            return dec_amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+        rate = CurrencyService.get_exchange_rate(tenant, src, base)
+        return CurrencyService.convert_amount(dec_amount, src, base, rate)
 
     @staticmethod
     def convert_amount(amount, from_currency, to_currency, rate):
