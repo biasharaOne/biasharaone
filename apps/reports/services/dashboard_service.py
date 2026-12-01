@@ -13,6 +13,7 @@ from apps.customers.models import Customer
 from apps.finance.models import DebtRecord
 from apps.inventory.models import Stock
 from apps.payments.models import Payment
+from apps.payments.services.currency_service import CurrencyService
 from apps.products.models import Category
 from apps.products.models import ProductVariant
 from apps.sales.models import Sale
@@ -159,32 +160,51 @@ class DashboardService:
         low_stock = sum(1 for v in variants_annotated if 0 < getattr(v, "total_stock", 0) <= getattr(v, "threshold", 5))
         healthy = total_items - out_of_stock - low_stock
 
-        total_valuation = (
-            Stock.objects.filter(tenant=tenant, variant__is_active=True).aggregate(
-                total=Sum(F("quantity") * F("variant__cost_price")),
-            )["total"]
-            or 0
+        # Normalize multi-currency stock cost valuations into tenant.base_currency
+        base_currency = getattr(tenant, "base_currency", None) or "CDF"
+        active_stocks = Stock.objects.filter(tenant=tenant, variant__is_active=True).select_related(
+            "variant",
+            "variant__product",
+            "variant__product__category",
         )
 
-        # 3. Category Distribution
-        category_stats = (
-            Category.objects.filter(tenant=tenant)
-            .annotate(
-                valuation=Coalesce(
-                    Sum(F("products__variants__stocks__quantity") * F("products__variants__cost_price")),
-                    Value(0, output_field=DecimalField()),
-                ),
-                item_count=Count("products__variants", distinct=True),
-            )
-            .filter(item_count__gt=0)
-            .values("name", "valuation", "item_count")
-            .order_by("-valuation")
+        total_valuation = 0.0
+        category_buckets: dict[str, dict] = {}
+
+        for stock_row in active_stocks:
+            variant = stock_row.variant
+            qty = stock_row.quantity or 0
+            cost = variant.cost_price or 0
+            cost_currency = variant.cost_price_currency or base_currency
+            row_val = float(CurrencyService.convert_to_base(tenant, qty * cost, cost_currency))
+            total_valuation += row_val
+
+            cat = variant.product.category
+            if cat:
+                bucket = category_buckets.setdefault(
+                    cat.name,
+                    {"name": cat.name, "valuation": 0.0, "variant_ids": set()},
+                )
+                bucket["valuation"] += row_val
+                bucket["variant_ids"].add(variant.id)
+
+        category_stats = sorted(
+            [
+                {
+                    "name": b["name"],
+                    "valuation": round(b["valuation"], 2),
+                    "item_count": len(b["variant_ids"]),
+                }
+                for b in category_buckets.values()
+            ],
+            key=lambda x: x["valuation"],
+            reverse=True,
         )
 
         return {
             "valuation": {
-                "total": float(total_valuation),
-                "currency": tenant.base_currency,
+                "total": round(total_valuation, 2),
+                "currency": base_currency,
             },
             "health": {
                 "total_variants": total_items,
@@ -192,7 +212,7 @@ class DashboardService:
                 "low_stock": low_stock,
                 "healthy": healthy,
             },
-            "distribution": list(category_stats),
+            "distribution": category_stats,
         }
 
     @staticmethod
