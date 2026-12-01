@@ -77,9 +77,15 @@ class StockMovementViewSet(TenantScopedViewSet, viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = StockMovementSerializer
-    queryset = StockMovement.objects.all().select_related("variant", "user", "from_warehouse", "to_warehouse")
+    queryset = StockMovement.objects.all().select_related(
+        "variant",
+        "variant__product",
+        "user",
+        "from_warehouse",
+        "to_warehouse",
+    )
     filterset_fields = ["variant", "type", "user"]
-    search_fields = ["reference", "variant__sku", "variant__product__name"]
+    search_fields = ["reference", "variant__sku", "variant__barcode", "variant__product__name"]
     ordering_fields = ["created_at"]
     ordering = ["-created_at"]
 
@@ -131,12 +137,22 @@ class StockAdjustmentAPIView(GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        variant = get_object_or_404(ProductVariant, id=serializer.validated_data["variant_id"])
+        variant = get_object_or_404(
+            ProductVariant,
+            id=serializer.validated_data["variant_id"],
+            product__tenant=request.user.tenant,
+        )
         warehouse = get_object_or_404(
             Warehouse,
             id=serializer.validated_data["warehouse_id"],
             tenant=request.user.tenant,
         )
+
+        base_currency = getattr(request.user.tenant, "base_currency", "CDF") or "CDF"
+        unit_cost = serializer.validated_data.get("unit_cost")
+        if unit_cost is None:
+            unit_cost = variant.cost_price
+        currency = serializer.validated_data.get("currency") or variant.cost_price_currency or base_currency
 
         stock, _movement = InventoryService.update_stock(
             variant=variant,
@@ -146,6 +162,8 @@ class StockAdjustmentAPIView(GenericAPIView):
             movement_type=StockMovement.MovementType.ADJUSTMENT,
             reference=serializer.validated_data.get("reference", ""),
             metadata=serializer.validated_data.get("metadata", {}),
+            unit_cost=unit_cost,
+            currency=currency,
         )
 
         reason = serializer.validated_data.get("metadata", {}).get("reason", "CORRECTION")
