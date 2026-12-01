@@ -56,7 +56,10 @@ class StockViewSet(TenantScopedViewSet, viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = StockSerializer
-    queryset = Stock.objects.all().select_related(
+    queryset = Stock.objects.filter(
+        variant__is_deleted=False,
+        variant__product__is_deleted=False,
+    ).select_related(
         "warehouse",
         "variant",
         "variant__product",
