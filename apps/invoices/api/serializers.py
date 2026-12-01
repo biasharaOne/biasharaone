@@ -31,7 +31,8 @@ class InvoiceVerificationSerializer(serializers.Serializer):
 
 
 class InvoiceGenerationSerializer(serializers.Serializer):
-    source_content_type_id = serializers.IntegerField()
+    source_content_type_id = serializers.IntegerField(required=False)
+    source_model = serializers.ChoiceField(choices=["sale"], required=False, default="sale")
     source_object_id = serializers.UUIDField()
     language = serializers.ChoiceField(choices=["en", "fr", "sw", "ln"], default="en")
     document_type = serializers.ChoiceField(choices=["PDF", "EXCEL"], default="PDF")
