@@ -27,6 +27,9 @@ class StockSerializer(serializers.ModelSerializer):
 class StockMovementSerializer(serializers.ModelSerializer):
     user_name = serializers.ReadOnlyField(source="user.name")
     variant_sku = serializers.ReadOnlyField(source="variant.sku")
+    product_name = serializers.ReadOnlyField(source="variant.product.name")
+    barcode = serializers.ReadOnlyField(source="variant.barcode")
+    unit_of_measure = serializers.ReadOnlyField(source="variant.unit_of_measure")
 
     class Meta:
         model = StockMovement
@@ -34,9 +37,14 @@ class StockMovementSerializer(serializers.ModelSerializer):
             "id",
             "variant",
             "variant_sku",
+            "product_name",
+            "barcode",
+            "unit_of_measure",
             "from_warehouse",
             "to_warehouse",
             "quantity",
+            "unit_cost",
+            "currency",
             "type",
             "user_name",
             "reference",
