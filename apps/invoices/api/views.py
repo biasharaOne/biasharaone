@@ -32,7 +32,7 @@ class InvoiceViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     serializer_class = InvoiceSerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_fields = ["document_type"]
-    search_fields = ["invoice_number", "customer_name", "customer_email"]
+    search_fields = ["number"]
     ordering_fields = ["issue_date", "due_date", "total_amount", "created_at"]
     ordering = ["-created_at"]
 
@@ -47,7 +47,13 @@ class InvoiceViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         serializer = InvoiceGenerationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        ct = get_object_or_404(ContentType, id=serializer.validated_data["source_content_type_id"])
+        ct_id = serializer.validated_data.get("source_content_type_id")
+        if ct_id:
+            ct = get_object_or_404(ContentType, id=ct_id)
+        else:
+            from apps.sales.models import Sale
+
+            ct = ContentType.objects.get_for_model(Sale)
         model_class = ct.model_class()
         if not model_class:
             return Response({"detail": "Invalid content type"}, status=status.HTTP_400_BAD_REQUEST)
