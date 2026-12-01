@@ -7,6 +7,7 @@ from rest_framework import serializers
 from apps.inventory.models import Stock
 from apps.inventory.models import StockMovement
 from apps.inventory.models import Warehouse
+from apps.payments.services.currency_service import CurrencyService
 from apps.products.models import Product
 from apps.products.models import ProductImage
 from apps.products.models import ProductVariant
@@ -31,6 +32,9 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     """
 
     images = ProductImageSerializer(many=True, read_only=True)
+    product_id = serializers.ReadOnlyField(source="product.id")
+    product_name = serializers.ReadOnlyField(source="product.name")
+    category_name = serializers.ReadOnlyField(source="product.category.name")
     stock_quantity = serializers.DecimalField(
         max_digits=12,
         decimal_places=3,
@@ -45,6 +49,9 @@ class ProductVariantSerializer(serializers.ModelSerializer):
         fields: list[str] = [
             "id",
             "product",
+            "product_id",
+            "product_name",
+            "category_name",
             "sku",
             "barcode",
             "price",
@@ -76,46 +83,31 @@ class ProductVariantSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if request and hasattr(request, "tenant") and request.tenant:
             tenant = request.tenant
-            base_currency = getattr(tenant, "base_currency", "CDF") or "CDF"
 
-            # Check price_currency exchange rate
+            # Enforce explicit exchange rate in tenant.settings.exchange_rates for selling currency
             price_curr = attrs.get("price_currency")
-            if price_curr and price_curr != base_currency:
-                rates = tenant.settings.get("exchange_rates", {}) if getattr(tenant, "settings", None) else {}
-                has_rate = (
-                    price_curr in rates
-                    or (base_currency == "USD" and price_curr == "CDF" and tenant.current_exchange_rate)
-                    or (base_currency == "CDF" and price_curr == "USD" and tenant.current_exchange_rate)
+            if price_curr and not CurrencyService.has_configured_rate(tenant, price_curr):
+                raise serializers.ValidationError(
+                    {
+                        "price_currency": (
+                            f"No exchange rate configured for {price_curr}. "
+                            "Please configure its exchange rate in Financial Settings first."
+                        )
+                    }
                 )
-                if not has_rate:
-                    raise serializers.ValidationError(
-                        {
-                            "price_currency": (
-                                f"No exchange rate configured for {price_curr}. "
-                                "Please configure its exchange rate in Financial Settings first."
-                            )
-                        }
-                    )
 
-            # Check cost_price_currency exchange rate
+            # Enforce explicit exchange rate in tenant.settings.exchange_rates for cost currency
             cost_price = attrs.get("cost_price")
             cost_curr = attrs.get("cost_price_currency")
-            if cost_price and cost_price > 0 and cost_curr and cost_curr != base_currency:
-                rates = tenant.settings.get("exchange_rates", {}) if getattr(tenant, "settings", None) else {}
-                has_rate = (
-                    cost_curr in rates
-                    or (base_currency == "USD" and cost_curr == "CDF" and tenant.current_exchange_rate)
-                    or (base_currency == "CDF" and cost_curr == "USD" and tenant.current_exchange_rate)
+            if cost_price and cost_price > 0 and cost_curr and not CurrencyService.has_configured_rate(tenant, cost_curr):
+                raise serializers.ValidationError(
+                    {
+                        "cost_price_currency": (
+                            f"No exchange rate configured for {cost_curr}. "
+                            "Please configure its exchange rate in Financial Settings first."
+                        )
+                    }
                 )
-                if not has_rate:
-                    raise serializers.ValidationError(
-                        {
-                            "cost_price_currency": (
-                                f"No exchange rate configured for {cost_curr}. "
-                                "Please configure its exchange rate in Financial Settings first."
-                            )
-                        }
-                    )
 
         return super().validate(attrs)
 
@@ -167,8 +159,12 @@ class ProductSerializer(serializers.ModelSerializer):
         if not tenant:
             tenant = product.tenant
 
+        base_currency = getattr(tenant, "base_currency", "CDF") or "CDF"
+
         for variant_data in variants_data:
             stock_qty = variant_data.pop("stock_quantity", Decimal("0")) or Decimal("0")
+            variant_data.setdefault("price_currency", base_currency)
+            variant_data.setdefault("cost_price_currency", base_currency)
             variant = ProductVariant.objects.create(product=product, **variant_data)
 
             # Ensure default active warehouse exists for the tenant
@@ -195,6 +191,8 @@ class ProductSerializer(serializers.ModelSerializer):
                     variant=variant,
                     to_warehouse=warehouse,
                     quantity=Decimal(str(stock_qty)),
+                    unit_cost=variant.cost_price,
+                    currency=variant.cost_price_currency or base_currency,
                     type=StockMovement.MovementType.RECEIPT,
                     user=user,
                     reference="Initial Stock",
@@ -208,6 +206,7 @@ class ProductSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         user = request.user if request and hasattr(request, "user") and request.user.is_authenticated else None
         tenant = getattr(request, "tenant", None) or instance.tenant
+        base_currency = getattr(tenant, "base_currency", "CDF") or "CDF"
 
         variants_data = validated_data.pop("variants", None)
 
@@ -262,12 +261,16 @@ class ProductSerializer(serializers.ModelSerializer):
                                 from_warehouse=warehouse if diff < 0 else None,
                                 to_warehouse=warehouse if diff > 0 else None,
                                 quantity=abs(diff),
+                                unit_cost=variant.cost_price,
+                                currency=variant.cost_price_currency or base_currency,
                                 type=StockMovement.MovementType.ADJUSTMENT,
                                 user=user,
                                 reference="Product Stock Edit",
                                 metadata={"source": "product_dialog"},
                             )
                 else:
+                    variant_data.setdefault("price_currency", base_currency)
+                    variant_data.setdefault("cost_price_currency", base_currency)
                     variant = ProductVariant.objects.create(product=instance, **variant_data)
                     warehouse = Warehouse.objects.filter(tenant=tenant, is_active=True).first()
                     if not warehouse:
@@ -289,6 +292,8 @@ class ProductSerializer(serializers.ModelSerializer):
                             variant=variant,
                             to_warehouse=warehouse,
                             quantity=target_qty,
+                            unit_cost=variant.cost_price,
+                            currency=variant.cost_price_currency or base_currency,
                             type=StockMovement.MovementType.RECEIPT,
                             user=user,
                             reference="Initial Stock",
