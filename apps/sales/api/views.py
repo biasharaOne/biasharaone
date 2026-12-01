@@ -27,7 +27,7 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
     serializer_class = SaleSerializer
     queryset = Sale.objects.all().select_related("customer", "user").prefetch_related("items")
     filterset_fields = ["status", "payment_method", "customer", "user"]
-    search_fields = ["receipt_number", "customer__name", "customer__phone_number"]
+    search_fields = ["reference", "customer__name", "customer__phone"]
     ordering_fields = ["total_amount", "created_at"]
     ordering = ["-created_at"]
 
