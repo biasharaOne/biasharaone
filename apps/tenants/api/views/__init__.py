@@ -3,6 +3,7 @@ import logging
 from dj_rest_auth.jwt_auth import JWTCookieAuthentication
 from rest_framework import viewsets
 from rest_framework.generics import GenericAPIView
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.tenants.api.permissions import IsTenantOwnerOrAdmin
@@ -88,6 +89,11 @@ class TenantMeAPIView(GenericAPIView):
     permission_classes = [IsTenantOwnerOrAdmin]
     serializer_class = TenantSerializer
 
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [IsAuthenticated()]
+        return [IsTenantOwnerOrAdmin()]
+
     def get(self, request, *args, **kwargs):
         logger.info(f"ME Action triggered for user: {request.user}")
         tenant = request.user.tenant
@@ -133,6 +139,11 @@ class TenantPosSettingsAPIView(GenericAPIView):
     authentication_classes = [JWTCookieAuthentication]
     permission_classes = [IsTenantOwnerOrAdmin]
     serializer_class = TenantSerializer
+
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [IsAuthenticated()]
+        return [IsTenantOwnerOrAdmin()]
 
     def _merged(self, tenant) -> dict:
         raw = tenant.settings if isinstance(tenant.settings, dict) else {}
