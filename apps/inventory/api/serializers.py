@@ -30,6 +30,22 @@ class StockMovementSerializer(serializers.ModelSerializer):
     product_name = serializers.ReadOnlyField(source="variant.product.name")
     barcode = serializers.ReadOnlyField(source="variant.barcode")
     unit_of_measure = serializers.ReadOnlyField(source="variant.unit_of_measure")
+    unit_cost = serializers.SerializerMethodField()
+    currency = serializers.SerializerMethodField()
+
+    def get_unit_cost(self, obj):
+        if obj.unit_cost is not None:
+            return obj.unit_cost
+        if obj.variant and obj.variant.cost_price is not None:
+            return obj.variant.cost_price
+        return None
+
+    def get_currency(self, obj):
+        if obj.unit_cost is not None and obj.currency:
+            return obj.currency
+        if obj.variant and obj.variant.cost_price is not None and obj.variant.cost_price_currency:
+            return obj.variant.cost_price_currency
+        return obj.currency
 
     class Meta:
         model = StockMovement
