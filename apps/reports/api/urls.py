@@ -8,6 +8,7 @@ from .views import DashboardFinancialsAPIView
 from .views import DashboardHomeAPIView
 from .views import DashboardInventoryAPIView
 from .views import DashboardInventoryIntelligenceAPIView
+from .views import DashboardPosZReportAPIView
 from .views import DashboardSalesIntelligenceAPIView
 from .views import DashboardStaffIntelligenceAPIView
 from .views import DashboardSummaryAPIView
@@ -34,6 +35,7 @@ urlpatterns = [
     path("dashboard/sales-intelligence/", DashboardSalesIntelligenceAPIView.as_view(), name="dashboard-sales-intelligence"),
     path("dashboard/customer-intelligence/", DashboardCustomerIntelligenceAPIView.as_view(), name="dashboard-customer-intelligence"),
     path("dashboard/staff-intelligence/", DashboardStaffIntelligenceAPIView.as_view(), name="dashboard-staff-intelligence"),
+    path("dashboard/pos-z-report/", DashboardPosZReportAPIView.as_view(), name="dashboard-pos-z-report"),
     # Export
     path("export/inventory/", ExportInventoryAPIView.as_view(), name="export-inventory"),
     path("export/debt/", ExportDebtAPIView.as_view(), name="export-debt"),
