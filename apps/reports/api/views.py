@@ -84,7 +84,19 @@ class DashboardFinancialsAPIView(GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
-        data = DashboardService.get_financial_intelligence(tenant)
+        days = int(request.query_params.get("days", 30))
+        data = DashboardService.get_financial_intelligence(tenant, days=days)
+        return Response(data)
+
+
+class DashboardInventoryIntelligenceAPIView(GenericAPIView):
+    permission_classes = [HasCapabilityPermission("reports.inventory.view")]  # type: ignore[list-item]
+    serializer_class = DashboardResponseSerializer
+
+    def get(self, request, *args, **kwargs):
+        tenant = request.user.tenant
+        days = int(request.query_params.get("days", 30))
+        data = DashboardService.get_inventory_intelligence(tenant, days=days)
         return Response(data)
 
 
