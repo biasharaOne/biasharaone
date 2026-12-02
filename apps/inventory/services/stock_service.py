@@ -74,7 +74,13 @@ class InventoryService:
         # 4. Create the Movement Audit Ledger (The immutable record)
         from_wh = warehouse if quantity_change < 0 else None
         to_wh = warehouse if quantity_change > 0 else None
-        resolved_currency = currency or getattr(variant.product.tenant, "base_currency", "CDF") or "CDF"
+        resolved_unit_cost = unit_cost if unit_cost is not None else variant.cost_price
+        resolved_currency = (
+            currency
+            or (variant.cost_price_currency if unit_cost is None and variant.cost_price is not None else None)
+            or getattr(variant.product.tenant, "base_currency", "CDF")
+            or "CDF"
+        )
 
         movement = StockMovement.objects.create(
             tenant=variant.product.tenant,
@@ -82,7 +88,7 @@ class InventoryService:
             from_warehouse=from_wh,
             to_warehouse=to_wh,
             quantity=abs(quantity_change),
-            unit_cost=unit_cost,
+            unit_cost=resolved_unit_cost,
             currency=resolved_currency,
             type=movement_type,
             user=user,
