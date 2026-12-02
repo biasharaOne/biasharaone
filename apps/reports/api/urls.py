@@ -3,10 +3,12 @@ from django.urls import path
 from .views import DashboardAPIView
 from .views import DashboardChartAPIView
 from .views import DashboardDistributionAPIView
+from .views import DashboardCustomerIntelligenceAPIView
 from .views import DashboardFinancialsAPIView
 from .views import DashboardInventoryAPIView
 from .views import DashboardInventoryIntelligenceAPIView
 from .views import DashboardSalesIntelligenceAPIView
+from .views import DashboardStaffIntelligenceAPIView
 from .views import DashboardSummaryAPIView
 from .views import ExportBackupAPIView
 from .views import ExportDebtAPIView
@@ -28,6 +30,8 @@ urlpatterns = [
     path("dashboard/inventory-intelligence/", DashboardInventoryIntelligenceAPIView.as_view(), name="dashboard-inventory-intelligence"),
     path("dashboard/financials/", DashboardFinancialsAPIView.as_view(), name="dashboard-financials"),
     path("dashboard/sales-intelligence/", DashboardSalesIntelligenceAPIView.as_view(), name="dashboard-sales-intelligence"),
+    path("dashboard/customer-intelligence/", DashboardCustomerIntelligenceAPIView.as_view(), name="dashboard-customer-intelligence"),
+    path("dashboard/staff-intelligence/", DashboardStaffIntelligenceAPIView.as_view(), name="dashboard-staff-intelligence"),
     # Export
     path("export/inventory/", ExportInventoryAPIView.as_view(), name="export-inventory"),
     path("export/debt/", ExportDebtAPIView.as_view(), name="export-debt"),
