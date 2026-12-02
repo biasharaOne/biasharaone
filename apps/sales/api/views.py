@@ -44,6 +44,13 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
         """
         Orchestrated checkout process.
         """
+        tenant = getattr(request, "tenant", None) or getattr(request.user, "tenant", None)
+        if not tenant:
+            return Response(
+                {"detail": "No tenant associated with this user."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         serializer = SaleCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -52,12 +59,12 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
         # 1. Resolve Objects
         customer = None
         if data.get("customer_id"):
-            customer = get_object_or_404(Customer, id=data["customer_id"], tenant=request.tenant)
+            customer = get_object_or_404(Customer, id=data["customer_id"], tenant=tenant)
 
         items_prep = []
         for item in data["items"]:
-            variant = get_object_or_404(ProductVariant, id=item["variant_id"], product__tenant=request.tenant)
-            warehouse = get_object_or_404(Warehouse, id=item["warehouse_id"], tenant=request.tenant)
+            variant = get_object_or_404(ProductVariant, id=item["variant_id"], product__tenant=tenant)
+            warehouse = get_object_or_404(Warehouse, id=item["warehouse_id"], tenant=tenant)
 
             items_prep.append(
                 {
@@ -70,7 +77,7 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
 
         # 2. Call the service to perform the atomic transaction
         ctx = SaleContext(
-            tenant=request.tenant,
+            tenant=tenant,
             user=request.user,
             items_data=items_prep,
             customer=customer,
