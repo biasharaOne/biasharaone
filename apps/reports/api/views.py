@@ -111,6 +111,28 @@ class DashboardSalesIntelligenceAPIView(GenericAPIView):
         return Response(data)
 
 
+class DashboardCustomerIntelligenceAPIView(GenericAPIView):
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
+    serializer_class = DashboardResponseSerializer
+
+    def get(self, request, *args, **kwargs):
+        tenant = request.user.tenant
+        days = int(request.query_params.get("days", 30))
+        data = DashboardService.get_customer_intelligence(tenant, days=days)
+        return Response(data)
+
+
+class DashboardStaffIntelligenceAPIView(GenericAPIView):
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
+    serializer_class = DashboardResponseSerializer
+
+    def get(self, request, *args, **kwargs):
+        tenant = request.user.tenant
+        days = int(request.query_params.get("days", 30))
+        data = DashboardService.get_staff_intelligence(tenant, days=days)
+        return Response(data)
+
+
 # --- EXPORT API VIEWS ---
 
 
