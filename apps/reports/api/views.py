@@ -28,12 +28,12 @@ class DashboardAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
+        days = int(request.query_params.get("days", 7))
         data = DashboardService.get_summary_metrics(tenant)
         data["distribution"] = DashboardService.get_sales_distribution(tenant)
-        data["performance_chart"] = DashboardService.get_recent_performance_chart(tenant)
+        data["performance_chart"] = DashboardService.get_recent_performance_chart(tenant, days=days)
         return Response(data)
 
 
@@ -41,7 +41,6 @@ class DashboardSummaryAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_summary_metrics(tenant)
@@ -52,7 +51,6 @@ class DashboardDistributionAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_sales_distribution(tenant)
@@ -63,7 +61,6 @@ class DashboardChartAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         days = int(request.query_params.get("days", 7))
@@ -75,7 +72,6 @@ class DashboardInventoryAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.inventory.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_inventory_analytics(tenant)
@@ -86,10 +82,20 @@ class DashboardFinancialsAPIView(GenericAPIView):
     permission_classes = [HasCapabilityPermission("reports.financials.view")]  # type: ignore[list-item]
     serializer_class = DashboardResponseSerializer
 
-    @method_decorator(biashara_cache_page(60 * 15))
     def get(self, request, *args, **kwargs):
         tenant = request.user.tenant
         data = DashboardService.get_financial_intelligence(tenant)
+        return Response(data)
+
+
+class DashboardSalesIntelligenceAPIView(GenericAPIView):
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
+    serializer_class = DashboardResponseSerializer
+
+    def get(self, request, *args, **kwargs):
+        tenant = request.user.tenant
+        days = int(request.query_params.get("days", 30))
+        data = DashboardService.get_sales_intelligence(tenant, days=days)
         return Response(data)
 
 
