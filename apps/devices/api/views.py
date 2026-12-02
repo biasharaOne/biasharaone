@@ -20,10 +20,10 @@ class RegisteredDeviceViewSet(CapabilityPermissionMixin, TenantScopedViewSet, vi
     ordering = ["-created_at"]
 
     capability_map = {
-        "list": "platform.view",
-        "retrieve": "platform.view",
-        "create": "platform.manage",
-        "update": "platform.manage",
-        "partial_update": "platform.manage",
-        "destroy": "platform.manage",
+        "list": "devices.view",
+        "retrieve": "devices.view",
+        "create": "devices.manage",
+        "update": "devices.manage",
+        "partial_update": "devices.manage",
+        "destroy": "devices.manage",
     }
