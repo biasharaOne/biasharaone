@@ -5,6 +5,7 @@ from .views import DashboardChartAPIView
 from .views import DashboardDistributionAPIView
 from .views import DashboardCustomerIntelligenceAPIView
 from .views import DashboardFinancialsAPIView
+from .views import DashboardHomeAPIView
 from .views import DashboardInventoryAPIView
 from .views import DashboardInventoryIntelligenceAPIView
 from .views import DashboardSalesIntelligenceAPIView
@@ -23,6 +24,7 @@ app_name = "reports"
 urlpatterns = [
     # Dashboard
     path("dashboard/", DashboardAPIView.as_view(), name="dashboard-list"),
+    path("dashboard/home/", DashboardHomeAPIView.as_view(), name="dashboard-home"),
     path("dashboard/summary/", DashboardSummaryAPIView.as_view(), name="dashboard-summary"),
     path("dashboard/distribution/", DashboardDistributionAPIView.as_view(), name="dashboard-distribution"),
     path("dashboard/chart/", DashboardChartAPIView.as_view(), name="dashboard-chart"),
