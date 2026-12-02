@@ -143,6 +143,25 @@ class DashboardHomeAPIView(GenericAPIView):
         return Response(data)
 
 
+class DashboardPosZReportAPIView(GenericAPIView):
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
+    serializer_class = DashboardResponseSerializer
+
+    def get(self, request, *args, **kwargs):
+        from datetime import date
+
+        tenant = request.user.tenant
+        raw_date = request.query_params.get("date")
+        target_date = None
+        if raw_date:
+            try:
+                target_date = date.fromisoformat(raw_date)
+            except ValueError:
+                target_date = None
+        data = DashboardService.get_pos_z_report(tenant, target_date=target_date)
+        return Response(data)
+
+
 # --- EXPORT API VIEWS ---
 
 
