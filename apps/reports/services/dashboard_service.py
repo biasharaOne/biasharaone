@@ -1191,3 +1191,147 @@ class DashboardService:
             },
             "staff_series": staff_series,
         }
+
+    @staticmethod
+    def get_home_summary(tenant):
+        """
+        Real-time Merchant Command Center payload for /dashboard:
+        - Today vs. Yesterday pulse (revenue, collected, credit, orders)
+        - 7-day revenue & orders chart
+        - Latest 6 sales feed
+        - Top 5 products over last 7 days
+        - Live operational alerts (low/out-of-stock & total customer debt)
+        """
+        base_currency = getattr(tenant, "base_currency", None) or "CDF"
+        today = timezone.now().date()
+        yesterday = today - timedelta(days=1)
+        seven_days_ago = today - timedelta(days=6)
+
+        recent_two_days = Sale.objects.filter(
+            tenant=tenant,
+            status__in=ACTIVE_SALE_STATUSES,
+            created_at__date__gte=yesterday,
+        ).only("total_amount", "paid_amount", "debt_amount", "currency", "created_at")
+
+        today_revenue = 0.0
+        yesterday_revenue = 0.0
+        today_collected = 0.0
+        today_credit = 0.0
+        today_orders = 0
+
+        for s in recent_two_days:
+            s_date = s.created_at.date()
+            rev = _to_base(tenant, s.total_amount, s.currency)
+            if s_date == today:
+                today_revenue += rev
+                today_collected += _to_base(tenant, s.paid_amount, s.currency)
+                today_credit += _to_base(tenant, s.debt_amount, s.currency)
+                today_orders += 1
+            elif s_date == yesterday:
+                yesterday_revenue += rev
+
+        if yesterday_revenue > 0:
+            revenue_change_pct = ((today_revenue - yesterday_revenue) / yesterday_revenue) * 100.0
+        elif today_revenue > 0:
+            revenue_change_pct = 100.0
+        else:
+            revenue_change_pct = 0.0
+
+        chart_7d = DashboardService.get_recent_performance_chart(tenant, days=7)
+
+        latest_sales_qs = (
+            Sale.objects.filter(tenant=tenant, status__in=ACTIVE_SALE_STATUSES)
+            .select_related("customer", "user")
+            .order_by("-created_at")[:6]
+        )
+        recent_sales = [
+            {
+                "id": str(s.id),
+                "customer_name": s.customer.name if s.customer else "Walk-in",
+                "cashier": (
+                    (getattr(s.user, "username", None) or s.user.email or "Staff")
+                    if s.user
+                    else "System"
+                ),
+                "amount": round(_to_base(tenant, s.total_amount, s.currency), 2),
+                "status": s.status,
+                "created_at": s.created_at.isoformat(),
+            }
+            for s in latest_sales_qs
+        ]
+
+        # Top 5 products (7D)
+        items_7d = SaleItem.objects.filter(
+            sale__tenant=tenant,
+            sale__status__in=ACTIVE_SALE_STATUSES,
+            sale__created_at__date__gte=seven_days_ago,
+        ).select_related("sale", "variant", "variant__product")
+
+        prod_map: dict[str, dict] = {}
+        for item in items_7d:
+            if not item.variant or not item.variant.product:
+                continue
+            p_name = item.variant.product.name
+            rev = _to_base(tenant, item.subtotal, item.sale.currency or base_currency)
+            bucket = prod_map.setdefault(
+                p_name,
+                {"name": p_name, "units_sold": 0.0, "revenue": 0.0},
+            )
+            bucket["units_sold"] += float(item.quantity or 0)
+            bucket["revenue"] += rev
+
+        top_products_7d = sorted(
+            [
+                {
+                    "name": p["name"],
+                    "units_sold": round(p["units_sold"], 2),
+                    "revenue": round(p["revenue"], 2),
+                }
+                for p in prod_map.values()
+            ],
+            key=lambda x: x["revenue"],
+            reverse=True,
+        )[:5]
+
+        # Operational alerts
+        stock_rows = Stock.objects.filter(
+            tenant=tenant,
+            variant__is_active=True,
+            variant__is_deleted=False,
+            variant__product__is_deleted=False,
+        ).only("quantity", "low_stock_threshold")
+
+        low_stock_count = 0
+        out_of_stock_count = 0
+        for row in stock_rows:
+            qty = float(row.quantity or 0)
+            threshold = float(row.low_stock_threshold or 5)
+            if qty <= 0:
+                out_of_stock_count += 1
+            elif qty <= threshold:
+                low_stock_count += 1
+
+        debt_agg = Customer.objects.filter(tenant=tenant, total_debt__gt=0).aggregate(
+            total=Coalesce(Sum("total_debt"), Value(0, output_field=DecimalField()))
+        )
+        total_customer_debt = float(debt_agg["total"] or 0)
+
+        return {
+            "currency": base_currency,
+            "today": {
+                "revenue": round(today_revenue, 2),
+                "yesterday_revenue": round(yesterday_revenue, 2),
+                "revenue_change_pct": round(revenue_change_pct, 1),
+                "collected": round(today_collected, 2),
+                "credit": round(today_credit, 2),
+                "orders": today_orders,
+            },
+            "chart_7d": chart_7d,
+            "recent_sales": recent_sales,
+            "top_products_7d": top_products_7d,
+            "alerts": {
+                "low_stock_count": low_stock_count,
+                "out_of_stock_count": out_of_stock_count,
+                "total_customer_debt": round(total_customer_debt, 2),
+            },
+        }
