@@ -128,6 +128,7 @@ DEFAULT_POS_SETTINGS = {
     "allow_credit_sales": True,
     "allow_discounts": True,
     "allow_out_of_stock": False,
+    "allow_product_click": True,
 }
 
 
