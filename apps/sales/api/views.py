@@ -34,7 +34,7 @@ class SaleViewSet(CapabilityPermissionMixin, TenantScopedViewSet, viewsets.Model
     capability_map = {
         "list": "sales.view",
         "retrieve": "sales.view",
-        "create": "sales.checkout",
+        "create": "sales.create",
         "update": "sales.manage",
         "partial_update": "sales.manage",
         "destroy": "sales.manage",
