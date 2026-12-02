@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.customers.models import Customer
 from apps.finance.models import DebtRecord
+from apps.finance.models import Expense
 from apps.inventory.models import Stock
 from apps.payments.models import Payment
 from apps.payments.services.currency_service import CurrencyService
@@ -230,11 +231,16 @@ class DashboardService:
         }
 
     @staticmethod
-    def get_financial_intelligence(tenant):
+    def get_financial_intelligence(tenant, days: int = 30):
         """
-        Calculates financial health, reconciliation, and debt aging normalized to tenant.base_currency.
+        Calculates financial health, P&L (Gross & Net Profit after Expenses),
+        expense categories, daily cashflow, reconciliation, and debt aging
+        normalized to tenant.base_currency.
         """
+        days = max(1, min(days, 365))
         now = timezone.now()
+        today = now.date()
+        start_date = today - timedelta(days=days - 1)
         base_currency = getattr(tenant, "base_currency", None) or "CDF"
 
         legacy_15 = now - timedelta(days=15)
@@ -246,52 +252,152 @@ class DashboardService:
             overdue=Sum("amount", filter=Q(created_at__lt=legacy_30)),
         )
 
+        # Daily buckets for cashflow chart
+        daily_map: dict[str, dict] = {}
+        for i in range(days):
+            d = start_date + timedelta(days=i)
+            key = d.isoformat()
+            daily_map[key] = {
+                "date": key,
+                "revenue": 0.0,
+                "cogs": 0.0,
+                "expenses": 0.0,
+                "net_profit": 0.0,
+            }
+
         items_qs = SaleItem.objects.filter(
             sale__tenant=tenant,
             sale__status__in=ACTIVE_SALE_STATUSES,
+            sale__created_at__date__gte=start_date,
         ).select_related("sale", "variant")
 
         revenue = 0.0
-        cost = 0.0
+        cogs = 0.0
         for item in items_qs:
             sale_curr = item.sale.currency or base_currency
-            revenue += _to_base(tenant, item.subtotal, sale_curr)
+            rev_val = _to_base(tenant, item.subtotal, sale_curr)
+            revenue += rev_val
+
+            cost_val = 0.0
             if item.variant and item.variant.cost_price:
                 cost_curr = item.variant.cost_price_currency or base_currency
-                cost += _to_base(tenant, (item.quantity or 0) * item.variant.cost_price, cost_curr)
+                cost_val = _to_base(tenant, (item.quantity or 0) * item.variant.cost_price, cost_curr)
+                cogs += cost_val
 
-        profit = revenue - cost
-        margin = (profit / revenue * 100) if revenue > 0 else 0.0
+            d_key = item.sale.created_at.date().isoformat()
+            if d_key in daily_map:
+                daily_map[d_key]["revenue"] += rev_val
+                daily_map[d_key]["cogs"] += cost_val
 
-        sales_qs = Sale.objects.filter(tenant=tenant, status__in=ACTIVE_SALE_STATUSES).only(
-            "total_amount",
-            "currency",
+        # Operating expenses in period
+        expenses_qs = Expense.objects.filter(
+            tenant=tenant,
+            date__gte=start_date,
+            date__lte=today,
+        ).select_related("category")
+
+        operating_expenses = 0.0
+        expense_cat_map: dict[str, dict] = {}
+        for exp in expenses_qs:
+            exp_val = float(exp.amount or 0)
+            operating_expenses += exp_val
+            cat_name = exp.category.name if exp.category else "Uncategorized"
+            bucket = expense_cat_map.setdefault(
+                cat_name,
+                {"category": cat_name, "amount": 0.0, "count": 0},
+            )
+            bucket["amount"] += exp_val
+            bucket["count"] += 1
+
+            d_key = exp.date.isoformat()
+            if d_key in daily_map:
+                daily_map[d_key]["expenses"] += exp_val
+
+        gross_profit = revenue - cogs
+        gross_margin = (gross_profit / revenue * 100) if revenue > 0 else 0.0
+        net_profit = gross_profit - operating_expenses
+        net_margin = (net_profit / revenue * 100) if revenue > 0 else 0.0
+
+        cashflow_series = []
+        for row in daily_map.values():
+            day_net = (row["revenue"] - row["cogs"]) - row["expenses"]
+            cashflow_series.append(
+                {
+                    "date": row["date"],
+                    "revenue": round(row["revenue"], 2),
+                    "expenses": round(row["expenses"], 2),
+                    "net_profit": round(day_net, 2),
+                }
+            )
+
+        expenses_by_category = sorted(
+            [
+                {
+                    "category": b["category"],
+                    "amount": round(b["amount"], 2),
+                    "count": b["count"],
+                    "pct": round((b["amount"] / operating_expenses * 100) if operating_expenses > 0 else 0.0, 1),
+                }
+                for b in expense_cat_map.values()
+            ],
+            key=lambda x: x["amount"],
+            reverse=True,
         )
+
+        sales_qs = Sale.objects.filter(
+            tenant=tenant,
+            status__in=ACTIVE_SALE_STATUSES,
+            created_at__date__gte=start_date,
+        ).only("total_amount", "currency")
         total_sales = sum(_to_base(tenant, s.total_amount, s.currency) for s in sales_qs)
 
         payments_qs = Payment.objects.filter(
             tenant=tenant,
             status=Payment.PaymentStatus.SUCCESS,
+            created_at__date__gte=start_date,
         ).only("amount", "currency")
         total_payments = sum(_to_base(tenant, p.amount, p.currency) for p in payments_qs)
 
+        top_debtors = [
+            {
+                "id": str(c.id),
+                "name": c.name,
+                "phone": c.phone,
+                "total_debt": round(float(c.total_debt or 0), 2),
+                "credit_limit": round(float(c.credit_limit or 0), 2),
+            }
+            for c in Customer.objects.filter(
+                tenant=tenant,
+                total_debt__gt=0,
+            ).order_by("-total_debt")[:10]
+        ]
+
         return {
+            "days": days,
+            "currency": base_currency,
             "debt_aging": {
-                "0_15_days": float(aging["current"] or 0),
-                "16_30_days": float(aging["period_2"] or 0),
-                "30p_days": float(aging["overdue"] or 0),
+                "0_15_days": round(float(aging["current"] or 0), 2),
+                "16_30_days": round(float(aging["period_2"] or 0), 2),
+                "30p_days": round(float(aging["overdue"] or 0), 2),
                 "currency": base_currency,
             },
             "profitability": {
                 "revenue": round(revenue, 2),
-                "gross_profit": round(profit, 2),
-                "margin_percentage": round(float(margin), 2),
+                "cogs": round(cogs, 2),
+                "gross_profit": round(gross_profit, 2),
+                "margin_percentage": round(float(gross_margin), 2),
+                "operating_expenses": round(operating_expenses, 2),
+                "net_profit": round(net_profit, 2),
+                "net_margin_percentage": round(float(net_margin), 2),
             },
             "reconciliation": {
                 "total_sales": round(total_sales, 2),
                 "total_collected": round(total_payments, 2),
                 "variance": round(total_sales - total_payments, 2),
             },
+            "expenses_by_category": expenses_by_category,
+            "cashflow_series": cashflow_series,
+            "top_debtors": top_debtors,
         }
 
     @staticmethod
@@ -563,4 +669,233 @@ class DashboardService:
             "by_payment_method": by_payment_method,
             "by_currency": by_currency,
             "top_products": top_products,
+        }
+
+    @staticmethod
+    def get_inventory_intelligence(tenant, days: int = 30):
+        """
+        Deep inventory intelligence for local merchants:
+        - Multi-warehouse cost & retail valuation normalized to tenant.base_currency
+        - Stock health breakdown (healthy, low_stock, out_of_stock)
+        - Category capital distribution
+        - Restock urgency table with Days of Cover from recent sales velocity
+        - Slow / dead stock table ranked by frozen working capital
+        """
+        days = max(1, min(days, 365))
+        base_currency = getattr(tenant, "base_currency", None) or "CDF"
+        today = timezone.now().date()
+        start_date = today - timedelta(days=days - 1)
+
+        # Sales velocity per variant over the period
+        velocity_rows = (
+            SaleItem.objects.filter(
+                sale__tenant=tenant,
+                sale__status__in=ACTIVE_SALE_STATUSES,
+                sale__created_at__date__gte=start_date,
+                variant__isnull=False,
+            )
+            .values("variant_id")
+            .annotate(units_sold=Coalesce(Sum("quantity"), Value(0, output_field=DecimalField())))
+        )
+        sold_map: dict = {row["variant_id"]: float(row["units_sold"] or 0) for row in velocity_rows}
+
+        active_stocks = Stock.objects.filter(
+            tenant=tenant,
+            variant__is_active=True,
+            variant__is_deleted=False,
+            variant__product__is_deleted=False,
+        ).select_related(
+            "warehouse",
+            "variant",
+            "variant__product",
+            "variant__product__category",
+        )
+
+        total_cost_val = 0.0
+        total_retail_val = 0.0
+        warehouse_map: dict[str, dict] = {}
+        category_map: dict[str, dict] = {}
+        variant_map: dict = {}
+
+        for row in active_stocks:
+            variant = row.variant
+            qty = float(row.quantity or 0)
+            threshold = float(row.low_stock_threshold or 5)
+            cost_unit = _to_base(tenant, variant.cost_price or 0, variant.cost_price_currency or base_currency)
+            retail_unit = _to_base(tenant, variant.price or 0, variant.price_currency or base_currency)
+            row_cost = max(0.0, qty) * cost_unit
+            row_retail = max(0.0, qty) * retail_unit
+
+            total_cost_val += row_cost
+            total_retail_val += row_retail
+
+            # Warehouse aggregation
+            wh_name = row.warehouse.name if row.warehouse else "Default"
+            wh_bucket = warehouse_map.setdefault(
+                wh_name,
+                {
+                    "warehouse": wh_name,
+                    "total_units": 0.0,
+                    "cost_value": 0.0,
+                    "retail_value": 0.0,
+                    "low_stock": 0,
+                    "out_of_stock": 0,
+                },
+            )
+            wh_bucket["total_units"] += qty
+            wh_bucket["cost_value"] += row_cost
+            wh_bucket["retail_value"] += row_retail
+            if qty <= 0:
+                wh_bucket["out_of_stock"] += 1
+            elif qty <= threshold:
+                wh_bucket["low_stock"] += 1
+
+            # Category aggregation
+            cat_name = variant.product.category.name if variant.product.category else "Uncategorized"
+            cat_bucket = category_map.setdefault(
+                cat_name,
+                {"name": cat_name, "cost_value": 0.0, "retail_value": 0.0, "units": 0.0, "variant_ids": set()},
+            )
+            cat_bucket["cost_value"] += row_cost
+            cat_bucket["retail_value"] += row_retail
+            cat_bucket["units"] += qty
+            cat_bucket["variant_ids"].add(variant.id)
+
+            # Variant aggregation across warehouses
+            v_bucket = variant_map.setdefault(
+                variant.id,
+                {
+                    "variant_id": str(variant.id),
+                    "name": variant.product.name,
+                    "sku": variant.sku,
+                    "category": cat_name,
+                    "unit": variant.unit_of_measure or "Piece",
+                    "stock_qty": 0.0,
+                    "threshold": 0.0,
+                    "cost_value": 0.0,
+                    "retail_value": 0.0,
+                    "sold_units": sold_map.get(variant.id, 0.0),
+                },
+            )
+            v_bucket["stock_qty"] += qty
+            v_bucket["threshold"] += threshold
+            v_bucket["cost_value"] += row_cost
+            v_bucket["retail_value"] += row_retail
+
+        healthy = 0
+        low_stock = 0
+        out_of_stock = 0
+        restock_alerts = []
+        slow_movers = []
+        frozen_capital_total = 0.0
+
+        for v in variant_map.values():
+            qty = v["stock_qty"]
+            threshold = v["threshold"]
+            sold = v["sold_units"]
+            avg_daily = sold / days if days > 0 else 0.0
+            days_of_cover = round(qty / avg_daily, 1) if avg_daily > 0 else None
+
+            if qty <= 0:
+                out_of_stock += 1
+                status = "out_of_stock"
+            elif qty <= threshold:
+                low_stock += 1
+                status = "low_stock"
+            else:
+                healthy += 1
+                status = "healthy"
+
+            if status in ("out_of_stock", "low_stock") or (days_of_cover is not None and days_of_cover < 14):
+                restock_alerts.append(
+                    {
+                        "variant_id": v["variant_id"],
+                        "name": v["name"],
+                        "sku": v["sku"],
+                        "category": v["category"],
+                        "unit": v["unit"],
+                        "stock_qty": round(qty, 2),
+                        "threshold": round(threshold, 2),
+                        "avg_daily_units": round(avg_daily, 2),
+                        "days_of_cover": days_of_cover,
+                        "status": status,
+                    }
+                )
+
+            if qty > 0 and sold == 0:
+                frozen_capital_total += v["cost_value"]
+                slow_movers.append(
+                    {
+                        "variant_id": v["variant_id"],
+                        "name": v["name"],
+                        "sku": v["sku"],
+                        "category": v["category"],
+                        "unit": v["unit"],
+                        "stock_qty": round(qty, 2),
+                        "cost_value": round(v["cost_value"], 2),
+                        "retail_value": round(v["retail_value"], 2),
+                    }
+                )
+
+        # Sort restock alerts: out_of_stock first, then lowest days_of_cover / stock_qty
+        restock_alerts.sort(
+            key=lambda x: (
+                0 if x["status"] == "out_of_stock" else (1 if x["status"] == "low_stock" else 2),
+                x["days_of_cover"] if x["days_of_cover"] is not None else 9999,
+                x["stock_qty"],
+            )
+        )
+        slow_movers.sort(key=lambda x: x["cost_value"], reverse=True)
+
+        by_warehouse = sorted(
+            [
+                {
+                    "warehouse": w["warehouse"],
+                    "total_units": round(w["total_units"], 2),
+                    "cost_value": round(w["cost_value"], 2),
+                    "retail_value": round(w["retail_value"], 2),
+                    "low_stock": w["low_stock"],
+                    "out_of_stock": w["out_of_stock"],
+                }
+                for w in warehouse_map.values()
+            ],
+            key=lambda x: x["cost_value"],
+            reverse=True,
+        )
+
+        by_category = sorted(
+            [
+                {
+                    "name": c["name"],
+                    "cost_value": round(c["cost_value"], 2),
+                    "retail_value": round(c["retail_value"], 2),
+                    "units": round(c["units"], 2),
+                    "item_count": len(c["variant_ids"]),
+                }
+                for c in category_map.values()
+            ],
+            key=lambda x: x["cost_value"],
+            reverse=True,
+        )
+
+        return {
+            "days": days,
+            "currency": base_currency,
+            "valuation": {
+                "cost_value": round(total_cost_val, 2),
+                "retail_value": round(total_retail_val, 2),
+                "potential_profit": round(total_retail_val - total_cost_val, 2),
+                "frozen_capital": round(frozen_capital_total, 2),
+            },
+            "health": {
+                "total_variants": len(variant_map),
+                "healthy": healthy,
+                "low_stock": low_stock,
+                "out_of_stock": out_of_stock,
+                "slow_movers_count": len(slow_movers),
+            },
+            "by_warehouse": by_warehouse,
+            "by_category": by_category,
+            "restock_alerts": restock_alerts[:15],
+            "slow_movers": slow_movers[:15],
         }
