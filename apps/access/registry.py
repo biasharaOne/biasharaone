@@ -21,6 +21,8 @@ ROLE_CAPABILITIES = {
         "reports.inventory.view",
         "reports.financials.view",
         "reports.export.view",
+        "devices.view",
+        "devices.manage",
     ],
     UserRole.STAFF_MANAGER: [
         "users.view",
@@ -35,6 +37,8 @@ ROLE_CAPABILITIES = {
         "reports.view",
         "reports.summary.view",
         "reports.inventory.view",
+        "devices.view",
+        "devices.manage",
     ],
     UserRole.STAFF_CASHIER: [
         "users.view",
