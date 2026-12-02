@@ -112,3 +112,55 @@ class TenantMeAPIView(GenericAPIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+
+DEFAULT_POS_SETTINGS = {
+    "paper_size": "80mm",
+    "receipt_header": "",
+    "receipt_footer": "Merci pour votre visite !",
+    "show_dual_currency": True,
+    "allow_credit_sales": True,
+    "allow_discounts": True,
+    "allow_out_of_stock": False,
+}
+
+
+class TenantPosSettingsAPIView(GenericAPIView):
+    """
+    Manage POS receipt & checkout rules stored under Tenant.settings['pos'].
+    """
+
+    authentication_classes = [JWTCookieAuthentication]
+    permission_classes = [IsTenantOwnerOrAdmin]
+    serializer_class = TenantSerializer
+
+    def _merged(self, tenant) -> dict:
+        raw = tenant.settings if isinstance(tenant.settings, dict) else {}
+        stored = raw.get("pos", {}) if isinstance(raw.get("pos"), dict) else {}
+        return {**DEFAULT_POS_SETTINGS, **stored}
+
+    def get(self, request, *args, **kwargs):
+        tenant = request.user.tenant
+        if not tenant:
+            return Response({"detail": "No tenant associated with this user."}, status=403)
+        return Response(self._merged(tenant))
+
+    def patch(self, request, *args, **kwargs):
+        tenant = request.user.tenant
+        if not tenant:
+            return Response({"detail": "No tenant associated with this user."}, status=403)
+
+        current = self._merged(tenant)
+        allowed_keys = set(DEFAULT_POS_SETTINGS.keys())
+        for k, v in request.data.items():
+            if k in allowed_keys:
+                current[k] = v
+
+        if current.get("paper_size") not in ("58mm", "80mm"):
+            current["paper_size"] = "80mm"
+
+        settings_obj = dict(tenant.settings) if isinstance(tenant.settings, dict) else {}
+        settings_obj["pos"] = current
+        tenant.settings = settings_obj
+        tenant.save(update_fields=["settings"])
+        return Response(current)
