@@ -1335,3 +1335,144 @@ class DashboardService:
                 "total_customer_debt": round(total_customer_debt, 2),
             },
         }
+
+    @staticmethod
+    def get_pos_z_report(tenant, target_date=None):
+        """
+        Daily Z-Report & Cashier Shift Breakdown for a given date (defaults to today),
+        reconciling sales and payment channels normalized to tenant.base_currency.
+        """
+        base_currency = getattr(tenant, "base_currency", None) or "CDF"
+        report_date = target_date or timezone.now().date()
+
+        sales_qs = (
+            Sale.objects.filter(
+                tenant=tenant,
+                status__in=ACTIVE_SALE_STATUSES,
+                created_at__date=report_date,
+            )
+            .select_related("user")
+            .order_by("created_at")
+        )
+
+        payments_qs = Payment.objects.filter(
+            tenant=tenant,
+            status=Payment.PaymentStatus.SUCCESS,
+            sale__created_at__date=report_date,
+        ).select_related("sale", "sale__user")
+
+        payments_by_sale: dict = {}
+        for p in payments_qs:
+            if not p.sale_id:
+                continue
+            bucket = payments_by_sale.setdefault(
+                p.sale_id,
+                {"cash": 0.0, "mobile_money": 0.0, "card": 0.0, "other": 0.0},
+            )
+            amt = _to_base(tenant, p.amount, p.currency)
+            method = (p.method or "").upper()
+            if method == "CASH":
+                bucket["cash"] += amt
+            elif method in ("MOBILE_MONEY", "MOMO"):
+                bucket["mobile_money"] += amt
+            elif method == "CARD":
+                bucket["card"] += amt
+            else:
+                bucket["other"] += amt
+
+        total_sales = 0.0
+        cash_collected = 0.0
+        mobile_money_collected = 0.0
+        card_collected = 0.0
+        credit_given = 0.0
+        orders_count = 0
+
+        shift_map: dict[str, dict] = {}
+        for s in sales_qs:
+            rev = _to_base(tenant, s.total_amount, s.currency)
+            debt = _to_base(tenant, s.debt_amount, s.currency)
+            p_info = payments_by_sale.get(s.id)
+            if p_info:
+                s_cash = p_info["cash"]
+                s_momo = p_info["mobile_money"]
+                s_card = p_info["card"] + p_info["other"]
+            else:
+                # Fallback if paid_amount was recorded directly on Sale
+                s_cash = _to_base(tenant, s.paid_amount, s.currency)
+                s_momo = 0.0
+                s_card = 0.0
+
+            total_sales += rev
+            cash_collected += s_cash
+            mobile_money_collected += s_momo
+            card_collected += s_card
+            credit_given += debt
+            orders_count += 1
+
+            u = s.user
+            staff_key = str(u.id) if u else "unassigned"
+            staff_name = (
+                (getattr(u, "username", None) or u.email or "Staff")
+                if u
+                else "System / Unassigned"
+            )
+            bucket = shift_map.setdefault(
+                staff_key,
+                {
+                    "staff_id": staff_key,
+                    "name": staff_name,
+                    "first_sale_at": s.created_at,
+                    "last_sale_at": s.created_at,
+                    "orders_count": 0,
+                    "cash_collected": 0.0,
+                    "mobile_money_collected": 0.0,
+                    "card_collected": 0.0,
+                    "credit_given": 0.0,
+                    "total_sales": 0.0,
+                },
+            )
+            if s.created_at < bucket["first_sale_at"]:
+                bucket["first_sale_at"] = s.created_at
+            if s.created_at > bucket["last_sale_at"]:
+                bucket["last_sale_at"] = s.created_at
+            bucket["orders_count"] += 1
+            bucket["cash_collected"] += s_cash
+            bucket["mobile_money_collected"] += s_momo
+            bucket["card_collected"] += s_card
+            bucket["credit_given"] += debt
+            bucket["total_sales"] += rev
+
+        cashier_shifts = sorted(
+            [
+                {
+                    "staff_id": b["staff_id"],
+                    "name": b["name"],
+                    "first_sale_at": b["first_sale_at"].isoformat(),
+                    "last_sale_at": b["last_sale_at"].isoformat(),
+                    "orders_count": b["orders_count"],
+                    "cash_collected": round(b["cash_collected"], 2),
+                    "mobile_money_collected": round(b["mobile_money_collected"], 2),
+                    "card_collected": round(b["card_collected"], 2),
+                    "credit_given": round(b["credit_given"], 2),
+                    "total_sales": round(b["total_sales"], 2),
+                }
+                for b in shift_map.values()
+            ],
+            key=lambda x: x["total_sales"],
+            reverse=True,
+        )
+
+        return {
+            "date": report_date.isoformat(),
+            "currency": base_currency,
+            "summary": {
+                "total_sales": round(total_sales, 2),
+                "orders_count": orders_count,
+                "cash_collected": round(cash_collected, 2),
+                "mobile_money_collected": round(mobile_money_collected, 2),
+                "card_collected": round(card_collected, 2),
+                "credit_given": round(credit_given, 2),
+                "expected_drawer_cash": round(cash_collected, 2),
+            },
+            "cashier_shifts": cashier_shifts,
+        }
