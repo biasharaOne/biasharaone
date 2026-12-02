@@ -14,8 +14,11 @@ class APIMonitoringMiddleware(MiddlewareMixin):
     def process_request(self, request):
         if request.path.startswith("/api/"):
             request.start_time = time.time()
-            # Estimate request body size (headers + body)
-            request.bandwidth_in = len(request.body) if request.body else 0
+            # Estimate request body size from Content-Length without buffering multipart uploads
+            try:
+                request.bandwidth_in = int(request.META.get("CONTENT_LENGTH") or 0)
+            except (TypeError, ValueError):
+                request.bandwidth_in = 0
 
     def process_response(self, request, response):
         if request.path.startswith("/api/") and hasattr(request, "start_time"):
