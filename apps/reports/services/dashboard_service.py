@@ -899,3 +899,295 @@ class DashboardService:
             "restock_alerts": restock_alerts[:15],
             "slow_movers": slow_movers[:15],
         }
+
+    @staticmethod
+    def get_customer_intelligence(tenant, days: int = 30):
+        """
+        Customer & Retention intelligence for local merchants:
+        - Registered vs. Walk-in revenue & order share
+        - Repeat buyer rate & average customer spend
+        - Customer segments (VIP, Repeat, One-Time, Dormant)
+        - Daily customer acquisition vs. returning orders trend
+        - Top customers by period spend & At-Risk dormant customers
+        """
+        days = max(1, min(days, 365))
+        base_currency = getattr(tenant, "base_currency", None) or "CDF"
+        today = timezone.now().date()
+        start_date = today - timedelta(days=days - 1)
+        dormant_cutoff = today - timedelta(days=30)
+
+        period_sales = Sale.objects.filter(
+            tenant=tenant,
+            status__in=ACTIVE_SALE_STATUSES,
+            created_at__date__gte=start_date,
+        ).select_related("customer")
+
+        registered_revenue = 0.0
+        walkin_revenue = 0.0
+        registered_orders = 0
+        walkin_orders = 0
+
+        daily_acq_map: dict[str, dict] = {}
+        for i in range(days):
+            d = start_date + timedelta(days=i)
+            key = d.isoformat()
+            daily_acq_map[key] = {"date": key, "new_customers": 0, "registered_orders": 0}
+
+        period_cust_map: dict = {}
+        for sale in period_sales:
+            rev = _to_base(tenant, sale.total_amount, sale.currency)
+            d_key = sale.created_at.date().isoformat()
+            if sale.customer_id and sale.customer:
+                registered_revenue += rev
+                registered_orders += 1
+                if d_key in daily_acq_map:
+                    daily_acq_map[d_key]["registered_orders"] += 1
+                c = sale.customer
+                bucket = period_cust_map.setdefault(
+                    c.id,
+                    {
+                        "id": str(c.id),
+                        "name": c.name,
+                        "phone": c.phone,
+                        "orders": 0,
+                        "total_spend": 0.0,
+                        "total_debt": float(c.total_debt or 0),
+                        "last_visit": sale.created_at.date(),
+                    },
+                )
+                bucket["orders"] += 1
+                bucket["total_spend"] += rev
+                if sale.created_at.date() > bucket["last_visit"]:
+                    bucket["last_visit"] = sale.created_at.date()
+            else:
+                walkin_revenue += rev
+                walkin_orders += 1
+
+        # New customers acquired in period
+        new_customers_qs = Customer.objects.filter(
+            tenant=tenant,
+            created_at__date__gte=start_date,
+        ).only("id", "created_at")
+        new_customers_count = 0
+        for cust in new_customers_qs:
+            new_customers_count += 1
+            d_key = cust.created_at.date().isoformat()
+            if d_key in daily_acq_map:
+                daily_acq_map[d_key]["new_customers"] += 1
+
+        # All-time customer purchase history for segmentation & dormant detection
+        all_cust_sales = Sale.objects.filter(
+            tenant=tenant,
+            status__in=ACTIVE_SALE_STATUSES,
+            customer__isnull=False,
+        ).select_related("customer")
+
+        history_map: dict = {}
+        for sale in all_cust_sales:
+            c = sale.customer
+            if not c:
+                continue
+            rev = _to_base(tenant, sale.total_amount, sale.currency)
+            s_date = sale.created_at.date()
+            h = history_map.setdefault(
+                c.id,
+                {
+                    "id": str(c.id),
+                    "name": c.name,
+                    "phone": c.phone,
+                    "orders": 0,
+                    "historical_spend": 0.0,
+                    "last_visit": s_date,
+                },
+            )
+            h["orders"] += 1
+            h["historical_spend"] += rev
+            if s_date > h["last_visit"]:
+                h["last_visit"] = s_date
+
+        vip_count = 0
+        repeat_count = 0
+        one_time_count = 0
+        dormant_count = 0
+        at_risk_list = []
+
+        for h in history_map.values():
+            is_dormant = h["last_visit"] < dormant_cutoff
+            if is_dormant:
+                dormant_count += 1
+                at_risk_list.append(
+                    {
+                        "id": h["id"],
+                        "name": h["name"],
+                        "phone": h["phone"],
+                        "orders": h["orders"],
+                        "historical_spend": round(h["historical_spend"], 2),
+                        "last_visit": h["last_visit"].isoformat(),
+                        "days_since_last": (today - h["last_visit"]).days,
+                    }
+                )
+            elif h["orders"] >= 3:
+                vip_count += 1
+            elif h["orders"] == 2:
+                repeat_count += 1
+            else:
+                one_time_count += 1
+
+        total_buying_customers = len(history_map)
+        repeat_buyers = sum(1 for h in history_map.values() if h["orders"] >= 2)
+        repeat_rate_pct = (
+            (repeat_buyers / total_buying_customers * 100) if total_buying_customers > 0 else 0.0
+        )
+
+        active_customers_count = len(period_cust_map)
+        avg_customer_spend = (
+            (registered_revenue / active_customers_count) if active_customers_count > 0 else 0.0
+        )
+        total_revenue = registered_revenue + walkin_revenue
+        registered_share_pct = (
+            (registered_revenue / total_revenue * 100) if total_revenue > 0 else 0.0
+        )
+
+        top_customers = sorted(
+            [
+                {
+                    "id": b["id"],
+                    "name": b["name"],
+                    "phone": b["phone"],
+                    "orders": b["orders"],
+                    "total_spend": round(b["total_spend"], 2),
+                    "avg_basket": round(b["total_spend"] / b["orders"], 2) if b["orders"] > 0 else 0.0,
+                    "total_debt": round(b["total_debt"], 2),
+                    "last_visit": b["last_visit"].isoformat(),
+                }
+                for b in period_cust_map.values()
+            ],
+            key=lambda x: x["total_spend"],
+            reverse=True,
+        )[:10]
+
+        at_risk_list.sort(key=lambda x: x["historical_spend"], reverse=True)
+
+        return {
+            "summary": {
+                "days": days,
+                "currency": base_currency,
+                "active_customers": active_customers_count,
+                "new_customers": new_customers_count,
+                "repeat_rate_pct": round(repeat_rate_pct, 1),
+                "avg_customer_spend": round(avg_customer_spend, 2),
+                "registered_revenue": round(registered_revenue, 2),
+                "walkin_revenue": round(walkin_revenue, 2),
+                "registered_orders": registered_orders,
+                "walkin_orders": walkin_orders,
+                "registered_share_pct": round(registered_share_pct, 1),
+            },
+            "segments": [
+                {"segment": "VIP (3+)", "key": "vip", "count": vip_count},
+                {"segment": "Repeat (2)", "key": "repeat", "count": repeat_count},
+                {"segment": "One-Time", "key": "one_time", "count": one_time_count},
+                {"segment": "Dormant (30d+)", "key": "dormant", "count": dormant_count},
+            ],
+            "acquisition_series": list(daily_acq_map.values()),
+            "top_customers": top_customers,
+            "at_risk_customers": at_risk_list[:10],
+        }
+
+    @staticmethod
+    def get_staff_intelligence(tenant, days: int = 30):
+        """
+        Staff & Cashier performance intelligence:
+        - Orders, revenue, collected cash, credit extended, and avg basket per staff user
+        """
+        days = max(1, min(days, 365))
+        base_currency = getattr(tenant, "base_currency", None) or "CDF"
+        today = timezone.now().date()
+        start_date = today - timedelta(days=days - 1)
+
+        sales_qs = Sale.objects.filter(
+            tenant=tenant,
+            status__in=ACTIVE_SALE_STATUSES,
+            created_at__date__gte=start_date,
+        ).select_related("user")
+
+        staff_map: dict[str, dict] = {}
+        total_revenue = 0.0
+        total_orders = 0
+
+        for sale in sales_qs:
+            rev = _to_base(tenant, sale.total_amount, sale.currency)
+            paid = _to_base(tenant, sale.paid_amount, sale.currency)
+            debt = _to_base(tenant, sale.debt_amount, sale.currency)
+            total_revenue += rev
+            total_orders += 1
+
+            u = sale.user
+            staff_key = str(u.id) if u else "unassigned"
+            staff_name = (
+                (getattr(u, "username", None) or u.email or "Staff")
+                if u
+                else "System / Unassigned"
+            )
+            staff_email = (u.email or "") if u else ""
+            staff_role = (getattr(u, "role", "") or "") if u else ""
+
+            bucket = staff_map.setdefault(
+                staff_key,
+                {
+                    "staff_id": staff_key,
+                    "name": staff_name,
+                    "email": staff_email,
+                    "role": staff_role,
+                    "orders_count": 0,
+                    "revenue": 0.0,
+                    "collected": 0.0,
+                    "credit_given": 0.0,
+                },
+            )
+            bucket["orders_count"] += 1
+            bucket["revenue"] += rev
+            bucket["collected"] += paid
+            bucket["credit_given"] += debt
+
+        staff_series = sorted(
+            [
+                {
+                    "staff_id": b["staff_id"],
+                    "name": b["name"],
+                    "email": b["email"],
+                    "role": b["role"],
+                    "orders_count": b["orders_count"],
+                    "revenue": round(b["revenue"], 2),
+                    "collected": round(b["collected"], 2),
+                    "credit_given": round(b["credit_given"], 2),
+                    "avg_basket": round(b["revenue"] / b["orders_count"], 2)
+                    if b["orders_count"] > 0
+                    else 0.0,
+                    "share_pct": round((b["revenue"] / total_revenue * 100), 1)
+                    if total_revenue > 0
+                    else 0.0,
+                }
+                for b in staff_map.values()
+            ],
+            key=lambda x: x["revenue"],
+            reverse=True,
+        )
+
+        active_staff_count = len(staff_series)
+        top_performer = staff_series[0]["name"] if staff_series else "—"
+        avg_orders_per_staff = (
+            round(total_orders / active_staff_count, 1) if active_staff_count > 0 else 0.0
+        )
+
+        return {
+            "summary": {
+                "days": days,
+                "currency": base_currency,
+                "active_staff_count": active_staff_count,
+                "top_performer": top_performer,
+                "total_revenue": round(total_revenue, 2),
+                "total_orders": total_orders,
+                "avg_orders_per_staff": avg_orders_per_staff,
+            },
+            "staff_series": staff_series,
+        }
