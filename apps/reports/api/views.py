@@ -133,6 +133,16 @@ class DashboardStaffIntelligenceAPIView(GenericAPIView):
         return Response(data)
 
 
+class DashboardHomeAPIView(GenericAPIView):
+    permission_classes = [HasCapabilityPermission("reports.view")]  # type: ignore[list-item]
+    serializer_class = DashboardResponseSerializer
+
+    def get(self, request, *args, **kwargs):
+        tenant = request.user.tenant
+        data = DashboardService.get_home_summary(tenant)
+        return Response(data)
+
+
 # --- EXPORT API VIEWS ---
 
 
