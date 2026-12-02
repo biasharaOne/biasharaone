@@ -105,6 +105,13 @@ class SaleService:
             elif ctx.payment_method != Sale.PaymentMethod.MIXED:
                 ctx.payment_method = Sale.PaymentMethod.MIXED
 
+        if debt_amount <= 0:
+            sale_status = Sale.SaleStatus.PAID
+        elif paid_amount_in_sale_currency > 0:
+            sale_status = Sale.SaleStatus.PARTIALLY_PAID
+        else:
+            sale_status = Sale.SaleStatus.PENDING_PAYMENT
+
         # 3. Create Sale Header
         sale = Sale.objects.create(
             tenant=ctx.tenant,
@@ -116,6 +123,7 @@ class SaleService:
             currency=ctx.currency,
             effective_exchange_rate=rate,
             payment_method=ctx.payment_method,
+            status=sale_status,
             reference=ctx.reference,
             metadata=ctx.metadata,
         )
@@ -145,6 +153,8 @@ class SaleService:
                 quantity_change=-item_data["quantity"],
                 user=ctx.user,
                 movement_type=StockMovement.MovementType.SALE,
+                unit_cost=item_data["variant"].cost_price,
+                currency=item_data["variant"].cost_price_currency,
                 reference=f"SALE-{sale.id}",
                 metadata={"sale_id": str(sale.id)},
             )
