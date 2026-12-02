@@ -5,6 +5,7 @@ from .views import DashboardChartAPIView
 from .views import DashboardDistributionAPIView
 from .views import DashboardFinancialsAPIView
 from .views import DashboardInventoryAPIView
+from .views import DashboardInventoryIntelligenceAPIView
 from .views import DashboardSalesIntelligenceAPIView
 from .views import DashboardSummaryAPIView
 from .views import ExportBackupAPIView
@@ -24,6 +25,7 @@ urlpatterns = [
     path("dashboard/distribution/", DashboardDistributionAPIView.as_view(), name="dashboard-distribution"),
     path("dashboard/chart/", DashboardChartAPIView.as_view(), name="dashboard-chart"),
     path("dashboard/inventory/", DashboardInventoryAPIView.as_view(), name="dashboard-inventory"),
+    path("dashboard/inventory-intelligence/", DashboardInventoryIntelligenceAPIView.as_view(), name="dashboard-inventory-intelligence"),
     path("dashboard/financials/", DashboardFinancialsAPIView.as_view(), name="dashboard-financials"),
     path("dashboard/sales-intelligence/", DashboardSalesIntelligenceAPIView.as_view(), name="dashboard-sales-intelligence"),
     # Export
