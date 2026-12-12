@@ -75,10 +75,114 @@ class InvoiceViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
 
 class InvoiceVerificationAPIView(APIView):
     """
-    Verifies the authenticity of an uploaded invoice file.
+    Verifies the authenticity of an invoice (uploaded file via POST or QR link via GET)
+    or a POS receipt (QR link via GET).
     """
 
-    permission_classes = [permissions.IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated()]
+
+    def get(self, request, *args, **kwargs):
+        doc_type = request.query_params.get("type", "invoice")
+        sig = (request.query_params.get("sig") or "").strip()
+
+        if doc_type == "invoice":
+            number = (request.query_params.get("number") or "").strip()
+            if not number or not sig:
+                return Response(
+                    {"authentic": False, "message": "Invoice number and signature are required."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            invoice = Invoice.objects.select_related("tenant").filter(number=number).first()
+            if not invoice:
+                return Response(
+                    {"authentic": False, "message": "Invoice not found."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+            expected_payload = {
+                "number": invoice.number,
+                "tenant": str(invoice.tenant_id),
+                "source_id": str(invoice.source_object_id),
+            }
+            if not InvoiceSecurity.verify_signature(expected_payload, sig) or invoice.signature != sig:
+                return Response(
+                    {"authentic": False, "message": "Invalid invoice signature."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            return Response(
+                {
+                    "authentic": True,
+                    "type": "invoice",
+                    "document": {
+                        "number": invoice.number,
+                        "tenant_name": invoice.tenant.name,
+                        "created_at": invoice.created_at,
+                        "document_type": invoice.document_type,
+                        "signature": invoice.signature,
+                    },
+                    "message": "Invoice verified successfully.",
+                }
+            )
+
+        if doc_type == "receipt":
+            from apps.sales.models import Sale
+
+            sale_id = (request.query_params.get("id") or "").strip()
+            if not sale_id or not sig:
+                return Response(
+                    {"authentic": False, "message": "Receipt ID and signature are required."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            sale = Sale.objects.select_related("tenant", "customer").filter(id=sale_id).first()
+            if not sale:
+                return Response(
+                    {"authentic": False, "message": "Receipt not found."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+            expected_sig = InvoiceSecurity.generate_sale_signature(
+                sale_id=str(sale.id),
+                tenant_id=str(sale.tenant_id),
+                total_amount=f"{sale.total_amount:.2f}",
+            )
+            if not InvoiceSecurity.verify_signature(
+                {
+                    "sale_id": str(sale.id),
+                    "tenant": str(sale.tenant_id),
+                    "total_amount": f"{sale.total_amount:.2f}",
+                },
+                sig,
+            ):
+                return Response(
+                    {"authentic": False, "message": "Invalid receipt signature."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            return Response(
+                {
+                    "authentic": True,
+                    "type": "receipt",
+                    "document": {
+                        "id": str(sale.id),
+                        "reference": sale.reference,
+                        "tenant_name": sale.tenant.name,
+                        "customer_name": sale.customer.name if sale.customer else "Walk-in Client",
+                        "total_amount": str(sale.total_amount),
+                        "paid_amount": str(sale.paid_amount),
+                        "currency": sale.currency,
+                        "payment_method": sale.payment_method,
+                        "status": sale.status,
+                        "created_at": sale.created_at,
+                        "signature": expected_sig,
+                    },
+                    "message": "Receipt verified successfully.",
+                }
+            )
+
+        return Response(
+            {"authentic": False, "message": "Unsupported verification document type."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     def post(self, request, *args, **kwargs):
         serializer = InvoiceVerificationSerializer(data=request.data)
