@@ -24,7 +24,7 @@ except ImportError:
 
 class BaseGenerator(ABC):
     @abstractmethod
-    def generate(self, data, language="en", signature="") -> bytes:
+    def generate(self, data, language="en", signature="", qr_payload: str = "") -> bytes:
         pass
 
 
@@ -32,7 +32,7 @@ def _pdf_escape(text: str) -> str:
     return str(text).replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
-def _build_fallback_pdf(data, signature: str = "") -> bytes:
+def _build_fallback_pdf(data, signature: str = "", qr_payload: str = "") -> bytes:
     """
     Pure-Python vector PDF 1.4 generator used when WeasyPrint native libs
     (libpango/libgobject) are unavailable in the runtime container.
@@ -70,6 +70,23 @@ def _build_fallback_pdf(data, signature: str = "") -> bytes:
         stream_cmds.append(f"({_pdf_escape(text)}) Tj")
         y -= font_size + 8
     stream_cmds.append("ET")
+    if qr_payload:
+        from apps.invoices.security import InvoiceSecurity
+
+        matrix = InvoiceSecurity.generate_qr_matrix(qr_payload)
+        if matrix:
+            qr_size = 84.0
+            rows = len(matrix)
+            cell = qr_size / rows
+            origin_x = 480.0
+            origin_y = 60.0
+            stream_cmds.append("0 0 0 rg")
+            for r_idx, row in enumerate(matrix):
+                for c_idx, filled in enumerate(row):
+                    if filled:
+                        x = origin_x + c_idx * cell
+                        y_pos = origin_y + (rows - 1 - r_idx) * cell
+                        stream_cmds.append(f"{x:.2f} {y_pos:.2f} {cell:.2f} {cell:.2f} re f")
     stream_bytes = "\n".join(stream_cmds).encode("latin-1", errors="replace")
 
     objs = [
@@ -106,15 +123,24 @@ def _build_fallback_pdf(data, signature: str = "") -> bytes:
 
 
 class PDFInvoiceGenerator(BaseGenerator):
-    def generate(self, data, language="en", signature="") -> bytes:
+    def generate(self, data, language="en", signature="", qr_payload: str = "") -> bytes:
         if HTML is None:
-            return _build_fallback_pdf(data, signature=signature)
+            return _build_fallback_pdf(data, signature=signature, qr_payload=qr_payload)
+
+        from apps.invoices.security import InvoiceSecurity
+
+        qr_svg = InvoiceSecurity.generate_qr_svg(qr_payload) if qr_payload else ""
 
         # Activate language context
         with translation.override(language):
             html_string = render_to_string(
                 "invoices/invoice_modern.html",
-                {"data": data, "language": language, "signature": signature},
+                {
+                    "data": data,
+                    "language": language,
+                    "signature": signature,
+                    "qr_svg": qr_svg,
+                },
             )
 
             # Use WeasyPrint to generate PDF in memory
@@ -125,7 +151,7 @@ class PDFInvoiceGenerator(BaseGenerator):
 
 
 class ExcelInvoiceGenerator(BaseGenerator):
-    def generate(self, data, language="en", signature="") -> bytes:
+    def generate(self, data, language="en", signature="", qr_payload: str = "") -> bytes:
         output = io.BytesIO()
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
