@@ -23,7 +23,7 @@ def update_variant_cost_on_receipt(sender, instance, created, **kwargs):
         target_currency = variant.cost_price_currency
 
         if supply_currency != target_currency:
-            rate = CurrencyService.get_tenant_rate(tenant)
+            rate = CurrencyService.get_exchange_rate(tenant, supply_currency, target_currency)
             supply_cost = CurrencyService.convert_amount(
                 amount=supply_cost,
                 from_currency=supply_currency,
@@ -50,13 +50,13 @@ def check_low_stock(sender, instance, **kwargs):
 
     total_stock = variant.stocks.filter(tenant=tenant).aggregate(total=Sum("quantity"))["total"] or 0
 
-    if total_stock <= variant.low_stock_threshold:
+    if total_stock <= instance.low_stock_threshold:
         from apps.notifications.services import NotificationHub
         from apps.users.models import User
         from apps.users.models.choices import UserRole
 
         # Find the owner(s) of the tenant to notify
-        owners = User.objects.filter(tenant=tenant, role=UserRole.OWNER)
+        owners = User.objects.filter(tenant=tenant, role=UserRole.TENANT_OWNER)
 
         for owner in owners:
             NotificationHub.trigger(
@@ -66,6 +66,6 @@ def check_low_stock(sender, instance, **kwargs):
                 context={
                     "sku": variant.sku,
                     "stock": str(total_stock),
-                    "threshold": str(variant.low_stock_threshold),
+                    "threshold": str(instance.low_stock_threshold),
                 },
             )

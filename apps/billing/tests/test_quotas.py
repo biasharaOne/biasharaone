@@ -97,7 +97,7 @@ class TestBillingQuotas:
         from apps.tenants.models.tenant import Tenant
 
         UserFactory.create(tenant=tenant, role=UserRole.ADMIN)
-        UserFactory.create(tenant=tenant, role=UserRole.STAFF)
+        UserFactory.create(tenant=tenant, role=UserRole.STAFF_CASHIER)
 
         # Refresh and verify
         tenant = Tenant.objects.select_related("subscription__plan").get(id=tenant.id)

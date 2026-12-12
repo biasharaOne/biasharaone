@@ -2,7 +2,6 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import BaseModel
-from apps.payments.models import Currency
 
 
 class StockMovement(BaseModel):
@@ -62,8 +61,7 @@ class StockMovement(BaseModel):
     currency = models.CharField(
         _("Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
     )
     type = models.CharField(
         _("Movement Type"),

@@ -1,5 +1,7 @@
 from rest_framework import permissions
 
+from apps.core.cache import PermissionCacheService
+
 
 class HasCapabilityPermission(permissions.BasePermission):
     """
@@ -20,14 +22,25 @@ class HasCapabilityPermission(permissions.BasePermission):
         if not request.user or not request.user.is_authenticated:
             return False
 
+        tenant_id = getattr(request.user, "tenant_id", None)
+        perm_key = f"cap:{self.required_capability}"
+
+        cached = PermissionCacheService.get_permission(request.user.id, perm_key, tenant_id=tenant_id)
+        if cached is not None:
+            return cached
+
         # 1. Role-based check (Global/Tenant capabilities)
         if not request.user.has_capability(self.required_capability):
+            PermissionCacheService.set_permission(request.user.id, perm_key, False, tenant_id=tenant_id)
             return False
 
         # 2. Plan-based check (Subscription restrictions)
         from apps.billing.services.quota_service import QuotaService
 
-        return QuotaService.can_access_capability(request.user.tenant, self.required_capability)
+        has_perm = QuotaService.can_access_capability(request.user.tenant, self.required_capability)
+
+        PermissionCacheService.set_permission(request.user.id, perm_key, has_perm, tenant_id=tenant_id)
+        return has_perm
 
 
 class IsOwner(permissions.BasePermission):
@@ -36,7 +49,16 @@ class IsOwner(permissions.BasePermission):
     """
 
     def has_permission(self, request, view):
-        return request.user and request.user.is_authenticated and request.user.is_owner()
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        cached = PermissionCacheService.get_permission(request.user.id, "is_owner")
+        if cached is not None:
+            return cached
+
+        has_perm = request.user.is_owner()
+        PermissionCacheService.set_permission(request.user.id, "is_owner", has_perm)
+        return has_perm
 
 
 class IsSystemAdmin(permissions.BasePermission):
@@ -45,4 +67,13 @@ class IsSystemAdmin(permissions.BasePermission):
     """
 
     def has_permission(self, request, view):
-        return request.user and request.user.is_authenticated and request.user.is_system_admin()
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        cached = PermissionCacheService.get_permission(request.user.id, "is_system_admin")
+        if cached is not None:
+            return cached
+
+        has_perm = request.user.is_system_admin()
+        PermissionCacheService.set_permission(request.user.id, "is_system_admin", has_perm)
+        return has_perm

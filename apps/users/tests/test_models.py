@@ -39,5 +39,5 @@ def test_soft_delete_mechanics():
 
 def test_user_str_overrides():
     """Verify clean string presentation."""
-    user = UserFactory.build(email="test@domain.com", role=UserRole.OWNER)
+    user = UserFactory.build(email="test@domain.com", role=UserRole.TENANT_OWNER)
     assert str(user) == "test@domain.com (owner)"

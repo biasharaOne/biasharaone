@@ -13,9 +13,10 @@ class TestReportsAPI:
         """Test that any user can see the dashboard summary."""
         # 1. Setup
         # Ensure plans exist
-        SubscriptionPlan.objects.get_or_create(
+        # Always enforce restricted_capabilities — get_or_create silently skips existing plans
+        SubscriptionPlan.objects.update_or_create(
             slug="free",
-            defaults={"name": "Free", "restricted_capabilities": ["reports.financials.view"]},
+            defaults={"name": "Free", "features": {"restricted_capabilities": ["reports.financials.view"]}},
         )
 
         user = UserFactory(role="admin")
@@ -28,15 +29,14 @@ class TestReportsAPI:
 
         # 3. Assert
         assert response.status_code == 200
-        assert response.data["success"] is True
-        assert "sales" in response.data["data"]
+        assert "sales" in response.data
 
     def test_financial_reports_restricted_on_free_plan(self):
         """Test that financial reports are blocked on the Free plan."""
         # 1. Setup
         SubscriptionPlan.objects.get_or_create(
             slug="free",
-            defaults={"name": "Free", "restricted_capabilities": ["reports.financials.view"]},
+            defaults={"name": "Free", "features": {"restricted_capabilities": ["reports.financials.view"]}},
         )
 
         user = UserFactory(role="admin")  # Auto-enrolled in Free
@@ -72,4 +72,4 @@ class TestReportsAPI:
 
         # 3. Assert
         assert response.status_code == 200
-        assert "debt_aging" in response.data["data"]
+        assert "debt_aging" in response.data

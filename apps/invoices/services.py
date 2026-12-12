@@ -54,8 +54,14 @@ class InvoiceService:
                 "source_id": str(obj.id),
             },
         )
+        qr_payload = InvoiceSecurity.build_verification_url("invoice", invoice_number, pre_sig)
 
-        file_content = generator.generate(data, language=language, signature=pre_sig)
+        file_content = generator.generate(
+            data,
+            language=language,
+            signature=pre_sig,
+            qr_payload=qr_payload,
+        )
 
         # 3. Final Security Audit
         file_hash = InvoiceSecurity.calculate_file_hash(file_content)

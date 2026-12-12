@@ -5,7 +5,7 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from apps.customers.models import Customer
-from apps.customers.models import DebtRecord
+from apps.finance.models import DebtRecord
 
 
 class CustomerService:
@@ -16,7 +16,7 @@ class CustomerService:
 
     @staticmethod
     @transaction.atomic
-    def adjust_debt(customer_id, amount, record_type, user, reference="", metadata=None):  # noqa: PLR0913
+    def adjust_debt(customer_id, amount, record_type, user, reference="", metadata=None):
         """
         Increments (borrow) or decrements (pay) a customer's debt.
         Uses select_for_update to handle high-concurrency balance updates.

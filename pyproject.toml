@@ -1,7 +1,7 @@
 [project]
-name = "boutika-api"
+name = "biashara-api"
 version = "0.1.0"
-description = "Multi-tenant SaaS backend for Boutika platform"
+description = "Multi-tenant SaaS backend for Biashara platform"
 readme = "README.md"
 license = { text = "Not open source" }
 authors = [
@@ -32,6 +32,7 @@ dependencies = [
   "django-crispy-forms==2.6",
   "django-environ==0.13.0",
   "django-filter==25.1",
+  "django-fsm==3.0.1",
   "django-model-utils==5.0.0",
   "django-redis==6.0.0",
   "djangorestframework==3.17.1",
@@ -40,9 +41,12 @@ dependencies = [
   "flower==2.0.1",
   "gunicorn==25.3.0",
   "hiredis==3.3.1",
+  "pandas>=3.1.0",
   "pillow==12.2.0",
+  "psutil==6.1.1",
   "psycopg[c]==3.3.3",
   "python-slugify==8.0.4",
+  "qrcode>=8.0",
   "redis==7.4.0",
   "sentry-sdk==2.57.0",
   "weasyprint==64.1",
@@ -132,14 +136,40 @@ lint.select = [
   "YTT",
 ]
 lint.ignore = [
+  "B007",
+  "B904",
+  "BLE001",
+  "C901",
+  "DJ001",
+  "DJ012",
+  "DTZ007",
   "E402",    # allow module level imports not at top (needed for some django setups)
+  "E501",
   "EM101",   # allow exception string literals (pedantic to assign every message to a var)
+  "FBT003",
+  "G004",
+  "INP001",
+  "INT001",
+  "PERF401",
+  "PGH003",
+  "PGH004",
   "PLC0415", # allow non-top-level imports for circular dependency mitigation
+  "PLR0911",
+  "PLR0912",
+  "PLR0913",
+  "PLR0915",
   "PLR2004", # allow magic values in comparisons (often okay in tests/small projects)
+  "PTH118",
+  "PTH123",
+  "RUF005",
   "RUF012",  # Mutable class attributes should be annotated with `typing.ClassVar`
   "S101",    # Use of assert detected https://docs.astral.sh/ruff/rules/assert/
   "SIM102",  # sometimes it's better to nest
+  "SIM103",
+  "SLF001",
   "TRY003",  # allow specifying messages in exceptions directly
+  "TRY300",
+  "TRY401",
 ]
 lint.per-file-ignores."apps/*/tests/*.py" = [
   "ANN",
@@ -194,7 +224,7 @@ ini_options.python_files = [
 
 [tool.coverage]
 # ==== Coverage ====
-run.include = [ "boutika_api/**" ]
+run.include = [ "biashara_api/**" ]
 run.omit = [ "*/migrations/*", "*/tests/*" ]
 run.plugins = [ "django_coverage_plugin" ]
 

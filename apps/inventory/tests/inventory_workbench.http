@@ -1,4 +1,4 @@
-    ### Boutika API Workbench - Inventory Management
+    ### Biashara API Workbench - Inventory Management
     ### Optimized for VS Code REST Client / JetBrains HTTP Client
 
     @baseUrl = http://localhost:8000/api/v1

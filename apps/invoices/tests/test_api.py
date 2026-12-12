@@ -26,7 +26,7 @@ class TestInvoiceAPI:
 
     def test_generate_from_sale(self):
         sale = SaleFactory(tenant=self.tenant)
-        url = reverse("api:invoices:invoice-generate", kwargs={"version": "v1"})
+        url = reverse("api:invoices:invoice-list", kwargs={"version": "v1"})
 
         from django.contrib.contenttypes.models import ContentType
 
@@ -80,5 +80,53 @@ class TestInvoiceAPI:
         mock_send.return_value = True
         response = self.client.post(url, {"channel": "email", "recipient": "test@example.com"})
 
-        assert response.status_code == status.HTTP_200_OK
+        assert response.status_code == status.HTTP_204_NO_CONTENT
         mock_send.assert_called_once()
+
+    def test_verify_invoice_qr_get_public_and_invalid(self):
+        from apps.invoices.security import InvoiceSecurity
+
+        sale = SaleFactory(tenant=self.tenant)
+        sig = InvoiceSecurity.generate_signature(
+            {"number": "TEST-2026-00001", "tenant": str(self.tenant.id), "source_id": str(sale.id)}
+        )
+        invoice = InvoiceFactory(
+            tenant=self.tenant,
+            source_object=sale,
+            number="TEST-2026-00001",
+            signature=sig,
+        )
+        url = reverse("api:invoices:invoice-verify", kwargs={"version": "v1"})
+        anon_client = APIClient()
+
+        res = anon_client.get(url, {"type": "invoice", "number": invoice.number, "sig": sig})
+        assert res.status_code == status.HTTP_200_OK
+        assert res.data["authentic"] is True
+        assert res.data["type"] == "invoice"
+        assert res.data["document"]["number"] == invoice.number
+
+        bad_res = anon_client.get(url, {"type": "invoice", "number": invoice.number, "sig": "tampered"})
+        assert bad_res.status_code == status.HTTP_400_BAD_REQUEST
+        assert bad_res.data["authentic"] is False
+
+    def test_verify_receipt_qr_get_public_and_invalid(self):
+        from apps.invoices.security import InvoiceSecurity
+
+        sale = SaleFactory(tenant=self.tenant)
+        sig = InvoiceSecurity.generate_sale_signature(
+            sale_id=str(sale.id),
+            tenant_id=str(self.tenant.id),
+            total_amount=f"{sale.total_amount:.2f}",
+        )
+        url = reverse("api:invoices:invoice-verify", kwargs={"version": "v1"})
+        anon_client = APIClient()
+
+        res = anon_client.get(url, {"type": "receipt", "id": str(sale.id), "sig": sig})
+        assert res.status_code == status.HTTP_200_OK
+        assert res.data["authentic"] is True
+        assert res.data["type"] == "receipt"
+        assert res.data["document"]["id"] == str(sale.id)
+
+        bad_res = anon_client.get(url, {"type": "receipt", "id": str(sale.id), "sig": "wrong"})
+        assert bad_res.status_code == status.HTTP_400_BAD_REQUEST
+        assert bad_res.data["authentic"] is False

@@ -1,17 +1,39 @@
+from dataclasses import dataclass
+from dataclasses import field
 from decimal import Decimal
+from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from apps.customers.models import DebtRecord
 from apps.customers.services.customer_service import CustomerService
+from apps.finance.models import DebtRecord
 from apps.inventory.models import StockMovement
 from apps.inventory.services.stock_service import InventoryService
 from apps.payments.models import Payment
 from apps.payments.services.currency_service import CurrencyService
 from apps.sales.models import Sale
 from apps.sales.models import SaleItem
+
+
+@dataclass
+class SaleContext:
+    """
+    Encapsulates all inputs required to process a sale transaction.
+    Replaces the 10-argument process_sale() signature with a typed, extensible object.
+    """
+
+    tenant: Any
+    user: Any
+    items_data: list
+    customer: Any = None
+    paid_amount: Decimal = Decimal("0")
+    payment_method: str = "CASH"
+    currency: str = "USD"
+    paid_amount_currency: str | None = None
+    reference: str = ""
+    metadata: dict = field(default_factory=dict)
 
 
 class SaleService:
@@ -22,34 +44,25 @@ class SaleService:
 
     @staticmethod
     @transaction.atomic
-    def process_sale(  # noqa: C901, PLR0913
-        tenant,
-        user,
-        items_data,
-        customer=None,
-        paid_amount=0,
-        payment_method="CASH",
-        currency="USD",
-        paid_amount_currency=None,
-        reference="",
-        metadata=None,
-    ):
+    def process_sale(ctx: SaleContext) -> Sale:
         """
-        Executes a complete checkout flow.
+        Executes a complete checkout flow from a SaleContext.
         - Deducts stock per item.
         - Calculates total.
         - Records debt if paid_amount < total.
         - Returns finalized Sale object.
         """
-        if metadata is None:
-            metadata = {}
+        # Resolve optional fields with defaults
+        if ctx.paid_amount_currency is None:
+            ctx.paid_amount_currency = ctx.currency
+        if ctx.metadata is None:
+            ctx.metadata = {}
 
         total_amount = Decimal("0")
         sale_items_to_create = []
 
         # 1. First Pass: Calculate Total and Prepare Items
-        # (We do inventory deduction per item in the next step inside the same transaction)
-        for item in items_data:
+        for item in ctx.items_data:
             variant = item["variant"]
             warehouse = item["warehouse"]
             quantity = Decimal(str(item["quantity"]))
@@ -69,60 +82,67 @@ class SaleService:
             )
 
         # 2. Financial & Currency Logic
-        paid_amount = Decimal(str(paid_amount))
-        if paid_amount_currency is None:
-            paid_amount_currency = currency
-
-        rate = CurrencyService.get_tenant_rate(tenant)
+        paid_amount = Decimal(str(ctx.paid_amount))
+        rate = CurrencyService.get_exchange_rate(ctx.tenant, ctx.paid_amount_currency, ctx.currency)
 
         # Normalize paid_amount to Sale Currency for debt calculation
         paid_amount_in_sale_currency = CurrencyService.convert_amount(
             amount=paid_amount,
-            from_currency=paid_amount_currency,
-            to_currency=currency,
+            from_currency=ctx.paid_amount_currency,
+            to_currency=ctx.currency,
             rate=rate,
         )
 
         debt_amount = total_amount - paid_amount_in_sale_currency
 
         if debt_amount > 0:
-            if not customer:
-                raise ValidationError(_("A customer must be specified for credit sales (partial or full debt)."))
+            if not ctx.customer:
+                raise ValidationError(
+                    _("A customer must be specified for credit sales (partial or full debt)."),
+                )
             if paid_amount == 0:
-                payment_method = Sale.PaymentMethod.DEBT
-            elif payment_method != Sale.PaymentMethod.MIXED:
-                payment_method = Sale.PaymentMethod.MIXED
+                ctx.payment_method = Sale.PaymentMethod.DEBT
+            elif ctx.payment_method != Sale.PaymentMethod.MIXED:
+                ctx.payment_method = Sale.PaymentMethod.MIXED
+
+        if debt_amount <= 0:
+            sale_status = Sale.SaleStatus.PAID
+        elif paid_amount_in_sale_currency > 0:
+            sale_status = Sale.SaleStatus.PARTIALLY_PAID
+        else:
+            sale_status = Sale.SaleStatus.PENDING_PAYMENT
 
         # 3. Create Sale Header
         sale = Sale.objects.create(
-            tenant=tenant,
-            customer=customer,
-            user=user,
+            tenant=ctx.tenant,
+            customer=ctx.customer,
+            user=ctx.user,
             total_amount=total_amount,
             paid_amount=paid_amount_in_sale_currency,  # Normalized
             debt_amount=debt_amount,
-            currency=currency,
+            currency=ctx.currency,
             effective_exchange_rate=rate,
-            payment_method=payment_method,
-            reference=reference,
-            metadata=metadata,
+            payment_method=ctx.payment_method,
+            status=sale_status,
+            reference=ctx.reference,
+            metadata=ctx.metadata,
         )
 
         # 4. Record Payment in centralized ledger (if any money was actually paid)
         if paid_amount > 0:
             Payment.objects.create(
-                tenant=tenant,
+                tenant=ctx.tenant,
                 sale=sale,
-                customer=customer,
-                user=user,
+                customer=ctx.customer,
+                user=ctx.user,
                 amount=paid_amount_in_sale_currency,  # Normalized amount
-                currency=currency,  # Sale currency
+                currency=ctx.currency,  # Sale currency
                 original_amount=paid_amount,  # What the customer actually gave
-                original_currency=paid_amount_currency,
+                original_currency=ctx.paid_amount_currency,
                 exchange_rate=rate,
-                payment_method=payment_method,
+                payment_method=ctx.payment_method,
                 status=Payment.PaymentStatus.SUCCESS,
-                reference=reference,
+                reference=ctx.reference,
             )
 
         # 5. Deduct Stock & Create SaleItems
@@ -131,8 +151,10 @@ class SaleService:
                 variant=item_data["variant"],
                 warehouse=item_data["warehouse"],
                 quantity_change=-item_data["quantity"],
-                user=user,
+                user=ctx.user,
                 movement_type=StockMovement.MovementType.SALE,
+                unit_cost=item_data["variant"].cost_price,
+                currency=item_data["variant"].cost_price_currency,
                 reference=f"SALE-{sale.id}",
                 metadata={"sale_id": str(sale.id)},
             )
@@ -149,10 +171,10 @@ class SaleService:
         # 6. Record Debt via CustomerService (if applicable)
         if debt_amount > 0:
             CustomerService.adjust_debt(
-                customer_id=customer.id,
+                customer_id=ctx.customer.id,
                 amount=debt_amount,
                 record_type=DebtRecord.RecordType.CREDIT_SALE,
-                user=user,
+                user=ctx.user,
                 reference=f"SALE-{sale.id}",
                 metadata={"sale_id": str(sale.id)},
             )
@@ -162,13 +184,13 @@ class SaleService:
 
         NotificationHub.trigger(
             event_name="sale_completed",
-            user=user,
-            tenant=tenant,
+            user=ctx.user,
+            tenant=ctx.tenant,
             context={
                 "sale_id": str(sale.id),
                 "total_amount": str(sale.total_amount),
                 "currency": sale.currency,
-                "customer_name": customer.name if customer else str(_("Walk-in Customer")),
+                "customer_name": ctx.customer.name if ctx.customer else str(_("Walk-in Customer")),
             },
         )
 

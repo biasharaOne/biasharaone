@@ -19,6 +19,9 @@ class AuditLog(BaseModel):
         DELETE = "DELETE", _("Delete")
         RESTORE = "RESTORE", _("Restore")
         SYSTEM = "SYSTEM", _("System Action")
+        LOGIN = "LOGIN", _("User Login")
+        LOGOUT = "LOGOUT", _("User Logout")
+        LOGIN_FAILED = "LOGIN_FAILED", _("Login Failed")
 
     tenant = models.ForeignKey(
         "tenants.Tenant",
@@ -64,6 +67,7 @@ class AuditLog(BaseModel):
         verbose_name=_("IP Address"),
     )
     user_agent = models.TextField(
+        null=True,
         blank=True,
         verbose_name=_("User Agent"),
     )

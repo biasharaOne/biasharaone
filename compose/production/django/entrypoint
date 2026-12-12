@@ -12,7 +12,11 @@ export POSTGRES_DB="${POSTGRES_DB:-${POSTGRES_USER}}"
 
 export DATABASE_URL="postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}"
 
-wait-for-it "${POSTGRES_HOST}:${POSTGRES_PORT}" -t 30
+# Lightweight database availability check using uv
+until uv run python -c "import psycopg; psycopg.connect('${DATABASE_URL}')" > /dev/null 2>&1; do
+  >&2 echo "PostgreSQL is unavailable - sleeping"
+  sleep 1
+done
 
 >&2 echo 'PostgreSQL is available'
 

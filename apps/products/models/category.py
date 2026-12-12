@@ -33,8 +33,8 @@ class Category(SoftDeleteModel):
     ordering = models.PositiveIntegerField(_("Display Order"), default=0)
     is_active = models.BooleanField(_("Is Active"), default=True)
 
-    objects = TenantManager()
-    all_objects = models.Manager()  # Failsafe for admin/debugging
+    objects = TenantManager()  # type: ignore[misc]
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta:
         verbose_name = _("Category")

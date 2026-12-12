@@ -6,8 +6,8 @@ from pathlib import Path
 import environ
 
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
-# boutika_api/
-APPS_DIR = BASE_DIR / "boutika_api"
+# biashara_api/
+APPS_DIR = BASE_DIR / "biashara_api"
 env = environ.Env()
 
 READ_DOT_ENV_FILE = env.bool("DJANGO_READ_DOT_ENV_FILE", default=False)
@@ -82,6 +82,7 @@ THIRD_PARTY_APPS = [
     "allauth.account",
     "allauth.mfa",
     "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "channels",
     "django_celery_beat",
     "rest_framework",
@@ -97,6 +98,7 @@ LOCAL_APPS = [
     "apps.core.apps.CoreConfig",
     "apps.users.apps.UsersConfig",
     "apps.tenants.apps.TenantsConfig",
+    "apps.platform_admin.apps.PlatformAdminConfig",
     "apps.access.apps.AccessConfig",
     "apps.products.apps.ProductsConfig",
     "apps.inventory.apps.InventoryConfig",
@@ -107,6 +109,10 @@ LOCAL_APPS = [
     "apps.billing.apps.BillingConfig",
     "apps.invoices.apps.InvoicesConfig",
     "apps.notifications.apps.NotificationsConfig",
+    "apps.finance.apps.FinanceConfig",
+    "apps.purchases.apps.PurchasesConfig",
+    "apps.devices.apps.DevicesConfig",
+    "apps.sync.apps.SyncConfig",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -114,7 +120,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # MIGRATIONS
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#migration-modules
-MIGRATION_MODULES = {"sites": "boutika_api.contrib.sites.migrations"}
+MIGRATION_MODULES = {"sites": "biashara_api.contrib.sites.migrations"}
 
 # AUTHENTICATION
 # ------------------------------------------------------------------------------
@@ -126,7 +132,7 @@ AUTHENTICATION_BACKENDS = [
 # https://docs.djangoproject.com/en/dev/ref/settings/#auth-user-model
 AUTH_USER_MODEL = "users.User"
 # https://docs.djangoproject.com/en/dev/ref/settings/#login-redirect-url
-LOGIN_REDIRECT_URL = "users:redirect"
+LOGIN_REDIRECT_URL = "/"
 # https://docs.djangoproject.com/en/dev/ref/settings/#login-url
 LOGIN_URL = "account_login"
 
@@ -160,9 +166,11 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "apps.core.middleware.monitoring.APIMonitoringMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.core.middleware.audit.AuditMiddleware",
+    "apps.core.middleware.tenant.TenantMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -331,6 +339,13 @@ CELERY_TASK_TIME_LIMIT = 5 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 60
 # https://docs.celeryq.dev/en/stable/userguide/configuration.html#beat-scheduler
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+CELERY_BEAT_SCHEDULE = {
+    "collect-system-metrics": {
+        "task": "apps.core.tasks.collect_system_metrics",
+        "schedule": 60.0,  # Every minute
+    },
+}
+
 # https://docs.celeryq.dev/en/stable/userguide/configuration.html#worker-send-task-events
 CELERY_WORKER_SEND_TASK_EVENTS = True
 # https://docs.celeryq.dev/en/stable/userguide/configuration.html#std-setting-task_send_sent_event
@@ -341,15 +356,22 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 # ------------------------------------------------------------------------------
 ACCOUNT_ALLOW_REGISTRATION = env.bool("DJANGO_ACCOUNT_ALLOW_REGISTRATION", True)
 # https://docs.allauth.org/en/latest/account/configuration.html
-ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_LOGIN_METHODS = {"email", "username"}
 # https://docs.allauth.org/en/latest/account/configuration.html
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 # https://docs.allauth.org/en/latest/account/configuration.html
-ACCOUNT_USER_MODEL_USERNAME_FIELD = None
-# https://docs.allauth.org/en/latest/account/configuration.html
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_USER_MODEL_USERNAME_FIELD = "username"
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_EMAIL_VERIFICATION = "optional"
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
+# Redirect to frontend after email confirmation
+ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = (
+    env("FRONTEND_URL", default="http://localhost:3000") + "/auth/login?verified=true"
+)
+ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = (
+    env("FRONTEND_URL", default="http://localhost:3000") + "/dashboard"
+)
 # https://docs.allauth.org/en/latest/account/configuration.html
 ACCOUNT_ADAPTER = "apps.users.adapters.AccountAdapter"
 # https://docs.allauth.org/en/latest/account/forms.html
@@ -364,9 +386,8 @@ SOCIALACCOUNT_FORMS = {"signup": "apps.users.forms.UserSocialSignupForm"}
 # django-rest-framework - https://www.django-rest-framework.org/api-guide/settings/
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
+        "dj_rest_auth.jwt_auth.JWTCookieAuthentication",
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
-        "rest_framework.authentication.TokenAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -379,8 +400,21 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ),
-    "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.BoutikaPagination",
+    "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.BiasharaPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ),
+    "DEFAULT_RENDERER_CLASSES": (
+        "apps.core.api.renderers.CentralResponseRenderer",
+        "rest_framework.renderers.BrowsableAPIRenderer",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "30/minute",
+        "user": "150/minute",
+        "auth": "5/minute",
+    },
 }
 
 from datetime import timedelta
@@ -391,15 +425,20 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
 }
 
 # dj-rest-auth
 # -------------------------------------------------------------------------------
 REST_AUTH = {
     "USE_JWT": True,
-    "JWT_AUTH_COOKIE": "boutika-auth",
-    "JWT_AUTH_REFRESH_COOKIE": "boutika-refresh-token",
+    "JWT_AUTH_COOKIE": "biashara-auth",
+    "JWT_AUTH_REFRESH_COOKIE": "biashara-refresh-token",
+    "JWT_SERIALIZER": "apps.users.api.serializers.auth.CustomJWTSerializer",
     "USER_DETAILS_SERIALIZER": "apps.users.api.serializers.user.UserDetailsSerializer",
+    "PASSWORD_RESET_CONFIRM_URL": "auth/password/reset/confirm/{uid}/{token}",
+    "PASSWORD_RESET_CONFIRM_SERIALIZER": "apps.users.api.serializers.auth.CustomPasswordResetConfirmSerializer",
 }
 
 # CLOUDINARY
@@ -423,11 +462,11 @@ CORS_URLS_REGEX = r"^/api/.*$"
 # By Default swagger ui is available only to admin user(s). You can change permission classes to change that
 # See more configuration options at https://drf-spectacular.readthedocs.io/en/latest/settings.html#settings
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Boutika Platform API API",
-    "DESCRIPTION": "Documentation of API endpoints of Boutika Platform API",
+    "TITLE": "Biashara One Platform API API",
+    "DESCRIPTION": "Documentation of API endpoints of Biashara One Platform API",
     "VERSION": "1.0.0",
-    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAdminUser"],
-    "SCHEMA_PATH_PREFIX": "/api/",
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "SCHEMA_PATH_PREFIX": r"^/api/v[0-9]+/",
     "ENUM_NAME_OVERRIDES": {
         "SaleStatusEnum": "apps.sales.models.sale.Sale.SaleStatus",
         "PaymentStatusEnum": "apps.payments.models.payment.Payment.PaymentStatus",
@@ -438,3 +477,10 @@ SPECTACULAR_SETTINGS = {
 }
 # Your stuff...
 # ------------------------------------------------------------------------------
+# EDGE APPLIANCE / OFFLINEBOX CONFIGURATION
+# ------------------------------------------------------------------------------
+# Defines whether this node operates as a standalone on-premise edge appliance (e.g. Raspberry Pi 4)
+IS_EDGE_NODE = env.bool("IS_EDGE_NODE", default=False)
+EDGE_NODE_ID = env("EDGE_NODE_ID", default="")
+EDGE_STORE_ID = env("EDGE_STORE_ID", default="")
+

@@ -9,10 +9,15 @@ def get_snapshot(instance):
     return model_to_dict(instance)
 
 
+# Fields that should never be stored in plain text in audit logs
+SENSITIVE_FIELDS = ["password", "token", "secret", "key", "cvv", "salt", "signature"]
+
+
 def get_changeset(old_snapshot, new_snapshot):
     """
     Compares two model snapshots and returns a dictionary of changes.
     Format: {field_name: [old_value, new_value]}
+    Automatically redacts sensitive fields.
     """
     changes = {}
     # Combine all keys to ensure we check every field
@@ -23,6 +28,11 @@ def get_changeset(old_snapshot, new_snapshot):
         new_val = new_snapshot.get(field)
 
         if old_val != new_val:
+            # Mask sensitive data
+            if field.lower() in SENSITIVE_FIELDS or any(s in field.lower() for s in ["password", "secret", "token"]):
+                old_val = "[REDACTED]" if old_val is not None else None
+                new_val = "[REDACTED]" if new_val is not None else None
+
             # Store as strings for JSON serialization consistency
             changes[field] = [
                 str(old_val) if old_val is not None else None,
@@ -54,7 +64,7 @@ def tenant_directory_path(instance, filename):
     if not tenant_id:
         tenant_id = "shared"
 
-    model_name = instance._meta.model_name  # noqa: SLF001
+    model_name = instance._meta.model_name
     folder_name = f"{model_name}s"
 
     # Sanitize filename to prevent directory traversal and ensure cloud compatibility

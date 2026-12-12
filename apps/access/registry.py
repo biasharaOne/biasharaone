@@ -4,7 +4,7 @@ from apps.users.models.choices import UserRole
 # Use '*' for universal access
 
 ROLE_CAPABILITIES = {
-    UserRole.OWNER: [
+    UserRole.TENANT_OWNER: [
         "*",
     ],
     UserRole.ADMIN: [
@@ -21,12 +21,35 @@ ROLE_CAPABILITIES = {
         "reports.inventory.view",
         "reports.financials.view",
         "reports.export.view",
+        "devices.view",
+        "devices.manage",
+        "sales.view",
+        "sales.create",
+        "sales.checkout",
     ],
-    UserRole.STAFF: [
+    UserRole.STAFF_MANAGER: [
+        "users.view",
+        "products.view",
+        "products.manage",
+        "inventory.view",
+        "inventory.manage",
+        "sales.create",
+        "sales.checkout",
+        "sales.view",
+        "customers.view",
+        "customers.manage",
+        "reports.view",
+        "reports.summary.view",
+        "reports.inventory.view",
+        "devices.view",
+        "devices.manage",
+    ],
+    UserRole.STAFF_CASHIER: [
         "users.view",
         "products.view",
         "inventory.view",
         "sales.create",
+        "sales.checkout",
         "sales.view",
         "customers.view",
         "customers.manage",

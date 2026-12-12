@@ -74,3 +74,27 @@ class TestInvoiceGenerators:
         mock_workbook_cls.assert_called_once()
         mock_workbook.add_worksheet.assert_called()
         mock_workbook.close.assert_called_once()
+
+    def test_fallback_pdf_embeds_qr_vector_commands(self):
+        from apps.invoices.generators import _build_fallback_pdf
+
+        data = InvoiceData(
+            tenant_name="Test Tenant",
+            tenant_profile={},
+            customer_name="Test Client",
+            customer_details={},
+            invoice_number="INV-002",
+            date="2026-12-12",
+            items=[],
+            total_amount=50.0,
+            paid_amount=50.0,
+            balance_due=0.0,
+            currency="USD",
+        )
+        pdf_bytes = _build_fallback_pdf(
+            data,
+            signature="abc123",
+            qr_payload="http://localhost:3001/en/verify?type=invoice&number=INV-002&sig=abc123",
+        )
+        assert pdf_bytes.startswith(b"%PDF-1.4")
+        assert b"re f" in pdf_bytes

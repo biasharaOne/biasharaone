@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.views.decorators.cache import cache_page
 
 
-class BoutikaCacheService:
+class BiasharaCacheService:
     """
     Centralized service for managing tenant-scoped caching.
     Ensures safe key generation and easy invalidation.
@@ -20,7 +20,7 @@ class BoutikaCacheService:
         """
         # Serialize and hash params to keep the key length manageable
         param_str = json.dumps(params, sort_keys=True)
-        param_hash = hashlib.md5(param_str.encode()).hexdigest()  # noqa: S324
+        param_hash = hashlib.sha256(param_str.encode()).hexdigest()[:16]
         return f"tenant:{tenant_id}:{resource_name}:{param_hash}"
 
     @staticmethod
@@ -51,7 +51,7 @@ def tenant_cache_key_constructor(view_instance, view_method, request, args, kwar
     return f"tenant:{tenant_id}:api:{path}"
 
 
-def boutika_cache_page(timeout):
+def biashara_cache_page(timeout):
     """
     Tenant-aware cache_page decorator.
     Automatically prefixes the cache key with the current tenant ID.
@@ -69,9 +69,55 @@ def boutika_cache_page(timeout):
 
             tenant_id = str(tenant_id) if tenant_id else "global"
 
-            # Use a dynamic key_prefix to isolate caches per tenant
-            return cache_page(timeout, key_prefix=f"tenant:{tenant_id}")(view_func)(request, *args, **kwargs)
+            # Use a dynamic key_prefix to isolate caches per tenant and namespace by 'api'
+            return cache_page(timeout, key_prefix=f"tenant:{tenant_id}:api")(view_func)(request, *args, **kwargs)
 
         return _wrapped_view
 
     return decorator
+
+
+class PermissionCacheService:
+    """
+    Handles caching of user permission evaluations to reduce DB load.
+    Active invalidation should clear these when roles change.
+    """
+
+    TTL = 60 * 10  # 10 minutes fallback TTL
+
+    @staticmethod
+    def get_key(user_id, perm_type, tenant_id=None):
+        if tenant_id:
+            return f"user:{user_id}:tenant:{tenant_id}:perm:{perm_type}"
+        return f"user:{user_id}:perm:{perm_type}"
+
+    @classmethod
+    def get_permission(cls, user_id, perm_type, tenant_id=None):
+        key = cls.get_key(user_id, perm_type, tenant_id)
+        return cache.get(key)
+
+    @classmethod
+    def set_permission(cls, user_id, perm_type, has_perm, tenant_id=None):
+        key = cls.get_key(user_id, perm_type, tenant_id)
+        cache.set(key, has_perm, timeout=cls.TTL)
+
+    @classmethod
+    def invalidate_user_permissions(cls, user_id):
+        """
+        Invalidates all permission caches for a specific user.
+        Uses redis delete_pattern to wipe all tenant and global perms for this user.
+        """
+        from django.core.cache import cache
+
+        if hasattr(cache, "delete_pattern"):
+            cache.delete_pattern(f"user:{user_id}:*perm:*")
+
+    @classmethod
+    def invalidate_tenant_permissions(cls, tenant_id):
+        """
+        Invalidates all permission caches for users within a specific tenant.
+        """
+        from django.core.cache import cache
+
+        if hasattr(cache, "delete_pattern"):
+            cache.delete_pattern(f"user:*:tenant:{tenant_id}:perm:*")

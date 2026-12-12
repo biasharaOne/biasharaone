@@ -1,6 +1,6 @@
- Container boutika_api_local_mailpit  Running
- Container boutika_api_local_redis  Running
- Container boutika_api_local_postgres  Running
+ Container biashara_api_local_mailpit  Running
+ Container biashara_api_local_redis  Running
+ Container biashara_api_local_postgres  Running
 wait-for-it: waiting 30 seconds for postgres:5432
 wait-for-it: postgres:5432 is available after 0 seconds
 PostgreSQL is available
@@ -113,7 +113,7 @@ I001 [*] Import block is un-sorted or un-formatted
  6 | |
  7 | | from apps.access.permissions import HasCapabilityPermission
  8 | | from apps.access.permissions import IsSystemAdmin
- 9 | | from apps.core.cache import boutika_cache_page
+ 9 | | from apps.core.cache import biashara_cache_page
 10 | | from apps.reports.services.backup_service import TenantBackupService
 11 | | from apps.reports.services.dashboard_service import DashboardService
 12 | | from apps.reports.services.export_service import ExportService

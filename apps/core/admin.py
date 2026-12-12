@@ -1,6 +1,8 @@
 from django.contrib import admin
 
 from .models.audit import AuditLog
+from .models.system import PlatformSettings
+from .models.system import SystemMetric
 
 
 @admin.register(AuditLog)
@@ -29,3 +31,13 @@ class AuditLogAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(SystemMetric)
+class SystemMetricAdmin(admin.ModelAdmin):
+    pass
+
+
+@admin.register(PlatformSettings)
+class PlatformSettingsAdmin(admin.ModelAdmin):
+    pass

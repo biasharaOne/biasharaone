@@ -7,7 +7,7 @@ from .views import ExchangeRateViewSet
 from .views import PaymentViewSet
 
 router = DefaultRouter()
-router.register("payments", PaymentViewSet, basename="payment")
+router.register("transactions", PaymentViewSet, basename="transaction")
 router.register("exchange-rates", ExchangeRateViewSet, basename="exchange-rate")
 router.register("currencies", CurrencyViewSet, basename="currency")
 

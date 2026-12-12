@@ -69,8 +69,8 @@ class InventoryAdjustment(SoftDeleteModel):
         help_text=_("Negative for loss, positive for correction find"),
     )
 
-    objects = TenantManager()
-    all_objects = models.Manager()
+    objects = TenantManager()  # type: ignore[misc]
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta:
         verbose_name = _("Inventory Adjustment")

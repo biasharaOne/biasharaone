@@ -13,7 +13,7 @@ class QuotaEnforcementMixin:
         tenant = self.request.user.tenant  # type: ignore[attr-defined]
 
         # Determine what we are creating and call the appropriate quota check
-        model_name = self.get_queryset().model._meta.model_name  # type: ignore[attr-defined]  # noqa: SLF001
+        model_name = self.get_queryset().model._meta.model_name  # type: ignore[attr-defined]
 
         try:
             if model_name == "product":

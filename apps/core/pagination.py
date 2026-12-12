@@ -2,9 +2,9 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 
-class BoutikaPagination(PageNumberPagination):
+class BiasharaPagination(PageNumberPagination):
     """
-    Standard pagination for the Boutika platform.
+    Standard pagination for the Biashara platform.
     Allows clients to customize page size via ?page_size=N.
     """
 

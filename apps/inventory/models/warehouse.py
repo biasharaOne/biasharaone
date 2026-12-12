@@ -26,8 +26,8 @@ class Warehouse(SoftDeleteModel):
     address = models.TextField(_("Address"), blank=True)
     is_active = models.BooleanField(_("Is Active"), default=True)
 
-    objects = TenantManager()
-    all_objects = models.Manager()
+    objects = TenantManager()  # type: ignore[misc]
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta:
         verbose_name = _("Warehouse")

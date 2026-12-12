@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from django.db import models
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
@@ -5,12 +7,26 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.managers.tenant import TenantManager
 from apps.core.models.base import SoftDeleteModel
 
+if TYPE_CHECKING:
+    import uuid
+
+    from django.db.models.manager import Manager
+
+    from apps.products.models.image import ProductImage
+    from apps.products.models.variant import ProductVariant
+
 
 class Product(SoftDeleteModel):
     """
     Blueprint model for a group of items (e.g., "Classic Cotton T-Shirt").
     Does not hold price or stock directly; those belong to Variants.
     """
+
+    if TYPE_CHECKING:
+        tenant_id: uuid.UUID
+        category_id: uuid.UUID | None
+        variants: Manager[ProductVariant]
+        images: Manager[ProductImage]
 
     tenant = models.ForeignKey(
         "tenants.Tenant",
@@ -35,8 +51,8 @@ class Product(SoftDeleteModel):
 
     is_active = models.BooleanField(_("Is Active"), default=True)
 
-    objects = TenantManager()
-    all_objects = models.Manager()
+    objects = TenantManager()  # type: ignore[misc]
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta:
         verbose_name = _("Product")
@@ -53,5 +69,16 @@ class Product(SoftDeleteModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            base_slug = slugify(self.name)
+            slug = base_slug
+            counter = 1
+            while True:
+                qs = Product.all_objects.filter(tenant=self.tenant_id, slug=slug)
+                if self.pk:
+                    qs = qs.exclude(pk=self.pk)
+                if not qs.exists():
+                    break
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
         super().save(*args, **kwargs)

@@ -269,7 +269,7 @@ tags
 dump.rdb
 
 ### Project template
-boutika_api/media/
+biashara_api/media/
 
 .pytest_cache/
 .ipython/

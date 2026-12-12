@@ -36,6 +36,12 @@ class Stock(SoftDeleteModel):
         decimal_places=3,
         default=0,
     )
+    allocated_quantity = models.DecimalField(
+        _("Allocated Quantity"),
+        max_digits=12,
+        decimal_places=3,
+        default=0,
+    )
 
     last_counted_at = models.DateTimeField(
         _("Last Counted At"),
@@ -44,8 +50,8 @@ class Stock(SoftDeleteModel):
         help_text=_("Timestamp of the last physical inventory count"),
     )
 
-    objects = TenantManager()
-    all_objects = models.Manager()
+    objects = TenantManager()  # type: ignore[misc]
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta:
         verbose_name = _("Stock")

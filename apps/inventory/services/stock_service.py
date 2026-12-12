@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.inventory.models import Stock
@@ -16,7 +17,17 @@ class InventoryService:
 
     @staticmethod
     @transaction.atomic
-    def update_stock(variant, warehouse, quantity_change, user, movement_type, reference="", metadata=None):  # noqa: PLR0913
+    def update_stock(
+        variant,
+        warehouse,
+        quantity_change,
+        user,
+        movement_type,
+        reference="",
+        metadata=None,
+        unit_cost=None,
+        currency=None,
+    ):
         """
         Increments or decrements stock for a specific variant in a warehouse.
         Locks the row during transaction to handle high-concurrency environments.
@@ -56,11 +67,20 @@ class InventoryService:
 
         # 3. Update the snapshot
         stock.quantity = new_quantity
+        if movement_type in (StockMovement.MovementType.RECEIPT, StockMovement.MovementType.ADJUSTMENT):
+            stock.last_counted_at = timezone.now()
         stock.save()
 
         # 4. Create the Movement Audit Ledger (The immutable record)
         from_wh = warehouse if quantity_change < 0 else None
         to_wh = warehouse if quantity_change > 0 else None
+        resolved_unit_cost = unit_cost if unit_cost is not None else variant.cost_price
+        resolved_currency = (
+            currency
+            or (variant.cost_price_currency if unit_cost is None and variant.cost_price is not None else None)
+            or getattr(variant.product.tenant, "base_currency", "CDF")
+            or "CDF"
+        )
 
         movement = StockMovement.objects.create(
             tenant=variant.product.tenant,
@@ -68,6 +88,8 @@ class InventoryService:
             from_warehouse=from_wh,
             to_warehouse=to_wh,
             quantity=abs(quantity_change),
+            unit_cost=resolved_unit_cost,
+            currency=resolved_currency,
             type=movement_type,
             user=user,
             reference=reference,
@@ -78,7 +100,7 @@ class InventoryService:
 
     @staticmethod
     @transaction.atomic
-    def transfer_stock(variant, from_warehouse, to_warehouse, quantity, user, reference=""):  # noqa: PLR0913
+    def transfer_stock(variant, from_warehouse, to_warehouse, quantity, user, reference=""):
         """
         Moves stock between two physical warehouses atomically.
         """

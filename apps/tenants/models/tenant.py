@@ -2,12 +2,11 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models.base import SoftDeleteModel
-from apps.payments.models import Currency
 
 
 class Tenant(SoftDeleteModel):
     """
-    Tenant model representing a company/client in the Boutika platform.
+    Tenant model representing a company/client in the Biashara platform.
     Controls access and data isolation for all other entities.
     """
 
@@ -39,8 +38,7 @@ class Tenant(SoftDeleteModel):
     base_currency = models.CharField(
         _("Management Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
         help_text=_("The primary currency for accounting and analytics"),
     )
     storage_used_bytes = models.BigIntegerField(
@@ -85,3 +83,10 @@ class Tenant(SoftDeleteModel):
             return False, "TENANT_SUSPENDED", _("Subscription suspended. Please contact billing.")
 
         return True, "OK", ""
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.id:
+            from apps.core.cache import PermissionCacheService
+
+            PermissionCacheService.invalidate_tenant_permissions(self.id)

@@ -200,8 +200,13 @@
       <div>{{ data.payment_method }}</div>
     </div>
     <div class="footer">
+      {% if qr_svg %}
+        <div style="margin: 0 auto 10px auto; width: 92px; height: 92px;">
+          {{ qr_svg|safe }}
+        </div>
+      {% endif %}
       <p>{% trans "Thank you for your business!" %}</p>
-      <p>{% trans "This is an electronically generated document. Verify its authenticity using the code below." %}</p>
+      <p>{% trans "This is an electronically generated document. Verify its authenticity by scanning the QR code or using the code below." %}</p>
       <div class="signature-box">CODE: {{ signature }}</div>
     </div>
   </body>

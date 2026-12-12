@@ -7,6 +7,14 @@ from apps.core.models.base import SoftDeleteModel
 class Currency(models.TextChoices):
     USD = "USD", _("US Dollar")
     CDF = "CDF", _("Congolese Franc")
+    EUR = "EUR", _("Euro")
+    XAF = "XAF", _("Central African CFA franc")
+    XOF = "XOF", _("West African CFA franc")
+    KES = "KES", _("Kenyan Shilling")
+    ZAR = "ZAR", _("South African Rand")
+    RWF = "RWF", _("Rwandan Franc")
+    TZS = "TZS", _("Tanzanian Shilling")
+    UGX = "UGX", _("Ugandan Shilling")
 
 
 class ExchangeRateLog(SoftDeleteModel):
@@ -24,14 +32,12 @@ class ExchangeRateLog(SoftDeleteModel):
     from_currency = models.CharField(
         _("From Currency"),
         max_length=3,
-        choices=Currency,
-        default=Currency.USD,
+        default="USD",
     )
     to_currency = models.CharField(
         _("To Currency"),
         max_length=3,
-        choices=Currency,
-        default=Currency.CDF,
+        default="CDF",
     )
     rate = models.DecimalField(
         _("Exchange Rate"),

@@ -30,6 +30,8 @@ class SaleSerializer(serializers.ModelSerializer):
     items = SaleItemSerializer(many=True, read_only=True)
     customer_name = serializers.ReadOnlyField(source="customer.name")
     cashier_name = serializers.ReadOnlyField(source="user.name")
+    verification_signature = serializers.SerializerMethodField()
+    verification_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Sale
@@ -50,7 +52,24 @@ class SaleSerializer(serializers.ModelSerializer):
             "metadata",
             "created_at",
             "items",
+            "verification_signature",
+            "verification_url",
         ]
+
+    def get_verification_signature(self, obj: Sale) -> str:
+        from apps.invoices.security import InvoiceSecurity
+
+        return InvoiceSecurity.generate_sale_signature(
+            sale_id=str(obj.id),
+            tenant_id=str(obj.tenant_id),
+            total_amount=f"{obj.total_amount:.2f}",
+        )
+
+    def get_verification_url(self, obj: Sale) -> str:
+        from apps.invoices.security import InvoiceSecurity
+
+        sig = self.get_verification_signature(obj)
+        return InvoiceSecurity.build_verification_url("receipt", str(obj.id), sig)
 
 
 # --- Checkout Input Serializers ---

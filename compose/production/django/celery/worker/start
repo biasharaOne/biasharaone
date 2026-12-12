@@ -5,4 +5,10 @@ set -o pipefail
 set -o nounset
 
 
-exec celery -A config.celery_app worker -l INFO
+# Wait for migrations to be complete
+until uv run python manage.py migrate --check; do
+  >&2 echo "Waiting for migrations to complete..."
+  sleep 1
+done
+
+exec uv run celery -A config.celery_app worker -l INFO

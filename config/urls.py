@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.shortcuts import redirect
 from django.urls import include
 from django.urls import path
 from django.views import defaults as default_views
@@ -8,10 +9,7 @@ from django.views.generic import TemplateView
 from drf_spectacular.views import SpectacularAPIView
 from drf_spectacular.views import SpectacularSwaggerView
 
-from apps.core.api.views import HealthCheckView
-
 urlpatterns = [
-    path("api/health/", HealthCheckView.as_view(), name="health"),
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
     path(
         "about/",
@@ -22,6 +20,14 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     # User management (API-First: Managed in api_router)
     path("accounts/", include("allauth.urls")),
+    # Placeholder for password reset confirm required by dj-rest-auth at the root namespace
+    path(
+        "auth/password/reset/confirm/<str:uidb64>/<str:token>/",
+        lambda request, uidb64, token: redirect(
+            f"{settings.FRONTEND_URL}/auth/password/reset/confirm/{uidb64}/{token}/",
+        ),
+        name="password_reset_confirm",
+    ),
     # Your stuff: custom urls includes go here
     # ...
     # Media files
@@ -31,6 +37,8 @@ urlpatterns = [
 # API URLS
 urlpatterns += [
     # API base url with versioning
+    #
+    # Utility / Others
     path("api/<str:version>/", include("config.api_router")),
     path("api/v1/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path(

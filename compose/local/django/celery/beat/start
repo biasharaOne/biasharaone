@@ -5,4 +5,11 @@ set -o nounset
 
 
 rm -f './celerybeat.pid'
-exec watchfiles --filter python celery.__main__.main --args '-A config.celery_app beat -l INFO'
+
+# Wait for migrations to be complete
+until uv run python manage.py migrate --check; do
+  >&2 echo "Waiting for migrations to complete..."
+  sleep 1
+done
+
+exec uv run watchfiles --filter python celery.__main__.main --args '-A config.celery_app beat -l INFO'

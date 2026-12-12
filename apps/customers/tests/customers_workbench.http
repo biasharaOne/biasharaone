@@ -1,4 +1,4 @@
-### Boutika API Workbench - Customer Management & Debt Ledger
+### Biashara API Workbench - Customer Management & Debt Ledger
 ### Optimized for VS Code REST Client / JetBrains HTTP Client
 
 @baseUrl = http://localhost:8000/api/v1

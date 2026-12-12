@@ -61,6 +61,6 @@ class TestSystemBillingAPI:
         response = self.client.post(url)
         if response.status_code == 500:
             pass
-        assert response.status_code == status.HTTP_200_OK
+        assert response.status_code == status.HTTP_204_NO_CONTENT
         self.sub.refresh_from_db()
         assert self.sub.status == Subscription.Status.CANCELED

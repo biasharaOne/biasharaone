@@ -1,10 +1,22 @@
+from typing import TYPE_CHECKING
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.managers.soft_delete import SoftDeleteManager
 from apps.core.managers.soft_delete import SoftDeleteQuerySet
 from apps.core.models.base import SoftDeleteModel
-from apps.payments.models import Currency
+
+if TYPE_CHECKING:
+    import uuid
+
+    from django.db.models.manager import Manager
+
+    from apps.inventory.models.adjustment import StockAdjustmentItem
+    from apps.inventory.models.movement import StockMovement
+    from apps.inventory.models.stock import Stock
+    from apps.products.models.image import ProductImage
+    from apps.sales.models.sale_item import SaleItem
 
 
 class ProductVariantQuerySet(SoftDeleteQuerySet):
@@ -26,6 +38,14 @@ class ProductVariant(SoftDeleteModel):
     Holds price, stock, and specific attributes.
     """
 
+    if TYPE_CHECKING:
+        product_id: uuid.UUID
+        stocks: Manager[Stock]
+        images: Manager[ProductImage]
+        movements: Manager[StockMovement]
+        adjustment_items: Manager[StockAdjustmentItem]
+        sale_items: Manager[SaleItem]
+
     product = models.ForeignKey(
         "products.Product",
         on_delete=models.CASCADE,
@@ -40,8 +60,7 @@ class ProductVariant(SoftDeleteModel):
     price_currency = models.CharField(
         _("Price Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
     )
     compare_at_price = models.DecimalField(
         _("Compare at Price"),
@@ -61,13 +80,8 @@ class ProductVariant(SoftDeleteModel):
     cost_price_currency = models.CharField(
         _("Cost Currency"),
         max_length=3,
-        choices=Currency.choices,
-        default=Currency.USD,
+        default="USD",
     )
-
-    # Inventory
-    stock_quantity = models.IntegerField(_("Stock Quantity"), default=0)
-    low_stock_threshold = models.IntegerField(_("Low Stock Threshold"), default=5)
 
     # Local Realities & Dimensions
     unit_of_measure = models.CharField(
@@ -79,17 +93,17 @@ class ProductVariant(SoftDeleteModel):
     weight = models.DecimalField(_("Weight"), max_digits=8, decimal_places=2, null=True, blank=True)
 
     # Attribute Mapping
-    attributes = models.ManyToManyField(
-        "products.AttributeValue",
-        related_name="variants",
-        verbose_name=_("Attribute Values"),
+    attributes = models.JSONField(
+        _("Attributes"),
+        default=dict,
         blank=True,
+        help_text=_("Dynamic JSON attributes e.g. {'color': 'red', 'size': 'XL'}"),
     )
 
     is_active = models.BooleanField(_("Is Active"), default=True)
 
-    objects = ProductVariantManager()
-    all_objects = models.Manager()
+    objects = ProductVariantManager()  # type: ignore[misc]
+    all_objects = models.Manager()  # type: ignore[misc]
 
     class Meta:
         verbose_name = _("Product Variant")
@@ -104,7 +118,7 @@ class ProductVariant(SoftDeleteModel):
         # because the Tenant FK is on the Product, not the Variant.
 
     def __str__(self):
-        attribute_summary = ", ".join([str(val) for val in self.attributes.all()])
+        attribute_summary = ", ".join([f"{k}: {v}" for k, v in self.attributes.items()]) if self.attributes else ""
         return f"{self.product.name} - {self.sku} ({attribute_summary})"
 
     def clean(self):

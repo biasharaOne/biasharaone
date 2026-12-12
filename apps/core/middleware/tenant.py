@@ -1,10 +1,13 @@
+import logging
 import threading
 
 from django.core.cache import cache
+from django.http import JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 
 from apps.tenants.models.tenant import Tenant
 
+logger = logging.getLogger(__name__)
 _thread_locals = threading.local()
 
 
@@ -23,10 +26,10 @@ class TenantMiddleware(MiddlewareMixin):
     Middleware to extract the contextual tenant ID globally.
     Execution Priority:
     1. X-Tenant-ID Request Header
-    2. Request URL Subdomain (e.g. tenant-a.boutika.com)
+    2. Request URL Subdomain (e.g. tenant-a.biashara.com)
     """
 
-    def process_request(self, request):  # noqa: C901, PLR0912
+    def process_request(self, request):
         # Priority 1: Direct Header Bypass
         tenant_id = request.headers.get("X-Tenant-ID")
 
@@ -75,7 +78,9 @@ class TenantMiddleware(MiddlewareMixin):
 
             if not status_data["is_ok"]:
                 # Block the request with a structured error
-                from django.http import JsonResponse
+                logger.warning(
+                    f"TenantMiddleware blocking request for tenant_id {tenant_id}: {status_data['code']} - {status_data['msg']}",
+                )
 
                 return JsonResponse(
                     {

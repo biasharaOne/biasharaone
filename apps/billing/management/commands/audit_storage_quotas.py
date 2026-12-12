@@ -22,7 +22,7 @@ class Command(BaseCommand):
             help="Show what changes would be made without actually updating the database.",
         )
 
-    def handle(self, *args, **options):  # noqa: C901, PLR0912
+    def handle(self, *args, **options):
         tenant_id = options.get("tenant_id")
         dry_run = options.get("dry_run")
 

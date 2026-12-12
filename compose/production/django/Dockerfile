@@ -35,6 +35,9 @@ ARG APP_HOME=/app
 
 WORKDIR ${APP_HOME}
 
+# Install uv for lightweight execution
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /env/bin/uv
+
 RUN addgroup --system django \
   && adduser --system --ingroup django django
 
@@ -45,8 +48,6 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
   libpq-dev \
   # Translations dependencies
   gettext \
-  # entrypoint
-  wait-for-it \
   # cleaning up unused files
   && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
   && rm -rf /var/lib/apt/lists/*
@@ -77,13 +78,13 @@ RUN chmod +x /start-flower
 # Copy the application from the builder
 COPY --from=python-build-stage --chown=django:django ${APP_HOME} ${APP_HOME}
 # explicitly create the media folder before changing ownership below
-RUN mkdir -p ${APP_HOME}/boutika_api/media
+RUN mkdir -p ${APP_HOME}/biashara_api/media
 
 # make django owner of the WORKDIR directory as well.
 RUN chown django:django ${APP_HOME}
 
 # Place executables in the environment at the front of the path
-ENV PATH="/app/.venv/bin:$PATH"
+ENV PATH="/env/bin:/app/.venv/bin:$PATH"
 
 USER django
 
